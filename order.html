@@ -415,7 +415,7 @@ var CART = []; // {model, name, photo, price, dozenPrice, color, dozens}
 var SEL = null; // الموديل المختار حالياً
 var SEL_GROUP = null; // مجموعة السعر المفتوحة حالياً (null = عرض كل المجموعات)
 var SEL_COLORS = []; // الألوان المختارة للموديل الحالي — ممكن أكتر من لون، والكمية بتتقسم بالتساوي عليهم
-var SEL_QTY = 1; // بالدستة
+var SEL_QTYS = {}; // الكمية بالدستة لكل لون مختار — {color: dozens} (تقسيم غير متساوي مسموح: كل لون ليه كميته)
 var ORDERS_DATA = null; // نتيجة read المؤمّنة {orders, lines, settings, ...}
 var ORDERS_FILTER = 'today';
 var SAVED_ORDER = null; // بيانات الأوردر المحفوظ حالياً (للفاتورة والتأكيد)
@@ -775,65 +775,40 @@ function selectModel(idx) {
   if (!m) return;
   if (modelOut(m)) { toast('الموديل ده نافذ — مش متاح للطلب.', true); return; }
   // دوسة تانية على نفس الكارت بتقفل التاب.
-  if (SEL === m) { SEL = null; SEL_COLORS = []; renderCatalog(); return; }
+  if (SEL === m) { SEL = null; SEL_COLORS = []; SEL_QTYS = {}; renderCatalog(); return; }
   SEL = m;
-  SEL_QTY = 1;
+  SEL_QTYS = {};
   var av = availColors(m);
   SEL_COLORS = av.length === 1 ? [av[0].color] : []; // لون واحد بس → يتحدد تلقائياً
+  if (SEL_COLORS.length === 1) SEL_QTYS[SEL_COLORS[0]] = 1; // كمية اللون الواحد الافتراضية = 1 دستة
   renderCatalog(); // التاب بيظهر تحت الكارت — من غير أي سكرول
 }
 
-/* ===== تقسيم الكمية بالتساوي على الألوان المختارة =====
- * القاعدة (مؤكدة من عبدالرحمن): إجمالي الأزواج (دستة × 10) لازم يتقسم
- * بالتساوي على عدد الألوان، بحيث كل لون ياخد عدد أزواج صحيح.
- * مثال: دستة على لونين = 5 أزواج لكل لون ✅ | دستة على 3 ألوان = 3.33 ❌ */
-function splitCalc(qtyDoz, colorCount) {
-  var totalPairs = Math.round(num(qtyDoz) * PPD);
-  if (!colorCount || colorCount < 1) return { n: 0, totalPairs: totalPairs, ok: false, perColorPairs: 0, perColorDoz: 0 };
-  var ok = (totalPairs % colorCount) === 0;
-  var perColorPairs = ok ? totalPairs / colorCount : 0;
-  return { n: colorCount, totalPairs: totalPairs, ok: ok, perColorPairs: perColorPairs, perColorDoz: ok ? Math.round((perColorPairs / PPD) * 100) / 100 : 0 };
+/* ===== الكمية لكل لون على حدة (تقسيم غير متساوي مسموح) =====
+ * كل لون مختار ليه كميته بالدستة (بخطوات نص دستة) — مثال: 1.5 دستة
+ * ممكن تبقى 1 دستة لون + 0.5 دستة لون تاني. الإجمالي = مجموع كميات الألوان. */
+function pickQty(color) { var q = num(SEL_QTYS[color]); return q > 0 ? q : 1; }
+function pickTotals() {
+  var dozens = 0;
+  SEL_COLORS.forEach(function (c) { dozens += pickQty(c); });
+  dozens = Math.round(dozens * 100) / 100;
+  return { dozens: dozens, pairs: Math.round(dozens * PPD), total: SEL ? lineTotal(dozens, SEL.price) : 0 };
 }
-/* الكميات الصحيحة (بخطوات نص دستة لحد 12 دستة) اللي بتتقسم بالتساوي على n لون */
-function validSplitQtys(n) {
-  var out = [];
-  for (var q = 0.5; q <= 12.0001; q = Math.round((q + 0.5) * 2) / 2) {
-    if ((Math.round(q * PPD) % n) === 0) out.push(q);
-  }
-  return out;
-}
-/* أقرب كميتين صحيحتين للكمية الحالية (الأقرب من فوق الأول، ولو مفيش كفاية نكمّل من تحت) */
-function splitSuggestions(n, cur) {
-  var valid = validSplitQtys(n);
-  var above = valid.filter(function (q) { return q >= num(cur) - 0.001; });
-  var sug = above.slice(0, 2);
-  if (sug.length < 2) {
-    var below = valid.filter(function (q) { return q < num(cur) - 0.001; });
-    while (sug.length < 2 && below.length) sug.unshift(below.pop());
-  }
-  return sug;
-}
-function colorCountWord(n) {
-  if (n === 1) return 'لون واحد';
-  if (n === 2) return 'لونين';
-  return fmtNum(n) + ' ألوان';
-}
-/* صندوق التقسيم في كارت الاختيار (معاينة حية + خطأ واقتراحات لو الكمية مش بتتقسم) */
-function splitBoxHtml() {
+/* صفوف الكمية لكل لون مختار — ستيبر ± نص دستة لكل لون */
+function perColorQtyHtml() {
   if (!SEL) return '';
-  var n = SEL_COLORS.length;
-  if (n === 0) return '<div class="split-box">👆 اختار لون أو أكتر من فوق — الكمية هتتقسم بالتساوي على الألوان المختارة.</div>';
-  var s = splitCalc(SEL_QTY, n);
-  if (s.ok) {
-    return '<div class="split-box">✅ ' + fmtDoz(SEL_QTY) + ' دستة ÷ ' + colorCountWord(n) + ' = ' + fmtDoz(s.perColorDoz) + ' دستة (' + fmtNum(s.perColorPairs) + ' زوج) لكل لون</div>';
-  }
-  var sug = splitSuggestions(n, SEL_QTY);
-  var btns = sug.map(function (q) {
-    var sp = splitCalc(q, n);
-    return '<button type="button" onclick="setQty(' + q + ')">' + fmtDoz(q) + ' دستة (' + fmtNum(sp.perColorPairs) + ' زوج لكل لون)</button>';
+  if (!SEL_COLORS.length) return '<div class="hint">👆 اختار لون أو أكتر من فوق — وبعدين حدد الكمية لكل لون.</div>';
+  var rows = SEL_COLORS.map(function (color) {
+    var q = pickQty(color);
+    return '<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)">' +
+      '<b style="font-size:15px">' + esc(color) + '</b>' +
+      '<span class="row" style="gap:6px;align-items:center">' +
+      '<button type="button" class="mini-btn" onclick="stepColorQty(\'' + jsq(color) + '\',-0.5)" aria-label="ناقص">−</button>' +
+      '<b style="min-width:86px;text-align:center">' + fmtDoz(q) + ' دستة<br><span class="muted" style="font-size:12px">(' + fmtNum(linePairs(q)) + ' زوج)</span></b>' +
+      '<button type="button" class="mini-btn" onclick="stepColorQty(\'' + jsq(color) + '\',0.5)" aria-label="زائد">+</button>' +
+      '</span></div>';
   }).join('');
-  return '<div class="split-box err">⚠️ الكمية ' + fmtDoz(SEL_QTY) + ' دستة (' + fmtNum(s.totalPairs) + ' زوج) مش بتتقسم بالتساوي على ' + colorCountWord(n) + ' — كل لون هياخد عدد أزواج مش صحيح. جرّب:' +
-    '<div class="split-sug">' + btns + '</div></div>';
+  return '<label>الكمية لكل لون (بالدستة) — 1 دستة = 10 أزواج</label>' + rows;
 }
 /* محتوى تاب الاختيار — بيتعرض تحت كارت الموديل نفسه (أكورديون جوه الكتالوج).
  * مفيش أي سكرول برمجي هنا: التاب بيفتح في مكانه والصفحة بتفضل زي ما هي. */
@@ -850,57 +825,40 @@ function pickTabHtml() {
     if (!av) return '<button type="button" class="color-tile out" disabled>' + esc(c.color) + '<span class="ct-sub">' + sub + '</span></button>';
     return '<button type="button" class="color-tile' + (SEL_COLORS.indexOf(c.color) !== -1 ? ' on' : '') + '" onclick="toggleColor(\'' + jsq(c.color) + '\')">' + esc(c.color) + '<span class="ct-sub">' + sub + '</span></button>';
   }).join('');
-  var chips = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12].map(function (v) {
-    return '<button type="button" class="chip' + (num(SEL_QTY) === v ? ' on' : '') + '" onclick="setQty(' + v + ')">' + fmtDoz(v) + ' دستة</button>';
-  }).join('');
+  var t = pickTotals();
   return '<div class="pick-head">' + img + '<div class="grow"><div style="font-weight:800;font-size:17px">' + esc(SEL.name) + '</div>' +
     '<div class="cat-price">' + fmtMoney(SEL.price) + ' / زوج = ' + fmtMoney(SEL.dozenPrice) + ' / دستة</div>' +
     '<div class="cat-sub">المتبقي: ' + fmtNum(SEL.stock) + ' زوج</div></div></div>' +
     '<label>الألوان — اختار لون أو أكتر (دوس على اللون عشان تختاره أو تلغيه)</label><div class="color-tiles">' + (tiles || '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>') + '</div>' +
-    '<label>الكمية (بالدستة) — 1 دستة = 10 أزواج</label>' +
-    '<div class="qty-box"><button type="button" class="qty-btn" onclick="stepQty(-0.5)">−</button>' +
-    '<div class="qty-val"><span id="pickQtyVal">' + fmtDoz(SEL_QTY) + ' دستة</span><div class="muted" style="font-size:13px" id="pickQtyPairs">(' + fmtNum(linePairs(SEL_QTY)) + ' زوج)</div></div>' +
-    '<button type="button" class="qty-btn" onclick="stepQty(0.5)">+</button></div>' +
-    '<div class="chips">' + chips + '</div>' +
-    splitBoxHtml() +
-    '<div class="kv"><span>إجمالي البند</span><b id="pickTotal">' + fmtMoney(lineTotal(SEL_QTY, SEL.price)) + '</b></div>' +
+    perColorQtyHtml() +
+    '<div class="kv"><span>إجمالي البند</span><b id="pickTotal">' + fmtMoney(t.total) + '</b></div>' +
+    '<div class="muted" style="font-size:13px">المجموع: ' + fmtDoz(t.dozens) + ' دستة (' + fmtNum(t.pairs) + ' زوج)</div>' +
     '<div class="row" style="margin-top:12px"><button class="btn btn-ghost grow" onclick="cancelPick()">إلغاء</button>' +
-    '<button class="btn btn-pri grow" id="addBtn" onclick="addToCart()"' + (SEL_COLORS.length > 0 && !splitCalc(SEL_QTY, SEL_COLORS.length).ok ? ' disabled' : '') + '>➕ أضف للأوردر</button></div>';
+    '<button class="btn btn-pri grow" id="addBtn" onclick="addToCart()"' + (SEL_COLORS.length > 0 ? '' : ' disabled') + '>➕ أضف للأوردر</button></div>';
 }
 /* التاب بقى جوه الكتالوج — إعادة رسم الكتالوج بتحدّث التاب (من غير سكرول). */
 function renderPick() {
   renderCatalog();
-  updatePickTotal();
 }
 
 function toggleColor(color) {
   var i = SEL_COLORS.indexOf(color);
-  if (i === -1) SEL_COLORS.push(color);
-  else SEL_COLORS.splice(i, 1);
+  if (i === -1) { SEL_COLORS.push(color); SEL_QTYS[color] = 1; }
+  else { SEL_COLORS.splice(i, 1); delete SEL_QTYS[color]; }
   renderPick();
 }
-function setQty(v) {
-  SEL_QTY = num(v) > 0 ? num(v) : 1;
-  renderPick();
-}
-function stepQty(d) {
-  var v = Math.round((num(SEL_QTY) + d) * 2) / 2;
+function stepColorQty(color, d) {
+  if (!SEL) return;
+  var v = Math.round((pickQty(color) + d) * 2) / 2;
   if (v < 0.5) v = 0.5;
   if (v > 100) v = 100;
-  SEL_QTY = v;
+  SEL_QTYS[color] = v;
   renderPick();
-}
-function updatePickTotal() {
-  var t = $('pickTotal');
-  if (t && SEL) t.textContent = fmtMoney(lineTotal(SEL_QTY, SEL.price));
-  var v = $('pickQtyVal');
-  if (v) v.textContent = fmtDoz(SEL_QTY) + ' دستة';
-  var p = $('pickQtyPairs');
-  if (p) p.textContent = '(' + fmtNum(linePairs(SEL_QTY)) + ' زوج)';
 }
 function cancelPick() {
   SEL = null;
   SEL_COLORS = [];
+  SEL_QTYS = {};
   renderCatalog();
   renderPick();
 }
@@ -909,31 +867,27 @@ function addToCart() {
   if (!SEL) return;
   if (!(num(SEL.price) > 0)) { toast('الموديل ده مش متاح دلوقتي.', true); return; }
   if (!SEL_COLORS.length) { toast('اختار اللون الأول.', true); return; }
-  var q = num(SEL_QTY);
-  if (!(q > 0)) { toast('اكتب الكمية بالدستة.', true); return; }
-  // الكمية لازم تتقسم بالتساوي على الألوان (عدد أزواج صحيح لكل لون).
-  var sp = splitCalc(q, SEL_COLORS.length);
-  if (!sp.ok) {
-    toast('الكمية مش بتتقسم بالتساوي على ' + colorCountWord(sp.n) + ' — جرّب كمية من المقترحات.', true);
-    return;
-  }
-  var perDoz = sp.perColorDoz;
-  // سطر لكل لون بالكمية المقسومة (والدمج في سطر موجود لنفس الموديل واللون).
+  var totalDoz = 0;
+  // سطر لكل لون بكميته الخاصة (والدمج في سطر موجود لنفس الموديل واللون).
   SEL_COLORS.forEach(function (color) {
+    var q = pickQty(color);
+    if (!(q > 0)) return;
+    totalDoz += q;
     var found = null;
     CART.forEach(function (l) { if (l.model === SEL.model && l.color === color) found = l; });
-    if (found) found.dozens = Math.round((num(found.dozens) + perDoz) * 100) / 100;
-    else CART.push({ model: SEL.model, name: SEL.name, photo: SEL.photo, price: SEL.price, dozenPrice: SEL.dozenPrice, color: color, dozens: perDoz });
+    if (found) found.dozens = Math.round((num(found.dozens) + q) * 100) / 100;
+    else CART.push({ model: SEL.model, name: SEL.name, photo: SEL.photo, price: SEL.price, dozenPrice: SEL.dozenPrice, color: color, dozens: q });
   });
-  var addedName = SEL.name, addedColors = SEL_COLORS.slice(), addedQty = q;
-  SEL = null; SEL_COLORS = [];
+  totalDoz = Math.round(totalDoz * 100) / 100;
+  var addedName = SEL.name, addedColors = SEL_COLORS.slice();
+  SEL = null; SEL_COLORS = []; SEL_QTYS = {};
   renderCatalog();
   renderPick();
   renderCart();
   updatePayTotals();
   saveDraft();
   var colorTxt = addedColors.length === 1 ? addedColors[0] : fmtNum(addedColors.length) + ' ألوان';
-  toast('اتضاف ' + addedName + ' — ' + colorTxt + '، ' + fmtDoz(addedQty) + ' دستة ✅');
+  toast('اتضاف ' + addedName + ' — ' + colorTxt + '، ' + fmtDoz(totalDoz) + ' دستة ✅');
   // التاب اتقفل والصفحة بتفضل زي ما هي بالظبط (من غير أي سكرول) عشان اختيار الموديل اللي بعده على طول.
 }
 
@@ -1052,7 +1006,7 @@ function clearOrder() {
   $('fShipping').value = '';
   $('fDeposit').value = '';
   $('fMethod').selectedIndex = 0;
-  SEL = null; SEL_COLORS = [];
+  SEL = null; SEL_COLORS = []; SEL_QTYS = {};
   renderCatalog();
   renderPick();
   renderCart();
@@ -1307,7 +1261,7 @@ function newOrder() {
   $('fShipping').value = '';
   $('fDeposit').value = '';
   $('fMethod').selectedIndex = 0;
-  SEL = null; SEL_COLORS = [];
+  SEL = null; SEL_COLORS = []; SEL_QTYS = {};
   clearDraft();
   renderCatalog();
   renderPick();
