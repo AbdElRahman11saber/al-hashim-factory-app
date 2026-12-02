@@ -49,6 +49,12 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:14px 12px
 .stat .l{font-size:12.5px;color:var(--muted)}
 .stat.warn .v{color:var(--amber)}.stat.bad .v{color:var(--red)}.stat.good .v{color:var(--green)}
 .section-title{font-size:16px;font-weight:800;margin:18px 2px 8px}
+.home-search-res .res-group{font-size:13px;font-weight:800;color:var(--muted);margin:10px 2px 4px}
+.wk-chart{display:flex;align-items:flex-end;gap:8px;padding:8px 2px 0}
+.wk-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.wk-val{font-size:11px;font-weight:700;color:var(--muted);min-height:14px;white-space:nowrap}
+.wk-bar{width:100%;max-width:34px;background:var(--grad);border-radius:8px 8px 0 0;min-height:3px}
+.wk-day{font-size:11.5px;color:var(--muted)}
 /* ===== Buttons ===== */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15.5px;min-height:48px}
 .btn-pri{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(124,58,237,.35)}.btn-pri:active{background:#6D28D9}
@@ -79,11 +85,11 @@ textarea{resize:vertical;min-height:64px}
 .st-pill{border:1.5px solid transparent;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800;min-height:44px}
 .st-pill:active{transform:scale(.97)}
 .st-pills.compact .st-pill{padding:7px 12px;font-size:13px;min-height:38px}
-.st-pill[data-st="جديد"]{background:#F1F5F9;color:#334155}.st-pill[data-st="جديد"].on{background:#64748B;color:#fff}
+.st-pill[data-st="جديد"]{background:#FEF3C7;color:#92400E}.st-pill[data-st="جديد"].on{background:#D97706;color:#fff}
 .st-pill[data-st="تم الشحن"]{background:#DBEAFE;color:#1E40AF}.st-pill[data-st="تم الشحن"].on{background:#2563EB;color:#fff}
-.st-pill[data-st="تم الاستلام"]{background:#EDE9FE;color:#5B21B6}.st-pill[data-st="تم الاستلام"].on{background:#7C3AED;color:#fff}
-.st-pill[data-st="تم الصرف"]{background:#D1FAE5;color:#065F46}.st-pill[data-st="تم الصرف"].on{background:#059669;color:#fff}
-.st-pill[data-st="مرتجع"]{background:#FEF3C7;color:#92400E}.st-pill[data-st="مرتجع"].on{background:#D97706;color:#fff}
+.st-pill[data-st="تم الاستلام"]{background:#D1FAE5;color:#065F46}.st-pill[data-st="تم الاستلام"].on{background:#059669;color:#fff}
+.st-pill[data-st="تم الصرف"]{background:#A7F3D0;color:#064E3B}.st-pill[data-st="تم الصرف"].on{background:#065F46;color:#fff}
+.st-pill[data-st="مرتجع"]{background:#FEE2E2;color:#991B1B}.st-pill[data-st="مرتجع"].on{background:#DC2626;color:#fff}
 .st-pill:disabled{cursor:default}
 /* ===== مربعات اختيار اللون ===== */
 .color-tiles{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
@@ -131,7 +137,7 @@ textarea{resize:vertical;min-height:64px}
 .warn{color:#DC2626;font-weight:800}
 .item-name{font-weight:800;font-size:16.5px}
 .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.b-green{background:#D1FAE5;color:#065F46}.b-amber{background:#FEF3C7;color:#92400E}.b-red{background:#FEE2E2;color:#991B1B}
+.b-green{background:#D1FAE5;color:#065F46}.b-dgreen{background:#A7F3D0;color:#064E3B}.b-amber{background:#FEF3C7;color:#92400E}.b-red{background:#FEE2E2;color:#991B1B}
 .b-blue{background:#DBEAFE;color:#1E40AF}.b-indigo{background:#E0E7FF;color:#3730A3}.b-slate{background:#E5E7EB;color:#374151}
 .badge-lg{font-size:13.5px;padding:5px 12px}
 .empty{text-align:center;padding:34px 16px;color:var(--muted)}
@@ -303,7 +309,7 @@ nav button .ic{display:block;font-size:21px;line-height:1.2}
    ================================================================ */
 var CFG_KEY = 'hsh_factory_cfg_v1';
 /* رابط السيرفر مدمج في التطبيق — محدش بيكتبه تاني (كان بيتكتب في شاشة الإعداد). */
-var API_URL = 'https://script.google.com/macros/s/AKfycbw08Yqg1T0PLC6dzdCHkvhqdYLsjFKFjXFEo7SDaBOZIhrU8oRuSULi7VP4nAIDr6pX/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbzmjW-9N8gPVz8G7oC2pj5jcDTelEp9BwSL679xp0Ds6BU19i9Lt-J7V4tblh_Bt8Lh/exec';
 var LOGIN_USER = 'alhashim';
 var SESSION_KEY = 'hsh_factory_session_v1';
 var STATUSES = ['جديد', 'تم الشحن', 'تم الاستلام', 'تم الصرف', 'مرتجع'];
@@ -318,7 +324,7 @@ var UI = {
   screen: 'home',
   itemQ: '', itemStatus: 'all', itemSort: 'name', priceMin: '', priceMax: '',
   merchRow: null, merchTab: 'all', merchWeekOffset: 0,
-  orderFilter: 'all', orderQ: '', orderRow: null, orderView: 'board',
+  orderFilter: 'all', orderQ: '', orderRow: null, orderView: 'board', homeQ: '',
   disbFilter: 'all',
   wizard: null, invoice: null, supplyMode: 'single',
   merchantPreset: null, vipPrefill: null, legacySetup: false,
@@ -407,7 +413,7 @@ function settings() {
 function statusOf(o) { return o.status || 'جديد'; }
 function isActiveOrder(o) { return o.counts !== 'لا' && statusOf(o) !== 'مرتجع'; }
 function statusBadge(st) {
-  var map = { 'جديد': 'b-slate', 'تم الشحن': 'b-blue', 'تم الاستلام': 'b-indigo', 'تم الصرف': 'b-green', 'مرتجع': 'b-amber' };
+  var map = { 'جديد': 'b-amber', 'تم الشحن': 'b-blue', 'تم الاستلام': 'b-green', 'تم الصرف': 'b-dgreen', 'مرتجع': 'b-red' };
   return '<span class="badge ' + (map[st] || 'b-slate') + '">' + esc(st) + '</span>';
 }
 /* أزرار حالة الأوردر (pills) — بديل القايمة المنسدلة؛ الدوسة بتنادي نفس تغيير الحالة */
@@ -727,6 +733,7 @@ function refresh(opts) {
     DATA = res; lastOkAt = new Date();
     updateHeaderStatus(true);
     render();
+    openModelDeepLink();
     return res;
   }).catch(function (err) {
     updateHeaderStatus(false);
@@ -749,6 +756,14 @@ function go(screen) {
   render();
   window.scrollTo(0, 0);
 }
+/* فتح تفاصيل موديل من رابط مباشر: ?model=K101 — مرة واحدة بعد أول تحميل للبيانات */
+function openModelDeepLink() {
+  if (UI.__deepLinked) return;
+  UI.__deepLinked = true;
+  var m = null;
+  try { m = new URLSearchParams(window.location.search).get('model'); } catch (e) { m = null; }
+  if (m) App.openModelByName(m);
+}
 function render() {
   if (!configured() && UI.screen !== 'setup' && UI.screen !== 'settings') UI.screen = 'setup';
   var fn = SCREENS[UI.screen] || SCREENS.home;
@@ -756,8 +771,10 @@ function render() {
   $('app').innerHTML = fn();
   var navKey = UI.screen;
   if (navKey === 'merchantDetail' || navKey === 'merchantStatement') navKey = 'merchants';
+  if (navKey === 'modelDetail') navKey = 'items';
+  if (navKey === 'weekPairs') navKey = 'home';
   if (navKey === 'orderDetail' || navKey === 'orderNew' || navKey === 'invoice') navKey = 'orders';
-  if (navKey === 'disb' || navKey === 'vips' || navKey === 'settings' || navKey === 'stockCount' || navKey === 'pickup') navKey = 'more';
+  if (navKey === 'disb' || navKey === 'vips' || navKey === 'settings' || navKey === 'stockCount' || navKey === 'pickup' || navKey === 'production') navKey = 'more';
   document.querySelectorAll('#bottomNav button').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-nav') === navKey);
   });
@@ -885,15 +902,17 @@ function screenHome() {
   var stockPairs = 0, invValue = 0, low = 0, out = 0;
   items.forEach(function (it) { stockPairs += num(it.stock); invValue += num(it.value); if (it.status === 'خلص') out++; else if (it.status === 'قرب يخلص') low++; });
   var debt = 0; merchants.forEach(function (m) { debt += num(m.remaining); });
-  var active = 0, excluded = 0, sales = 0, deposits = 0, remaining = 0, soldPairs = 0, maxNo = 0;
+  var active = 0, excluded = 0, sales = 0, deposits = 0, remaining = 0, weekPairs = 0, maxNo = 0;
   var counts = {};
   STATUSES.forEach(function (s) { counts[s] = 0; });
   var today = todayStr();
+  var wkR = salesWeekRange(0); // أسبوع المبيعات الحالي (الاثنين→الأحد)
   var todayCount = 0, todayAmt = 0;
   orders.forEach(function (o) {
     var st = statusOf(o); counts[st] = (counts[st] || 0) + 1;
     if (num(o.no) > maxNo) maxNo = num(o.no);
-    if (isActiveOrder(o)) { active++; sales += num(o.total); deposits += num(o.deposit); remaining += num(o.remaining); soldPairs += num(o.pairs); }
+    if (isActiveOrder(o)) { active++; sales += num(o.total); deposits += num(o.deposit); remaining += num(o.remaining); }
+    if (o.date >= wkR.start && o.date <= wkR.end && statusOf(o) !== 'مرتجع') weekPairs += num(o.pairs);
     else excluded++;
     if (o.date === today && isActiveOrder(o)) { todayCount++; todayAmt += num(o.total); }
   });
@@ -902,17 +921,14 @@ function screenHome() {
   var todayLabel = '';
   try { todayLabel = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { todayLabel = today; }
   var h = '';
-  h += '<div class="dash-hero"><div class="dh-date">' + esc(todayLabel) + '</div>' +
-       '<div class="dh-title">إيه الأخبار النهارده؟ 👏</div>' +
-       '<div class="dh-stats">' +
-       '<div class="dh-stat"><div class="v">' + fmtNum(todayCount) + '</div><div class="l">أوردرات النهارده</div></div>' +
-       '<div class="dh-stat"><div class="v">' + fmtMoney(todayAmt) + '</div><div class="l">مبيعات النهارده</div></div>' +
-       '<div class="dh-stat"><div class="v">' + fmtNum(active) + '</div><div class="l">أوردرات نشطة</div></div>' +
-       '</div></div>';
+  h += '<div style="margin:2px 0 10px"><div style="font-size:22px;font-weight:800;line-height:1.3">مرحباً، عبدالرحمن</div><div class="muted small">نظرة عامة على نشاط المصنع اليوم • ' + esc(todayLabel) + '</div></div>';
+  h += '<div class="toolbar" style="margin-bottom:4px"><input type="text" id="homeSearch" placeholder="ابحث عن منتج، طلب، أو تاجر..." value="' + esc(UI.homeQ || '') + '"></div>';
+  h += homeSearchHtml();
   h += '<div class="qa-grid">' +
        '<button class="qa-btn" onclick="App.newOrder()"><span class="qa-ic">🧾</span>+ أوردر جديد</button>' +
-       '<button class="qa-btn" onclick="App.supplyForm()"><span class="qa-ic">📦</span>+ توريد جديد</button>' +
-       '<button class="qa-btn" onclick="App.itemForm()"><span class="qa-ic">👞</span>+ صنف جديد</button></div>';
+       '<button class="qa-btn" onclick="App.supplyOrPayment()"><span class="qa-ic">📦💰</span>توريد أو دفعة جديدة</button>' +
+       '<button class="qa-btn" onclick="App.itemForm()"><span class="qa-ic">👞</span>+ صنف جديد</button>' +
+       '<button class="qa-btn" onclick="go(\'production\')"><span class="qa-ic">🏭</span>إنتاج الورشة</button></div>';
   h += '<div class="grid2">' +
     stat(fmtNum(stockPairs) + ' زوج', 'المخزون', '') +
     stat(fmtMoney(invValue), 'قيمة المخزون', '') +
@@ -923,10 +939,17 @@ function screenHome() {
     stat(fmtNum(items.length), 'صنف مسجل', '') +
     stat(fmtMoney(sales), 'مبيعات النشطة', '') +
     stat(fmtMoney(deposits), 'إجمالي العربون', '') +
-    stat(fmtNum(soldPairs) + ' زوج', 'أزواج مباعة', '') +
+    '<div class="stat" onclick="go(\'weekPairs\')" style="cursor:pointer"><div class="v">' + fmtNum(weekPairs) + ' زوج</div><div class="l">أزواج مباعة (هذا الأسبوع)</div><div class="small muted">تتجدد كل اثنين • اضغط للتفاصيل</div></div>' +
     stat(fmtNum(excluded), 'مرتجعة', '') +
     stat(fmtNum(DATA.merchants.length), 'تاجر', '') +
     '</div>';
+  h += '<div class="card" style="margin-top:12px"><div class="section-title" style="margin-top:0">إيه الأخبار النهارده؟</div><div class="grid3">' +
+    stat(fmtNum(todayCount), 'أوردرات النهارده', '') +
+    stat(fmtMoney(todayAmt), 'مبيعات النهارده', '') +
+    stat(fmtNum(active), 'أوردرات نشطة', '') +
+    '</div></div>';
+  h += weeklySalesHtml();
+  h += recentOrdersHtml();
   h += '<div class="card" style="margin-top:12px"><div class="row between"><b>رقم الأوردر التالي</b><b style="font-size:20px">#' + (maxNo + 1) + '</b></div>' +
        '<div class="row between"><span class="muted">عدد العملاء المميزين</span><b>' + fmtNum(DATA.vips.length) + '</b></div></div>';
   h += '<div class="section-title">حالات الأوردرات</div><div class="chips">' +
@@ -948,6 +971,145 @@ function screenHome() {
     '<button class="btn btn-pri" onclick="App.downloadMonthlyReport()">تحميل التقرير ⬇</button></div></div>';
   return h;
 }
+/* بحث الرئيسية: موديلات + أوردرات + تجار — من DATA اللي اتحملت أصلاً، من غير أي طلبات زيادة */
+function homeSearchHtml() {
+  var q = (UI.homeQ || '').trim();
+  if (!q) return '';
+  var groups = [];
+  var items = DATA.items.filter(function (it) { return (it.name + ' ' + it.model).indexOf(q) !== -1; }).slice(0, 4);
+  if (items.length) groups.push({ t: 'موديلات', rows: items.map(function (it) { return '<div class="item-card" onclick="App.openModelDetail(' + it._row + ')"><div class="row"><div class="grow"><div class="item-name">' + esc(it.name) + '</div><div class="small muted">' + (num(it.price) ? fmtMoney(it.price) + ' / زوج' : 'بدون سعر') + ' • الرصيد: ' + fmtNum(it.stock) + ' زوج</div></div></div></div>'; }) });
+  var ords = DATA.orders.filter(function (o) { return String(o.no).indexOf(q) !== -1 || (o.customer || '').indexOf(q) !== -1; }).slice(0, 4);
+  if (ords.length) groups.push({ t: 'أوردرات', rows: ords.map(function (o) { return '<div class="item-card" onclick="App.openOrderRow(' + o._row + ')"><div class="row"><div class="grow"><div class="item-name">#' + fmtNum(o.no) + ' — ' + esc(o.customer || 'بدون اسم') + '</div><div class="small muted">' + esc(o.date || '') + ' • ' + fmtMoney(o.total) + '</div></div>' + statusBadge(statusOf(o)) + '</div></div>'; }) });
+  var merchs = DATA.merchants.filter(function (m) { return (m.name || '').indexOf(q) !== -1; }).slice(0, 4);
+  if (merchs.length) groups.push({ t: 'تجار', rows: merchs.map(function (m) { return '<div class="item-card" onclick="App.openMerchant(' + m._row + ')"><div class="row"><div class="grow"><div class="item-name">' + esc(m.name) + '</div><div class="small muted">المتبقي عليك: ' + fmtMoney(m.remaining) + '</div></div></div></div>'; }) });
+  if (!groups.length) return '<div class="card muted">مفيش نتائج لـ "' + esc(q) + '".</div>';
+  var h = '<div class="home-search-res">';
+  groups.forEach(function (g) { h += '<div class="res-group">' + esc(g.t) + '</div>' + g.rows.join(''); });
+  return h + '</div>';
+}
+/* أسبوع المبيعات — الاثنين→الأحد (بتوقيت الجهاز)، وبيتجدد كل اثنين.
+ * ملخص التجار الأسبوعي بيفضل على تعريفه القديم (السبت→الجمعة) عن طريق
+ * merchWeekRange — متلمسوش. dateToStr و fmtDayAr معرّفين تحت كـ function
+ * فمتاحين هنا (hoisting). */
+var AR_WEEKDAYS_MON = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+function salesWeekRange(offset) {
+  var t = new Date();
+  var sinceMon = (t.getDay() + 6) % 7; // أيام من آخر اثنين (الاثنين = 0)
+  var mon = new Date(t.getFullYear(), t.getMonth(), t.getDate() - sinceMon + (offset || 0) * 7);
+  var sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+  return { start: dateToStr(mon), end: dateToStr(sun) };
+}
+function salesWeekLabel(r) { return 'الاثنين ' + fmtDayAr(r.start) + ' — الأحد ' + fmtDayAr(r.end); }
+/* رسم المبيعات الأسبوعي — أعمدة CSS بس، من غير مكتبات. الأوردرات المرتجعة
+ * مستبعدة. الأرقام أرقام حقيقية زي الصفحة القديمة — مفيش نسب كرقم أساسي
+ * ومفيش دوائر. */
+function weeklySalesHtml() {
+  var r = salesWeekRange(0);
+  var p = r.start.split('-');
+  var base = new Date(num(p[0]), num(p[1]) - 1, num(p[2]));
+  var totals = [0, 0, 0, 0, 0, 0, 0];
+  var weekTotal = 0;
+  (DATA.orders || []).forEach(function (o) {
+    if (!o.date || o.date < r.start || o.date > r.end) return;
+    if (statusOf(o) === 'مرتجع') return;
+    var idx = Math.round((new Date(o.date + 'T00:00:00') - base) / 86400000);
+    if (idx < 0 || idx > 6) return;
+    totals[idx] += num(o.total);
+    weekTotal += num(o.total);
+  });
+  var max = 0; totals.forEach(function (t) { if (t > max) max = t; });
+  var prev = salesWeekRange(-1), prevTotal = 0;
+  (DATA.orders || []).forEach(function (o) {
+    if (!o.date || o.date < prev.start || o.date > prev.end) return;
+    if (statusOf(o) === 'مرتجع') return;
+    prevTotal += num(o.total);
+  });
+  var cmp = '';
+  if (prevTotal > 0 && weekTotal !== prevTotal) {
+    var pct = Math.round((weekTotal - prevTotal) / prevTotal * 100);
+    cmp = '<div class="muted small" style="margin-top:6px">' + (pct > 0 ? '▲ +' : '▼ ') + fmtNum(pct) + '% عن الأسبوع اللي فات</div>';
+  }
+  var h = '<div class="card" style="margin-top:12px"><div class="section-title" style="margin-top:0">المبيعات الأسبوعية</div>' +
+    '<div class="row between"><span class="muted small">' + salesWeekLabel(r) + '</span><b>' + fmtMoney(weekTotal) + '</b></div>' +
+    '<div class="wk-chart">';
+  for (var j = 0; j < 7; j++) {
+    var hh = max > 0 ? Math.max(3, Math.round(totals[j] / max * 84)) : 3;
+    h += '<div class="wk-col"><div class="wk-val">' + (totals[j] ? fmtNum(totals[j]) : '') + '</div>' +
+      '<div class="wk-bar" style="height:' + hh + 'px"></div><div class="wk-day">' + AR_WEEKDAYS_MON[j] + '</div></div>';
+  }
+  h += '</div>' + cmp + '</div>';
+  return h;
+}
+/* آخر الأوردرات على الرئيسية — آخر 5 أوردرات (الأحدث أولاً)، الصف بيفتح تفاصيل الأوردر */
+function recentOrdersHtml() {
+  var list = (DATA.orders || []).slice().sort(function (a, b) {
+    var d = String(b.date || '').localeCompare(String(a.date || ''));
+    return d !== 0 ? d : num(b.no) - num(a.no);
+  }).slice(0, 5);
+  var h = '<div class="section-title">الطلبات الأخيرة</div>';
+  if (!list.length) return h + '<div class="card muted">لسه مفيش أوردرات.</div>';
+  list.forEach(function (o) {
+    h += '<div class="item-card" onclick="App.openOrderRow(' + o._row + ')"><div class="row"><div class="grow">' +
+      '<div class="item-name">#' + fmtNum(o.no) + ' — ' + esc(o.customer || 'بدون اسم') + '</div>' +
+      '<div class="small muted">' + esc(o.date || '') + ' • ' + fmtMoney(o.total) + '</div></div>' +
+      statusBadge(statusOf(o)) + '</div></div>';
+  });
+  h += '<div class="row" style="margin-top:4px"><button class="btn btn-ghost grow" onclick="go(\'orders\')">كل الأوردرات</button></div>';
+  return h;
+}
+/* إحصائية الأزواج المباعة الأسبوعية — الاثنين→الأحد، بتتجدد كل اثنين.
+ * الأزواج في اليوم + إجمالي الأسبوع + أكتر الموديلات مبيعاً — كلها من DATA
+ * اللي اتحملت أصلاً، من غير أي طلبات زيادة. الأوردرات المرتجعة مستبعدة. */
+function screenWeekPairs() {
+  if (!DATA) return '';
+  var r = salesWeekRange(0);
+  var base = new Date(r.start + 'T00:00:00');
+  var perDay = [0, 0, 0, 0, 0, 0, 0];
+  var total = 0, allTime = 0;
+  var weekNos = {};
+  (DATA.orders || []).forEach(function (o) {
+    if (statusOf(o) === 'مرتجع') return;
+    if (isActiveOrder(o)) allTime += num(o.pairs);
+    if (!o.date || o.date < r.start || o.date > r.end) return;
+    var idx = Math.round((new Date(o.date + 'T00:00:00') - base) / 86400000);
+    if (idx < 0 || idx > 6) return;
+    perDay[idx] += num(o.pairs);
+    total += num(o.pairs);
+    weekNos[num(o.no)] = true;
+  });
+  var byModel = {};
+  (DATA.lines || []).forEach(function (l) {
+    if (!weekNos[num(l.orderNo)]) return;
+    var m = l.item || 'بدون اسم';
+    byModel[m] = (byModel[m] || 0) + num(l.pairs);
+  });
+  var top = Object.keys(byModel).map(function (m) { return { model: m, pairs: byModel[m] }; })
+    .sort(function (a, b) { return b.pairs - a.pairs; }).slice(0, 5);
+  var max = 0; perDay.forEach(function (p) { if (p > max) max = p; });
+  var h = '<div class="no-print row" style="margin-bottom:10px"><button class="btn btn-ghost btn-sm" onclick="go(\'home\')">← الرئيسية</button></div>';
+  h += '<div class="card"><h2 style="margin-top:0">أزواج مباعة — هذا الأسبوع</h2>' +
+    '<div class="muted small">' + salesWeekLabel(r) + ' • بتتجدد كل يوم اثنين</div>' +
+    '<div style="font-size:30px;font-weight:800;margin-top:8px">' + fmtNum(total) + ' زوج</div>' +
+    '<div class="muted small">الإجمالي الكلي: ' + fmtNum(allTime) + ' زوج</div></div>';
+  h += '<div class="card" style="margin-top:12px"><div class="section-title" style="margin-top:0">الأزواج في اليوم</div><div class="wk-chart">';
+  for (var j = 0; j < 7; j++) {
+    var hh = max > 0 ? Math.max(3, Math.round(perDay[j] / max * 84)) : 3;
+    h += '<div class="wk-col"><div class="wk-val">' + (perDay[j] ? fmtNum(perDay[j]) : '') + '</div>' +
+      '<div class="wk-bar" style="height:' + hh + 'px"></div><div class="wk-day">' + AR_WEEKDAYS_MON[j] + '</div></div>';
+  }
+  h += '</div></div>';
+  h += '<div class="card" style="margin-top:12px"><div class="section-title" style="margin-top:0">أكتر الموديلات مبيعاً الأسبوع ده</div>';
+  if (!top.length) h += '<div class="muted">مفيش مبيعات الأسبوع ده لسه.</div>';
+  else top.forEach(function (t, i) {
+    h += '<div class="kv"><span>' + (i + 1) + ' — ' + esc(t.model) + '</span><b>' + fmtNum(t.pairs) + ' زوج</b></div>';
+  });
+  h += '</div>';
+  return h;
+}
+screenHome.afterRender = function () {
+  var s = $('homeSearch'); if (s) s.addEventListener('input', function () { UI.homeQ = s.value; UI.__focusId = 'homeSearch'; softRerender('home'); });
+  restoreFocus();
+};
 function stat(v, l, cls) { return '<div class="stat ' + (cls || '') + '"><div class="v">' + v + '</div><div class="l">' + esc(l) + '</div></div>'; }
 
 /* ---------------- الأصناف ---------------- */
@@ -1013,6 +1175,56 @@ screenItems.afterRender = function () {
   var so = $('itemSort'); if (so) { so.value = UI.itemSort; so.addEventListener('change', function () { UI.itemSort = so.value; render(); }); }
   restoreFocus();
 };
+/* ---------------- تفاصيل موديل: كل لون وتحته سجل دخوله ----------------
+ * واجهة فقط — كل حاجة من DATA اللي اتحملت أصلاً (supplies + production)،
+ * من غير أي طلبات شبكة زيادة ولا مكتبات جديدة. */
+function screenModelDetail() {
+  if (!DATA) return '';
+  var it = null;
+  DATA.items.forEach(function (x) { if (x._row === UI.modelRow) it = x; });
+  if (!it) return '<div class="card">الموديل ده مش موجود.</div><button class="btn btn-ghost btn-block" onclick="go(\'items\')">← رجوع للأصناف</button>';
+  var colors = modelColors(it);
+  var ppd = (settings() && settings().pairsPerDozen) || 10;
+  /* حركات دخول لون معين: توريدات التجار (المصدر = اسم التاجر) + إنتاج الورشة — الأحدث أولاً */
+  function entriesFor(color) {
+    var out = [];
+    (DATA.supplies || []).forEach(function (s) {
+      if ((s.item === it.name || s.item === it.model) && s.color === color) out.push({ date: s.date || '', dozens: num(s.dozens), source: s.merchant || 'تاجر' });
+    });
+    (DATA.production || []).forEach(function (p) {
+      if ((p.item === it.name || p.item === it.model) && p.color === color) out.push({ date: p.date || '', dozens: num(p.dozens), source: 'إنتاج الورشة' });
+    });
+    out.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    return out;
+  }
+  var h = '<div class="row" style="margin-bottom:10px"><button class="btn btn-ghost btn-sm" onclick="go(\'items\')">← الأصناف</button></div>';
+  h += '<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">' + esc(it.name) + (isArchived(it) ? ' <span class="badge b-slate">📥 مؤرشف</span>' : '') + '</h2>' +
+    '<div class="muted small">الموديل: ' + esc(it.model) + '</div></div>' +
+    (it.photo ? '<img src="' + esc(it.photo) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px">' : '') + '</div>' +
+    '<div class="grid2" style="margin-top:10px">' + stat(fmtMoney(it.price), 'سعر بيع الزوج', '') + stat(fmtMoney(it.pairPrice), 'سعر الدستة', '') + '</div>' +
+    '<div class="kv"><span>إجمالي المخزون</span><b>' + fmtNum(it.stock) + ' زوج (' + fmtDoz(it.stockDoz) + ' دستة)</b></div>' +
+    (it.notes ? '<div class="muted small" style="margin-top:6px">' + esc(it.notes) + '</div>' : '') + '</div>';
+  h += '<div class="section-title">الألوان وسجل الدخول</div>';
+  if (!colors.length) h += '<div class="card muted">مفيش ألوان متسجلة للموديل ده.</div>';
+  colors.forEach(function (c) {
+    var cs = colorStockOf(it.model, c);
+    var ents = entriesFor(c);
+    var tot = 0, bySrc = {};
+    ents.forEach(function (e) { tot += num(e.dozens); bySrc[e.source] = (bySrc[e.source] || 0) + num(e.dozens); });
+    var srcParts = Object.keys(bySrc).map(function (k) { return esc(k) + ': ' + fmtDoz(bySrc[k]) + ' دستة'; });
+    h += '<div class="card"><div class="row between"><b>' + esc(c) + '</b><span class="muted small">المخزون الحالي: ' + fmtNum(cs ? cs.stock : 0) + ' زوج</span></div>' +
+      '<div class="muted small" style="margin:4px 0 8px">إجمالي اللي دخل: ' + fmtDoz(tot) + ' دستة' + (srcParts.length ? ' — ' + srcParts.join(' • ') : '') + '</div>';
+    if (!ents.length) h += '<div class="muted small">لسه مفيش دخول للون ده.</div>';
+    else {
+      ents.slice(0, 50).forEach(function (e) {
+        h += '<div class="kv"><span>' + esc(e.date || 'بدون تاريخ') + ' — ' + esc(e.source) + '</span><b>' + fmtDoz(e.dozens) + ' دستة (' + fmtNum(num(e.dozens) * ppd) + ' زوج)</b></div>';
+      });
+      if (ents.length > 50) h += '<div class="muted small">... و' + fmtNum(ents.length - 50) + ' حركة أقدم.</div>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
 function restoreFocus() {
   if (!UI.__focusId) return;
   var el = $(UI.__focusId); UI.__focusId = null;
@@ -1135,10 +1347,10 @@ function screenMerchantDetail() {
   var sups = DATA.supplies.filter(function (s) { return s.merchant === m.name; });
   var pays = DATA.payments.filter(function (p) { return p.merchant === m.name; });
   var rows = [];
-  sups.forEach(function (s) { rows.push({ kind: 'توريد', date: s.date, item: s.item, color: s.color, dozens: s.dozens, pairs: s.pairs, price: s.buyPrice, amount: s.total, notes: s.notes, row: s._row }); });
+  sups.forEach(function (s) { rows.push({ kind: 'توريد', date: s.date, item: s.item, color: s.color, dozens: s.dozens, pairs: s.pairs, price: s.buyPrice, amount: num(s.total) || (num(s.dozens) * num(s.buyPrice)), notes: s.notes, row: s._row }); });
   pays.forEach(function (p) { rows.push({ kind: 'دفعة', date: p.date, item: '', dozens: 0, pairs: 0, price: 0, amount: -num(p.amount), notes: (p.method ? p.method + (p.notes ? ' — ' + p.notes : '') : p.notes), row: p._row }); });
   rows.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)) || (a.row - b.row); });
-  var bal = 0;
+  var bal = num(m.openingBalance) || 0; // الرصيد التراكمي بيبدأ من الرصيد الافتتاحي (زي كشف الحساب) عشان آخر سطر يساوي «المتبقي عليك»
   rows.forEach(function (r) { bal += num(r.amount); r.balance = bal; });
   var shown = rows.filter(function (r) { return UI.merchTab === 'all' || (UI.merchTab === 'sup' && r.kind === 'توريد') || (UI.merchTab === 'pay' && r.kind === 'دفعة'); });
   var h = '<button class="btn btn-ghost btn-sm" onclick="go(\'merchants\')">← كل التجار</button>';
@@ -1151,7 +1363,7 @@ function screenMerchantDetail() {
     stat(fmtMoney(m.remaining), 'المتبقي عليك', num(m.remaining) ? 'warn' : '') + '</div>';
   h += '<div class="row" style="margin:12px 0"><button class="btn btn-pri grow" onclick="App.supplyForm(' + m._row + ')">+ توريد جديد</button><button class="btn btn-dark grow" onclick="App.paymentForm(' + m._row + ')">+ دفعة جديدة</button></div>';
   h += '<div class="row" style="margin:0 0 12px"><button class="btn btn-dark btn-block grow" onclick="App.openStatement(' + m._row + ')">📄 كشف حساب التاجر</button></div>';
-  h += '<div class="tabs">' +
+  h += '<div class="section-title">المعاملات</div><div class="tabs">' +
     '<button class="tab' + (UI.merchTab === 'all' ? ' on' : '') + '" onclick="App.setMerchTab(\'all\')">كل الحركات</button>' +
     '<button class="tab' + (UI.merchTab === 'sup' ? ' on' : '') + '" onclick="App.setMerchTab(\'sup\')">توريدات</button>' +
     '<button class="tab' + (UI.merchTab === 'pay' ? ' on' : '') + '" onclick="App.setMerchTab(\'pay\')">مدفوعات</button></div>';
@@ -1203,6 +1415,31 @@ function screenMerchantStatement() {
     '<button class="btn btn-dark btn-block" onclick="window.print()">🖨 طباعة / حفظ PDF</button></div>';
   return h;
 }
+/* ---------------- إنتاج الورشة ----------------
+ * صفحة منفصلة عن التوريد: شغل الورشة نفسها بيتسجل هنا — موديل، كل ألوانه
+ * مرة واحدة بخانات دستة (نفس شكل جدول التوريد السريع)، وتكلفة إنتاج
+ * الدستة اختيارية. الإنتاج بيزود المخزون على طول ومبيجيش ناحية حساب
+ * أي تاجر خالص. السجل تحت الفورم: كل إنتاج متسجل (الأحدث الأول). */
+function screenProduction() {
+  if (!DATA) return '';
+  var log = (DATA.production || []).slice().sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')) || (num(b._row) - num(a._row)); });
+  var ppd = (settings() && settings().pairsPerDozen) || 10;
+  var h = '<div class="row between" style="margin-bottom:10px"><h2 style="font-size:18px">🏭 إنتاج الورشة</h2></div>' +
+    '<div class="card"><div class="muted small" style="margin-bottom:10px">شغل من إنتاج الورشة نفسها — بيزود المخزون على طول، ومبيتسجلش على أي تاجر.</div>' +
+    '<label for="fPrDate">التاريخ</label><input type="date" id="fPrDate" value="' + todayStr() + '">' +
+    '<label for="fPrItem">اختار موديل وأضيفه للجدول</label>' + modelPickerHtml('fPrItem', 'prodPickerPanel', '', '') +
+    '<button class="btn btn-dark btn-block" style="margin-top:8px" onclick="App.addProductionModel()">+ إضافة الموديل للجدول</button>' +
+    '<div id="prodGridList"></div>' +
+    '<label for="fPrNotes">ملاحظات — اختياري (بتتسجل على كل سطور الإنتاج)</label><input type="text" id="fPrNotes">' +
+    '<div class="modal-actions"><button class="btn btn-pri btn-block" id="prodSaveBtn" onclick="App.saveProduction()">حفظ الإنتاج</button></div></div>';
+  h += '<div class="section-title">سجل الإنتاج (' + fmtNum(log.length) + ')</div>';
+  if (!log.length) h += '<div class="card muted">لسه مفيش إنتاج متسجل.</div>';
+  log.slice(0, 100).forEach(function (r) {
+    h += '<div class="item-card"><div class="row"><div class="grow"><div><b>' + esc(r.date || 'بدون تاريخ') + '</b> • ' + esc(lineItemLabel({ item: r.item, color: r.color })) + '</div>' +
+      '<div class="small muted">' + fmtDoz(r.dozens) + ' دستة (' + fmtNum(num(r.dozens) * ppd) + ' زوج)' + (num(r.cost) ? ' • تكلفة الدستة: ' + fmtMoney(r.cost) : '') + (r.notes ? ' • ' + esc(r.notes) : '') + '</div></div></div></div>';
+  });
+  return h;
+}
 function merchantFormHtml(m) {
   var isEdit = !!m;
   var openVal = m ? num(m.openingBalance) : 0;
@@ -1249,13 +1486,13 @@ function supplyFormHtml(merchantRow) {
 }
 /* قسم موديل في جدول التوريد السريع: كل ألوانه مرة واحدة، وكل لون قدامه خانة دستة.
    سعر الشراء بيتكتب مرة واحدة للموديل وبيتطبق على كل ألوانه. */
-function supplyGridSectionHtml(it) {
+function supplyGridSectionHtml(it, buyLabel) {
   var colors = modelColors(it);
   var h = '<div class="card sup-grid-model" data-model="' + esc(it.name) + '" style="margin-top:10px">' +
     '<div class="row between"><b>' + esc(it.name) + '</b>' +
     '<button class="btn btn-ghost btn-sm" onclick="this.closest(\'.sup-grid-model\').remove()">✕ شيل الموديل</button></div>';
   if (it.photo) h += '<img src="' + esc(it.photo) + '" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:6px 0">';
-  h += '<label>سعر شراء الدستة (ج.م) — اختياري، بيتطبق على كل ألوان الموديل ده</label>' +
+  h += '<label>' + (buyLabel || 'سعر شراء الدستة (ج.م) — اختياري، بيتطبق على كل ألوان الموديل ده') + '</label>' +
     '<input type="number" class="sup-grid-buy" inputmode="decimal" min="0" step="any" placeholder="مثال: 1000">';
   if (!colors.length) {
     h += '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>';
@@ -2047,7 +2284,7 @@ function screenError() {
 
 var SCREENS = {
   setup: screenSetup, home: screenHome, items: screenItems, merchants: screenMerchants,
-  merchantDetail: screenMerchantDetail, merchantStatement: screenMerchantStatement, orders: screenOrders, orderDetail: screenOrderDetail,
+  merchantDetail: screenMerchantDetail, merchantStatement: screenMerchantStatement, modelDetail: screenModelDetail, weekPairs: screenWeekPairs, production: screenProduction, orders: screenOrders, orderDetail: screenOrderDetail,
   orderNew: screenOrderNew, invoice: screenInvoice, disb: screenDisb, vips: screenVips, stockCount: screenStockCount, pickup: screenPickup,
   settings: screenSettings, error: screenError
 };
@@ -2273,7 +2510,8 @@ window.App = {
       (it.notes ? '<div class="muted small" style="margin-top:6px">' + esc(it.notes) + '</div>' : '') +
       '<div class="section-title" style="margin-top:14px">الألوان والمخزون — عدّل الكمية بالدستة</div>' +
       colorStockEditHtml(it) +
-      '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>' +
+      '<div class="modal-actions"><button class="btn btn-pri" onclick="closeModal();App.openModelDetail(' + it._row + ')">عرض التفاصيل</button>' +
+      '<button class="btn btn-ghost" onclick="closeModal()">إغلاق</button>' +
       '<button class="btn btn-dark" onclick="closeModal();App.itemForm(' + it._row + ')">تعديل</button>' +
       (isArchived(it)
         ? '<button class="btn btn-dark" onclick="closeModal();App.unarchiveModel(' + it._row + ')">📤 إلغاء الأرشفة</button>'
@@ -2327,6 +2565,15 @@ window.App = {
   },
   /* تجار */
   openMerchant: function (row) { UI.merchRow = row; UI.merchTab = 'all'; go('merchantDetail'); },
+  /* تفاصيل موديل: كل لون وتحته سجل دخوله (من التجار ومن إنتاج الورشة) */
+  openModelDetail: function (row) { UI.modelRow = row; go('modelDetail'); },
+  openModelByName: function (name) {
+    if (!DATA || !name) return false;
+    var it = null;
+    DATA.items.forEach(function (x) { if (x.model === name || x.name === name) it = x; });
+    if (!it) return false;
+    UI.modelRow = it._row; go('modelDetail'); return true;
+  },
   openStatement: function (row) { UI.merchRow = row; go('merchantStatement'); },
   /* مشاركة كشف حساب التاجر على واتساب برقمه — لو مفيش رقم، نسخ النص أو مشاركته */
   shareStatement: function () {
@@ -2379,6 +2626,14 @@ window.App = {
       callApi('deleteMerchant', { row: row }).then(function () { hideLoading(); go('merchants'); return afterWrite('تم حذف التاجر'); })
         .catch(function (e) { hideLoading(); toast(e.message, true); });
     });
+  },
+  /* خانة واحدة «توريد أو دفعة جديدة»: الأول تختار النوع، وبعدين التاجر من جوه الفورم */
+  supplyOrPayment: function () {
+    openModal('<h2>توريد أو دفعة جديدة</h2><div class="muted small" style="margin-bottom:12px">اختار النوع الأول، وبعدين اختار التاجر من جوه الفورم.</div>' +
+      '<div style="display:flex;flex-direction:column;gap:10px">' +
+      '<button class="btn btn-pri btn-block" onclick="closeModal();App.supplyForm()">📦 توريد جديد</button>' +
+      '<button class="btn btn-dark btn-block" onclick="closeModal();App.paymentForm()">💰 دفعة جديدة</button></div>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button></div>');
   },
   supplyForm: function (merchantRow) {
     if (!DATA.merchants.length) { toast('ضيف تاجر الأول.', true); return; }
@@ -2466,6 +2721,39 @@ window.App = {
     setSaveBtn('paySaveBtn', true);
     callApi('addPayment', p).then(function () { hideLoading(); setSaveBtn('paySaveBtn', false); clearReqId('payment'); closeModal(); return afterWrite('تم حفظ الدفعة'); })
       .catch(function (e) { hideLoading(); setSaveBtn('paySaveBtn', false); toast(saveErrMsg(e), true); });
+  },
+  /* إنتاج الورشة: إضافة موديل لجدول الإنتاج (كل ألوانه بخانات دستة، زي جدول التوريد السريع) */
+  addProductionModel: function () {
+    var name = fieldVal('fPrItem');
+    if (!name) { toast('اختار الموديل الأول.', true); return; }
+    var it = itemByName(name);
+    if (!it) { toast('الصنف ده مش موجود في الأصناف — اختاره من القائمة.', true); return; }
+    var list = $('prodGridList');
+    var exists = false;
+    list.querySelectorAll('.sup-grid-model').forEach(function (el) { if (el.getAttribute('data-model') === name) exists = true; });
+    if (exists) { toast('الموديل ده متضاف في الجدول أصلاً.', true); return; }
+    list.insertAdjacentHTML('beforeend', supplyGridSectionHtml(it, 'تكلفة إنتاج الدستة (ج.م) — اختياري، بتتطبق على كل ألوان الموديل ده'));
+    var inp = $('fPrItem'); if (inp) inp.value = '';
+    toast('اتضاف ' + name + ' للجدول');
+  },
+  /* حفظ إنتاج الورشة: كل (موديل، لون) مكتوب له دستة بيتبعت سطر واحد للسيرفر */
+  saveProduction: function () {
+    var date = fieldVal('fPrDate'), notes = fieldVal('fPrNotes');
+    var lines = [];
+    document.querySelectorAll('#prodGridList .sup-grid-model').forEach(function (sec) {
+      var model = sec.getAttribute('data-model');
+      var cost = sec.querySelector('.sup-grid-buy').value;
+      sec.querySelectorAll('.sup-grid-qty').forEach(function (q) {
+        var d = Number(String(q.value).replace(/,/g, ''));
+        if (!isNaN(d) && d > 0) lines.push({ item: model, color: q.getAttribute('data-color'), dozens: d, cost: cost === '' ? '' : cost });
+      });
+    });
+    if (!lines.length) { toast('اكتب كمية دستة واحدة على الأقل في الجدول.', true); return; }
+    showLoading('جارٍ حفظ الإنتاج...');
+    setSaveBtn('prodSaveBtn', true);
+    callApi('addProduction', { date: date, notes: notes, lines: lines, _reqId: reqIdFor('production') }).then(function (res) {
+      hideLoading(); setSaveBtn('prodSaveBtn', false); clearReqId('production'); return afterWrite('تم حفظ الإنتاج — ' + (res.count || lines.length) + ' سطر، والمخزون زاد');
+    }).catch(function (e) { hideLoading(); setSaveBtn('prodSaveBtn', false); toast(saveErrMsg(e), true); });
   },
   deleteMovement: function (kind, row) {
     confirmBox('حذف الحركة؟', 'هيتمسح سجل الـ' + (kind === 'توريد' ? 'توريد' : 'دفعة') + ' ده نهائياً، والمخزون والحساب هيتظبطوا لوحدهم.', 'حذف', function () {
@@ -2576,6 +2864,7 @@ window.App = {
       '<button class="more-item" onclick="closeModal();App.newExternalOrder()"><span class="mi-ic">➕</span><span>اوردر خارجي<span class="mi-sub">بيع من المكان نفسه — من غير فاتورة ولا شحن، ويتخصم من المخزن</span></span></button>' +
       '<button class="more-item" onclick="closeModal();go(\'disb\')"><span class="mi-ic">✓</span><span>سجل الصرف<span class="mi-sub">أوردرات تم صرفها ولسه</span></span></button>' +
       '<button class="more-item" onclick="closeModal();go(\'pickup\')"><span class="mi-ic">📦</span><span>البيك أب<span class="mi-sub">كل الأوردرات الجديدة — تجهيز من المخزن</span></span></button>' +
+      '<button class="more-item" onclick="closeModal();go(\'production\')"><span class="mi-ic">🏭</span><span>إنتاج الورشة<span class="mi-sub">شغل الورشة نفسها — كل الألوان مرة واحدة، من غير تاجر</span></span></button>' +
       '<button class="more-item" onclick="closeModal();go(\'stockCount\')"><span class="mi-ic">📋</span><span>جرد مؤقت — أرقام المخزن<span class="mi-sub">أرقام مؤقتة لحد ما تعمل الجرد</span></span></button>' +
       '<button class="more-item" onclick="closeModal();go(\'vips\')"><span class="mi-ic">★</span><span>العملاء المميزين<span class="mi-sub">عملاء VIP وحفظ بياناتهم</span></span></button>' +
       '<button class="more-item" onclick="closeModal();go(\'settings\')"><span class="mi-ic">⚙</span><span>الإعدادات<span class="mi-sub">تسجيل الدخول والاتصال</span></span></button>' +
