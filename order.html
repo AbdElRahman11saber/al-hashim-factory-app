@@ -671,13 +671,23 @@ function backToGroups() {
   window.scrollTo(0, 0);
 }
 
-/* الألوان المتاحة للموديل: مخزونها أكبر من صفر، أو غير معروف (null = متاح) */
+/* الألوان المتاحة للموديل: مخزونها أكبر من صفر، أو غير معروف (null = متاح).
+   بالطلب: كل ألوان الموديل متاحة حتى لو مخزونها صفر — الكمية بتتجاب من التاجر. */
 function availColors(m) {
   if (!m || !m.colors) return [];
+  if (m.onDemand) return m.colors.slice();
   return m.colors.filter(function (c) { return c.stock === null || c.stock === undefined || num(c.stock) > 0; });
 }
+/* بالطلب: الموديل اللي بييجي حسب الطلب من التاجر */
+function isOnDemandModel(code) {
+  if (!code) return false;
+  for (var i = 0; i < CATALOG.length; i++) { if (CATALOG[i].model === code) return !!CATALOG[i].onDemand; }
+  return false;
+}
+function onDemandBadge() { return ' <span class="badge b-blue">بالطلب</span>'; }
 function modelOut(m) {
   if (!(num(m.price) > 0)) return true;
+  if (m.onDemand) return false; // بالطلب: بيتطلب حتى لو مخزونه صفر
   return availColors(m).length === 0;
 }
 function colorStockPairs(m, color) {
@@ -700,7 +710,8 @@ function modelCardHtml(m) {
   }
   var card = '<div class="cat-card' + (SEL === m ? ' on' : '') + (out ? ' out' : '') + '" onclick="selectModel(' + idx + ')">' + img +
     '<div class="cat-name">' + esc(m.name) + '</div>' +
-    (out ? '<div style="margin-top:4px"><span class="badge b-red">نفذ</span></div>' : '') +
+    (out ? '<div style="margin-top:4px"><span class="badge b-red">نفذ</span></div>'
+      : (m.onDemand ? '<div style="margin-top:4px"><span class="badge b-blue">بالطلب</span></div>' : '')) +
     (num(m.price) > 0
       ? '<div class="cat-price">' + fmtMoney(m.price) + ' / زوج = ' + fmtMoney(m.dozenPrice) + ' / دستة</div>' + stockTxt
       : '<div class="cat-sub">بدون سعر — مش متاح للطلب</div>') + '</div>';
@@ -818,17 +829,19 @@ function pickTabHtml() {
     ? photoHtml(SEL.photo, 'pick-photo', 'pick-noimg') + noimgHtml('pick-noimg')
     : '<div class="pick-noimg" style="display:flex">بلا صورة</div>';
   var tiles = SEL.colors.map(function (c) {
-    var av = c.stock === null || c.stock === undefined || num(c.stock) > 0;
-    var sub = av
-      ? (c.stock === null || c.stock === undefined ? 'متاح' : 'متبقي ' + fmtNum(c.stock) + ' زوج')
-      : 'نفذ';
+    var av = SEL.onDemand || c.stock === null || c.stock === undefined || num(c.stock) > 0;
+    var sub = !av ? 'نفذ'
+      : (SEL.onDemand ? (num(c.stock) > 0 ? 'متبقي ' + fmtNum(c.stock) + ' زوج' : 'بالطلب')
+      : (c.stock === null || c.stock === undefined ? 'متاح' : 'متبقي ' + fmtNum(c.stock) + ' زوج'));
     if (!av) return '<button type="button" class="color-tile out" disabled>' + esc(c.color) + '<span class="ct-sub">' + sub + '</span></button>';
     return '<button type="button" class="color-tile' + (SEL_COLORS.indexOf(c.color) !== -1 ? ' on' : '') + '" onclick="toggleColor(\'' + jsq(c.color) + '\')">' + esc(c.color) + '<span class="ct-sub">' + sub + '</span></button>';
   }).join('');
   var t = pickTotals();
   return '<div class="pick-head">' + img + '<div class="grow"><div style="font-weight:800;font-size:17px">' + esc(SEL.name) + '</div>' +
     '<div class="cat-price">' + fmtMoney(SEL.price) + ' / زوج = ' + fmtMoney(SEL.dozenPrice) + ' / دستة</div>' +
-    '<div class="cat-sub">المتبقي: ' + fmtNum(SEL.stock) + ' زوج</div></div></div>' +
+    (SEL.onDemand
+      ? '<div style="margin-top:4px"><span class="badge b-blue">بالطلب — يتجاب من التاجر</span></div>' + (num(SEL.stock) > 0 ? '<div class="cat-sub">المتبقي: ' + fmtNum(SEL.stock) + ' زوج</div>' : '')
+      : '<div class="cat-sub">المتبقي: ' + fmtNum(SEL.stock) + ' زوج</div>') + '</div></div>' +
     '<label>الألوان — اختار لون أو أكتر (دوس على اللون عشان تختاره أو تلغيه)</label><div class="color-tiles">' + (tiles || '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>') + '</div>' +
     perColorQtyHtml() +
     '<div class="kv"><span>إجمالي البند</span><b id="pickTotal">' + fmtMoney(t.total) + '</b></div>' +
@@ -943,7 +956,7 @@ function renderCart() {
       ? photoHtml(l.photo, 'cart-thumb', 'cart-noimg') + noimgHtml('cart-noimg')
       : '<div class="cart-noimg" style="display:flex">بلا صورة</div>';
     return '<div class="cart-line">' + img +
-      '<div class="cart-info"><b>' + esc(l.name) + '</b>' +
+      '<div class="cart-info"><b>' + esc(l.name) + '</b>' + (m && m.onDemand ? onDemandBadge() : '') +
       '<div class="muted">' + fmtMoney(l.price) + ' / زوج = ' + fmtMoney(l.dozenPrice) + ' / دستة</div></div>' +
       '<div class="cart-total">' + fmtMoney(lineTotal(l.dozens, l.price)) + '</div>' +
       '<div class="cart-edit">' +
@@ -1145,7 +1158,7 @@ function stockWarnings() {
   var warns = [];
   CART.forEach(function (l) {
     var m = CATALOG.filter(function (x) { return x.model === l.model; })[0];
-    if (!m) return;
+    if (!m || m.onDemand) return; // بالطلب: الكمية بتتجاب من التاجر فمفيش تحذير مخزون
     var st = colorStockPairs(m, l.color);
     if (st !== null && st !== undefined && linePairs(l.dozens) > num(st)) {
       warns.push(l.name + ' ' + l.color + ': المطلوب ' + fmtNum(linePairs(l.dozens)) + ' زوج والمتاح ' + fmtNum(st) + ' زوج');
@@ -1241,7 +1254,7 @@ function showDone() {
   $('doneNo').textContent = '#' + o.no;
   $('doneMeta').textContent = o.customer + ' • ' + o.phone + ' • ' + o.date;
   $('doneLines').innerHTML = o.lines.map(function (l) {
-    return '<div class="kv"><span>' + esc(l.name) + ' ' + esc(l.color) + ' — ' + fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)</span><b>' + fmtMoney(l.total) + '</b></div>';
+    return '<div class="kv"><span>' + esc(l.name) + ' ' + esc(l.color) + (isOnDemandModel(l.model) ? onDemandBadge() : '') + ' — ' + fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)</span><b>' + fmtMoney(l.total) + '</b></div>';
   }).join('');
   $('donePairs').textContent = fmtNum(o.pairs) + ' زوج';
   $('doneSubtotal').textContent = fmtMoney(o.subtotal);
@@ -1302,7 +1315,9 @@ function groupInvoiceLines(lines) {
     var name = g.models.map(function (m) {
       return m.code + (m.colors.length ? ' (' + m.colors.join('، ') + ')' : '');
     }).join(' / ');
-    return { name: name, dozens: g.dozens, pairs: g.pairs, price: g.price, total: g.total };
+    var od = false;
+    g.models.forEach(function (m) { if (isOnDemandModel(m.code)) od = true; });
+    return { name: name, dozens: g.dozens, pairs: g.pairs, price: g.price, total: g.total, onDemand: od };
   });
 }
 
@@ -1337,7 +1352,7 @@ function invoiceHtml(o, editing) {
       qtyCell = fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)';
       priceCell = fmtMoney(l.price);
     }
-    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td>' +
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + (l.onDemand ? '<br><span class="badge b-blue">بالطلب — يتجاب من التاجر</span>' : '') + '</td>' +
       '<td class="num">' + priceCell + '</td>' +
       '<td>' + qtyCell + '</td><td class="num" id="ieLineTotal' + i + '">' + fmtMoney(l.total) + '</td></tr>';
   }).join('');
