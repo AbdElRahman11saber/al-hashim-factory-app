@@ -94,6 +94,9 @@ input.err,select.err{box-shadow:var(--sh-inset),0 0 0 2px var(--red)}
 .cat-name{font-weight:800;font-size:16px;margin-top:8px}
 .cat-price{font-weight:800;font-size:15px;color:var(--accent);margin-top:2px}
 .cat-sub{font-size:12.5px;color:var(--muted)}
+/* لون المخزون: أخضر لو موجود (> 0)، أحمر لو صفر أو سالب — والموديل بيتطلب في كل الحالات طالما متسعّر */
+.stk-pos{color:#16A34A;font-weight:700}
+.stk-neg{color:#DC2626;font-weight:700}
 /* ===== مجموعات الأسعار ===== */
 .group-card{background:var(--card);border:0;border-radius:var(--radius);padding:14px;box-shadow:var(--sh-raised);cursor:pointer;text-align:right;width:100%;min-width:0}
 .group-card:active{box-shadow:var(--sh-inset)}
@@ -671,12 +674,11 @@ function backToGroups() {
   window.scrollTo(0, 0);
 }
 
-/* الألوان المتاحة للموديل: مخزونها أكبر من صفر، أو غير معروف (null = متاح).
-   بالطلب: كل ألوان الموديل متاحة حتى لو مخزونها صفر — الكمية بتتجاب من التاجر. */
+/* الألوان المتاحة للموديل: كل ألوانه — أي موديل متسعّر بيتطلب حتى لو
+   مخزونه صفر، والكمية الزيادة بتروح بالسالب (تتجاب من التاجر أو تتصنع). */
 function availColors(m) {
   if (!m || !m.colors) return [];
-  if (m.onDemand) return m.colors.slice();
-  return m.colors.filter(function (c) { return c.stock === null || c.stock === undefined || num(c.stock) > 0; });
+  return m.colors.slice();
 }
 /* بالطلب: الموديل اللي بييجي حسب الطلب من التاجر */
 function isOnDemandModel(code) {
@@ -685,10 +687,15 @@ function isOnDemandModel(code) {
   return false;
 }
 function onDemandBadge() { return ' <span class="badge b-blue">بالطلب</span>'; }
+/* النافذ = الموديل اللي من غير سعر بس. أي موديل متسعّر بيتطلب حتى لو
+   مخزونه صفر أو سالب — المخزون بيروح بالسالب والكمية بتتجاب أو بتتصنع. */
 function modelOut(m) {
-  if (!(num(m.price) > 0)) return true;
-  if (m.onDemand) return false; // بالطلب: بيتطلب حتى لو مخزونه صفر
-  return availColors(m).length === 0;
+  return !(num(m.price) > 0);
+}
+/* رقم المخزون بلونه: أخضر لو موجود (> 0)، أحمر لو صفر أو سالب */
+function stockSpan(stock) {
+  var st = num(stock);
+  return '<span class="' + (st > 0 ? 'stk-pos' : 'stk-neg') + '">' + fmtNum(st) + ' زوج</span>';
 }
 function colorStockPairs(m, color) {
   if (!m || !m.colors) return null;
@@ -705,8 +712,8 @@ function modelCardHtml(m) {
     ? photoHtml(m.photo, 'cat-photo', 'cat-noimg') + noimgHtml('cat-noimg')
     : '<div class="cat-noimg" style="display:flex">بلا صورة</div>';
   var stockTxt = '';
-  if (!out && m.stock !== null && m.stock !== undefined && num(m.stock) > 0) {
-    stockTxt = '<div class="cat-sub">المتبقي: ' + fmtNum(m.stock) + ' زوج</div>';
+  if (num(m.price) > 0 && m.stock !== null && m.stock !== undefined) {
+    stockTxt = '<div class="cat-sub">المتبقي: ' + stockSpan(m.stock) + (num(m.stock) === 0 ? ' (خلص)' : '') + '</div>';
   }
   var card = '<div class="cat-card' + (SEL === m ? ' on' : '') + (out ? ' out' : '') + '" onclick="selectModel(' + idx + ')">' + img +
     '<div class="cat-name">' + esc(m.name) + '</div>' +
@@ -784,7 +791,7 @@ function renderCatalog() {
 function selectModel(idx) {
   var m = CATALOG[idx];
   if (!m) return;
-  if (modelOut(m)) { toast('الموديل ده نافذ — مش متاح للطلب.', true); return; }
+  if (modelOut(m)) { toast('الموديل ده بدون سعر — مش متاح للطلب.', true); return; }
   // دوسة تانية على نفس الكارت بتقفل التاب.
   if (SEL === m) { SEL = null; SEL_COLORS = []; SEL_QTYS = {}; renderCatalog(); return; }
   SEL = m;
@@ -829,19 +836,19 @@ function pickTabHtml() {
     ? photoHtml(SEL.photo, 'pick-photo', 'pick-noimg') + noimgHtml('pick-noimg')
     : '<div class="pick-noimg" style="display:flex">بلا صورة</div>';
   var tiles = SEL.colors.map(function (c) {
-    var av = SEL.onDemand || c.stock === null || c.stock === undefined || num(c.stock) > 0;
-    var sub = !av ? 'نفذ'
-      : (SEL.onDemand ? (num(c.stock) > 0 ? 'متبقي ' + fmtNum(c.stock) + ' زوج' : 'بالطلب')
-      : (c.stock === null || c.stock === undefined ? 'متاح' : 'متبقي ' + fmtNum(c.stock) + ' زوج'));
-    if (!av) return '<button type="button" class="color-tile out" disabled>' + esc(c.color) + '<span class="ct-sub">' + sub + '</span></button>';
-    return '<button type="button" class="color-tile' + (SEL_COLORS.indexOf(c.color) !== -1 ? ' on' : '') + '" onclick="toggleColor(\'' + jsq(c.color) + '\')">' + esc(c.color) + '<span class="ct-sub">' + sub + '</span></button>';
+    var st = (c.stock === null || c.stock === undefined) ? null : num(c.stock);
+    var sub, subCls = '';
+    if (st === null) { sub = 'متاح'; }
+    else if (st > 0) { sub = 'متبقي ' + fmtNum(st) + ' زوج'; subCls = ' stk-pos'; }
+    else if (st === 0) { sub = 'خلص — 0 زوج'; subCls = ' stk-neg'; }
+    else { sub = 'سالب ' + fmtNum(Math.abs(st)) + ' زوج'; subCls = ' stk-neg'; }
+    return '<button type="button" class="color-tile' + (SEL_COLORS.indexOf(c.color) !== -1 ? ' on' : '') + '" onclick="toggleColor(\'' + jsq(c.color) + '\')">' + esc(c.color) + '<span class="ct-sub' + subCls + '">' + sub + '</span></button>';
   }).join('');
   var t = pickTotals();
   return '<div class="pick-head">' + img + '<div class="grow"><div style="font-weight:800;font-size:17px">' + esc(SEL.name) + '</div>' +
     '<div class="cat-price">' + fmtMoney(SEL.price) + ' / زوج = ' + fmtMoney(SEL.dozenPrice) + ' / دستة</div>' +
-    (SEL.onDemand
-      ? '<div style="margin-top:4px"><span class="badge b-blue">بالطلب — يتجاب من التاجر</span></div>' + (num(SEL.stock) > 0 ? '<div class="cat-sub">المتبقي: ' + fmtNum(SEL.stock) + ' زوج</div>' : '')
-      : '<div class="cat-sub">المتبقي: ' + fmtNum(SEL.stock) + ' زوج</div>') + '</div></div>' +
+    (SEL.onDemand ? '<div style="margin-top:4px"><span class="badge b-blue">بالطلب — يتجاب من التاجر</span></div>' : '') +
+    '<div class="cat-sub">المتبقي: ' + stockSpan(SEL.stock) + (num(SEL.stock) === 0 ? ' (خلص)' : '') + '</div></div></div>' +
     '<label>الألوان — اختار لون أو أكتر (دوس على اللون عشان تختاره أو تلغيه)</label><div class="color-tiles">' + (tiles || '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>') + '</div>' +
     perColorQtyHtml() +
     '<div class="kv"><span>إجمالي البند</span><b id="pickTotal">' + fmtMoney(t.total) + '</b></div>' +
@@ -1153,19 +1160,8 @@ function lookupPhone() {
   saveDraft();
 }
 
-/* ===== تحذير المخزون قبل الحفظ ===== */
-function stockWarnings() {
-  var warns = [];
-  CART.forEach(function (l) {
-    var m = CATALOG.filter(function (x) { return x.model === l.model; })[0];
-    if (!m || m.onDemand) return; // بالطلب: الكمية بتتجاب من التاجر فمفيش تحذير مخزون
-    var st = colorStockPairs(m, l.color);
-    if (st !== null && st !== undefined && linePairs(l.dozens) > num(st)) {
-      warns.push(l.name + ' ' + l.color + ': المطلوب ' + fmtNum(linePairs(l.dozens)) + ' زوج والمتاح ' + fmtNum(st) + ' زوج');
-    }
-  });
-  return warns;
-}
+/* تحذير المخزون اتشال: أي موديل متسعّر بيتطلب حتى لو الكمية أكبر من المتاح —
+   المخزون بيروح بالسالب والكمية بتتجاب من التاجر أو بتتصنع في الورشة. */
 
 /* ===== حفظ الأوردر — نفس الربط الحالي مع المخزن ===== */
 function buildNotesExtra(c) {
@@ -1180,10 +1176,6 @@ function buildNotesExtra(c) {
 function saveOrder(withPrint) {
   if (!CART.length) { toast('الأوردر فاضي — اختار موديل الأول.', true); return; }
   if (!validateForm()) { firstInvalidFocus(); toast('كمّل بيانات العميل الأول — الحقول المطلوبة متعلمة بالأحمر.', true); return; }
-  var warns = stockWarnings();
-  if (warns.length) {
-    if (!confirm('⚠️ الكمية أكبر من المتاح في المخزون:\n' + warns.join('\n') + '\n\nكمّل الحفظ برضه؟')) return;
-  }
   var c = payCalc();
   var name = ($('fName').value || '').trim();
   var phone = ($('fPhone').value || '').trim();
@@ -1292,6 +1284,18 @@ function newOrder() {
    اسم السطر = أكواد الموديلات في فئة السعر مفصولة بـ " / "، وبعد كل كود
    ألوانه بين قوسين، مثلاً: K101 (أسود، بيج، هافان) / K143 (أبيض × أسود، أبيض).
    لا تُستخدم كلمة "موديل" مع رقم نهائياً. السطور مرتبة حسب السعر من الأصغر للأكبر. */
+/* نقص الورشة: بند موديله مش بالطلب وكميته أكبر من المتاح للون ده —
+   يعني الموديل هيروح بالسالب والورشة لازم تصنعه. */
+function workshopShort(l) {
+  if (!l || isOnDemandModel(l.model)) return false;
+  var m = null;
+  for (var i = 0; i < CATALOG.length; i++) { if (CATALOG[i].model === l.model) { m = CATALOG[i]; break; } }
+  if (!m) return false;
+  var av = colorStockPairs(m, l.color);
+  if (av === null || av === undefined) return false;
+  var pairs = num(l.pairs) || num(l.dozens) * PPD;
+  return pairs > num(av);
+}
 function groupInvoiceLines(lines) {
   var byPrice = {};
   var prices = [];
@@ -1299,6 +1303,7 @@ function groupInvoiceLines(lines) {
     var p = num(l.price);
     if (!byPrice[p]) { byPrice[p] = { price: p, models: [], dozens: 0, pairs: 0, total: 0 }; prices.push(p); }
     var g = byPrice[p];
+    if (workshopShort(l)) g.ws = true;
     var code = l.model || l.name || '';
     var mi = -1;
     for (var k = 0; k < g.models.length; k++) { if (g.models[k].code === code) { mi = k; break; } }
@@ -1317,7 +1322,7 @@ function groupInvoiceLines(lines) {
     }).join(' / ');
     var od = false;
     g.models.forEach(function (m) { if (isOnDemandModel(m.code)) od = true; });
-    return { name: name, dozens: g.dozens, pairs: g.pairs, price: g.price, total: g.total, onDemand: od };
+    return { name: name, dozens: g.dozens, pairs: g.pairs, price: g.price, total: g.total, onDemand: od, workshop: !!g.ws };
   });
 }
 
@@ -1352,7 +1357,7 @@ function invoiceHtml(o, editing) {
       qtyCell = fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)';
       priceCell = fmtMoney(l.price);
     }
-    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + (l.onDemand ? '<br><span class="badge b-blue">بالطلب — يتجاب من التاجر</span>' : '') + '</td>' +
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + (l.onDemand ? '<br><span class="badge b-blue">بالطلب — يتجاب من التاجر</span>' : '') + (l.workshop ? '<br><span class="badge b-amber">يتصنع في الورشة</span>' : '') + '</td>' +
       '<td class="num">' + priceCell + '</td>' +
       '<td>' + qtyCell + '</td><td class="num" id="ieLineTotal' + i + '">' + fmtMoney(l.total) + '</td></tr>';
   }).join('');
