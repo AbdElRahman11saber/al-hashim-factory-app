@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#4F46E5">
+<meta name="theme-color" content="#3B2416">
 <title>تجهيز أوردر — ورشة آل هاشم</title>
 <style>
-:root{--bg:#F3F4F6;--card:#FFFFFF;--ink:#111827;--muted:#6B7280;--line:#E5E7EB;--accent:#4F46E5;--grad:linear-gradient(135deg,#4F46E5,#7C3AED);--radius:16px}
+:root{--bg:#F2E8DA;--card:#FFFFFF;--ink:#3B2416;--muted:#7A6A55;--line:#DCC9A8;--accent:#8ECAFF;--grad:linear-gradient(135deg,#3B2416,#5C4632);--radius:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
-header{position:sticky;top:0;z-index:40;background:var(--grad);color:#fff;padding:14px 16px;box-shadow:0 2px 12px rgba(79,70,229,.35)}
+header{position:sticky;top:0;z-index:40;background:var(--grad);color:#fff;padding:14px 16px;box-shadow:0 2px 12px rgba(59,36,22,.30)}
 header h1{font-size:20px;margin:0}
 header .sub{font-size:13px;color:rgba(255,255,255,.85)}
 main{max-width:720px;margin:0 auto;padding:14px 12px 30px}
@@ -19,8 +19,8 @@ main{max-width:720px;margin:0 auto;padding:14px 12px 30px}
 .muted{color:var(--muted)}
 .small{font-size:13.5px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15.5px;min-height:48px;cursor:pointer;text-decoration:none}
-.btn-pri{background:var(--grad);color:#fff}
-.btn-dark{background:#111827;color:#fff}
+.btn-pri{background:var(--accent);color:#3B2416}
+.btn-dark{background:#3B2416;color:#fff}
 .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
 .btn-block{width:100%}
 input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
@@ -36,14 +36,14 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 .row{display:flex;gap:8px;align-items:center}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
 .tab{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;color:var(--ink)}
-.tab.on{background:var(--grad);color:#fff;border-color:transparent}
+.tab.on{background:var(--accent);color:#3B2416;border-color:transparent}
 .pick-row.short{border-color:#DC2626;background:#FEF2F2}
 .stk{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
 .stk span{font-size:13.5px}
 .stk b{font-size:14px}
 .warn{color:#DC2626;font-weight:800}
 /* ===== Skeleton (speed): شكل هيكلي بنفس تخطيط القايمة أثناء التحميل ===== */
-.skel{background:#E8ECF1;border-radius:8px;animation:skp 1.2s ease-in-out infinite}
+.skel{background:#EADFCB;border-radius:8px;animation:skp 1.2s ease-in-out infinite}
 @keyframes skp{0%,100%{opacity:1}50%{opacity:.55}}
 /* ===== كارت الموديل في البيك أب: كارت واحد لكل موديل والألوان جواه ===== */
 .pick-card{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;overflow:hidden}
@@ -51,7 +51,7 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 .pick-card-head input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
 .pick-card.picked{opacity:.45}
 .pick-card.picked .pick-name{text-decoration:line-through}
-.pick-color{display:flex;gap:10px;padding:11px 12px;border-top:1px solid var(--line);background:#FAFAFA}
+.pick-color{display:flex;gap:10px;padding:11px 12px;border-top:1px solid var(--line);background:#F7EDDC}
 .pick-color.short{background:#FEF2F2}
 .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .b-blue{background:#DBEAFE;color:#1D4ED8}
