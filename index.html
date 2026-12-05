@@ -62,6 +62,7 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:14px 12px
 .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn-danger{background:#FEE2E2;color:var(--red)}
 .btn-danger-solid{background:var(--red);color:#fff}
+.btn-wa{background:#128C7E;color:#fff}
 .btn-block{width:100%}
 .btn-sm{padding:8px 12px;min-height:40px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.55}
@@ -359,6 +360,17 @@ function fmtDoz(v) {
 function normPhone(s) {
   var d = String(s || '').replace(/\D/g, '');
   if (d.length > 11) d = d.slice(-11);
+  return d;
+}
+/* تطبيع رقم مصري لصيغة واتساب الدولية من غير «+»: 01xxxxxxxxx → 201xxxxxxxxx.
+   بيشيل المسافات والشرطات وأي حاجة مش أرقام، وبيحوّل +20 / 0020 / 0 / 1 للصيغة الدولية. */
+function waPhone(s) {
+  var d = String(s || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.indexOf('0020') === 0) d = d.slice(2);
+  if (d.indexOf('20') === 0 && d.length === 12) return d;
+  if (d.charAt(0) === '0' && d.length === 11) return '20' + d.slice(1);
+  if (d.charAt(0) === '1' && d.length === 10) return '20' + d;
   return d;
 }
 /* عميل مميز برقم التليفون (هاتف 1 أو هاتف 2) — بيرجع العميل أو null */
@@ -2053,6 +2065,7 @@ function screenInvoice() {
   h += '<div class="no-print" style="margin-top:14px;display:flex;flex-direction:column;gap:8px">' +
     '<button class="btn btn-pri btn-block" onclick="App.printInvoice()">🖨 طباعة / حفظ PDF</button>' +
     '<button class="btn btn-dark btn-block" onclick="App.shareInvoice()">مشاركة الفاتورة</button>' +
+    '<button class="btn btn-wa btn-block" onclick="App.shareInvoiceWhatsApp()">💬 ابعت الفاتورة واتساب</button>' +
     '<button class="btn btn-ghost btn-block" onclick="App.openOrder(' + o._row + ')">تفاصيل الأوردر وإدارته</button>' +
     '<button class="btn btn-danger btn-block" onclick="App.deleteOrder(' + o._row + ')">🗑 حذف الأوردر نهائياً</button>' +
     '<div class="row"><button class="btn btn-ghost grow" onclick="go(\'orders\')">رجوع للأوردرات</button>' +
@@ -3279,6 +3292,18 @@ window.App = {
       navigator.clipboard.writeText(text).then(function () { toast('اتنسخ نص الفاتورة — الصقه في واتساب أو أي مكان.'); })
         .catch(function () { App.showShareText(text); });
     } else App.showShareText(text);
+  },
+  /* ابعت الفاتورة واتساب: بيفتح wa.me برقم العميل والفاتورة جاهزة كرسالة — العميل بيبعتها بنفسه */
+  shareInvoiceWhatsApp: function () {
+    var inv = UI.invoice; if (!inv) return;
+    var o = inv.order, st = settings();
+    var phone = waPhone(o.phone1) || waPhone(o.phone2);
+    if (!phone) { toast('ضيف رقم العميل الأول', true); return; }
+    var text = st.factoryName + ' — فاتورة أوردر رقم ' + invoiceNo(o) + ' — التاريخ ' + (o.date || '') + ' — العميل: ' + o.customer + '\n' +
+      inv.lines.map(function (l, i) { return (i + 1) + '. ' + (l.item || '') + ' — ' + (l.color || '—') + ' — ' + fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج) = ' + fmtNum(l.total) + ' جنيه'; }).join('\n') +
+      '\nالإجمالي: ' + fmtNum(o.total) + ' جنيه';
+    if (num(o.deposit) || num(o.remaining)) text += '\nالمدفوع: ' + fmtNum(o.deposit) + ' جنيه — المتبقي: ' + fmtNum(o.remaining) + ' جنيه';
+    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank');
   },
   showShareText: function (text) {
     openModal('<h2>نص الفاتورة</h2><p class="muted small">انسخ النص ده والصقه في واتساب:</p>' +
