@@ -55,6 +55,10 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 .pick-color.short{background:#FEF2F2}
 .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .b-blue{background:#DBEAFE;color:#1D4ED8}
+.b-amber{background:#FEF3C7;color:#92400E}
+/* لون المخزون: أخضر لو موجود (> 0)، أحمر لو صفر أو سالب */
+.stk-pos{color:#16A34A;font-weight:700}
+.stk-neg{color:#DC2626;font-weight:700}
 </style>
 </head>
 <body>
@@ -200,51 +204,66 @@ function pickupModelsCard(sel) {
     });
   });
   modelOrder.sort(sortModelNo);
-  /* بالطلب: الموديلات اللي بتيجي حسب الطلب من التاجر بتتجهز في قسم لوحده —
-     مش من المخزن، فمبتتحسبش في تحذير النقص بتاع المخزن. */
-  var stockModels = [], odModels = [];
-  modelOrder.forEach(function (m) {
+  /* كل الموديلات بتتطلب حتى لو مخزونها صفر — فالنقص بقى مسار مخطط مش غلط:
+     كل (موديل، لون) بيتقسم حسب تغطية المخزون: المتغطي بالكامل من المخزن،
+     والناقص بيروح للتاجر لو الموديل بالطلب، أو للورشة لو شغل ورشة. */
+  function pickRowSection(m, c) {
     var it = itemByModel(m);
-    if (it && it.onDemand) odModels.push(m); else stockModels.push(m);
+    var av = stockPairsOf(m, c);
+    if (av !== null && byModel[m].colors[c].pairs > av) {
+      return (it && it.onDemand) ? 'merchant' : 'workshop';
+    }
+    return 'stock';
+  }
+  var sections = [
+    { key: 'stock', title: 'المطلوب تجهيزه — من المخزن', note: '' },
+    { key: 'merchant', title: 'يتجاب من التاجر — بالطلب', note: 'دول بييجوا حسب الطلب من التاجر — مش من المخزن.' },
+    { key: 'workshop', title: 'يتصنع في الورشة', note: 'دول شغل الورشة — الورشة لازم تصنعهم، مش من المخزن.' }
+  ];
+  var secModels = { stock: {}, merchant: {}, workshop: {} };
+  modelOrder.forEach(function (m) {
+    byModel[m].colorList.forEach(function (c) {
+      var sec = pickRowSection(m, c);
+      if (!secModels[sec][m]) secModels[sec][m] = [];
+      secModels[sec][m].push(c);
+    });
   });
   var h = '';
   if (!modelOrder.length) h += '<div class="card"><h2>المطلوب تجهيزه</h2><p class="muted">الأوردرات المحددة مفيهاش بنود.</p></div>';
-  [['المطلوب تجهيزه — من المخزن', stockModels, false], ['يتجاب من التاجر — بالطلب', odModels, true]].forEach(function (sec) {
-    var title = sec[0], list = sec[1], merchant = sec[2];
+  sections.forEach(function (sec) {
+    var list = Object.keys(secModels[sec.key]).sort(sortModelNo);
     if (!list.length) return;
-    var totDoz = 0, totPairs = 0, shortCount = 0;
+    var totDoz = 0, totPairs = 0;
     list.forEach(function (m) {
-      var g = byModel[m];
-      totDoz += g.dozens; totPairs += g.pairs;
-      if (!merchant) g.colorList.forEach(function (c) {
-        var av = stockPairsOf(m, c);
-        if (av !== null && g.colors[c].pairs > av) shortCount++;
+      secModels[sec.key][m].forEach(function (c) {
+        totDoz += byModel[m].colors[c].dozens; totPairs += byModel[m].colors[c].pairs;
       });
     });
-    h += '<div class="card"><h2>' + title + ' (' + list.length + ' موديل)</h2>' +
+    h += '<div class="card"><h2>' + sec.title + ' (' + list.length + ' موديل)</h2>' +
       '<div class="muted">من الأوردرات: ' + sel.map(function (n) { return '#' + fmtNum(n); }).join('، ') + '</div>' +
-      (merchant
-        ? '<p class="muted" style="margin:10px 0 0">دول بييجوا حسب الطلب من التاجر — مش من المخزن، فمفيش تحذير نقص ليهم.</p>'
-        : (shortCount ? '<p class="warn" style="margin:10px 0 0">⚠️ في ' + shortCount + ' لون المخزن مش كفايه — بص على الصفوف الحمرا تحت.</p>' : ''));
+      (sec.note ? '<p class="muted" style="margin:10px 0 0">' + sec.note + '</p>' : '');
     list.forEach(function (m) {
     var g = byModel[m];
+    var cols = secModels[sec.key][m];
     var picked = isModelPicked(g.orders, m);
+    var mDoz = 0, mPairs = 0;
+    cols.forEach(function (c) { mDoz += g.colors[c].dozens; mPairs += g.colors[c].pairs; });
     h += '<div class="pick-card' + (picked ? ' picked' : '') + '">' +
       '<label class="pick-card-head"><input type="checkbox" data-model="' + esc(m) + '" data-orders="' + g.orders.join(',') + '"' + (picked ? ' checked' : '') + ' onchange="toggleModelPicked(this)">' +
-      '<span class="grow"><b class="pick-name">' + esc(m) + '</b>' + (merchant ? ' <span class="badge b-blue">بالطلب</span>' : '') +
+      '<span class="grow"><b class="pick-name">' + esc(m) + '</b>' +
+      (sec.key === 'merchant' ? ' <span class="badge b-blue">بالطلب</span>' : '') +
+      (sec.key === 'workshop' ? ' <span class="badge b-amber">يتصنع في الورشة</span>' : '') +
       '<div class="small muted">أوردرات: ' + g.orders.map(function (n) { return '#' + fmtNum(n); }).join('، ') + '</div></span>' +
-      '<span style="text-align:left;white-space:nowrap"><b style="font-size:18px">' + fmtDoz(g.dozens) + ' دستة</b><br><span class="small muted">' + fmtNum(g.pairs) + ' زوج</span></span></label>';
-    g.colorList.forEach(function (c) {
+      '<span style="text-align:left;white-space:nowrap"><b style="font-size:18px">' + fmtDoz(mDoz) + ' دستة</b><br><span class="small muted">' + fmtNum(mPairs) + ' زوج</span></span></label>';
+    cols.forEach(function (c) {
       var cc = g.colors[c];
       var avail = stockPairsOf(m, c);
       var remain = avail === null ? null : avail - cc.pairs;
-      var short = !merchant && avail !== null && cc.pairs > avail;
-      h += '<div class="pick-color' + (short ? ' short' : '') + '"><span class="grow"><b>' + esc(c || 'بدون لون') + '</b>' +
+      h += '<div class="pick-color"><span class="grow"><b>' + esc(c || 'بدون لون') + '</b>' +
         '<div class="small muted">أوردرات: ' + cc.orders.map(function (n) { return '#' + fmtNum(n); }).join('، ') + '</div>' +
         '<div class="stk"><span>المطلوب: <b>' + fmtNum(cc.pairs) + ' زوج</b></span>' +
-        '<span>المتاح: <b>' + (avail === null ? '—' : fmtNum(avail) + ' زوج') + '</b></span>' +
-        '<span>المتبقي: <b class="' + (!merchant && remain !== null && remain < 0 ? 'warn' : '') + '">' + (remain === null ? '—' : fmtNum(remain) + ' زوج') + '</b></span></div>' +
-        (short ? '<div class="warn" style="margin-top:6px">⚠️ المخزن مش كفاية — ناقص ' + fmtNum(cc.pairs - avail) + ' زوج</div>' : '') + '</span>' +
+        '<span>المتاح: <b>' + (avail === null ? '—' : stockPairsHtml(avail)) + '</b></span>' +
+        '<span>المتبقي: <b>' + (remain === null ? '—' : fmtNum(remain) + ' زوج') + '</b></span></div></span>' +
         '<span style="text-align:left;white-space:nowrap"><b>' + fmtDoz(cc.dozens) + ' دستة</b><br><span class="small muted">' + fmtNum(cc.pairs) + ' زوج</span></span></div>';
     });
     h += '</div>';
@@ -344,6 +363,9 @@ function itemByModel(code) {
   for (var i = 0; i < DATA.items.length; i++) { var it = DATA.items[i]; if (it.model === code || it.name === code) return it; }
   return null;
 }
+/* لون المخزون: أخضر لو موجود (> 0)، أحمر لو صفر أو سالب */
+function stockCls(stock) { return num(stock) > 0 ? 'stk-pos' : 'stk-neg'; }
+function stockPairsHtml(stock) { return '<span class="' + stockCls(stock) + '">' + fmtNum(stock) + ' زوج</span>'; }
 function showLogin(errMsg) {
   $('app').innerHTML = '<div class="card"><h2>تسجيل الدخول</h2><p class="muted">دخول واحد لكل الموبايلات — اليوزر <b dir="ltr">alhashim</b> ونفس الباسورد الحالي بتاع التطبيق.</p>' +
     '<label for="loginUser">اسم المستخدم</label><input type="text" id="loginUser" dir="ltr" value="alhashim">' +
