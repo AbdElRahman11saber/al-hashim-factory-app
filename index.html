@@ -2790,10 +2790,15 @@ window.App = {
         .catch(function (e) { hideLoading(); toast(e.message, true); });
     });
   },
+  /* أوردر جديد لعميل مميز: بيفتح صفحة الطلبات (صفحة البيع) في نفس التبويب،
+     ورقم العميل بيتبعت في الرابط (?phone=...) فصفحة الطلبات بتكمّل اسمه
+     وعنوانه تلقائياً من بحث التليفون. */
   newOrderForVip: function (row) {
-    UI.wizard = newWizard(row);
-    UI.wizard.step = 2;
-    go('orderNew');
+    var v = null;
+    if (DATA && DATA.vips) DATA.vips.forEach(function (x) { if (x._row === row) v = x; });
+    var ph = (v && v.phone1) ? String(v.phone1).replace(/\D/g, '') : '';
+    if (ph.length === 12 && ph.indexOf('20') === 0) ph = ph.slice(2);
+    location.href = 'order.html' + (ph ? '?phone=' + encodeURIComponent(ph) : '');
   },
   /* أوردرات */
   /* مسودات الأوردرات: المسودة مبتخصمش مخزون — الخصم بيحصل بس لما تتأكد كأوردر
@@ -2841,21 +2846,16 @@ window.App = {
         .catch(function (e) { hideLoading(); toast(e.message, true); });
     });
   },
+  /* أوردر جديد بيفتح صفحة الطلبات (صفحة البيع) في نفس التبويب — والأوردر
+     بيتاخد من هناك، وبزرار الرجوع بترجع للمخزن. */
   newOrder: function () {
-    if (!DATA) { toast('استنى تحميل البيانات الأول.', true); return; }
-    if (!DATA.items.length) { toast('ضيف أصناف الأول عشان تعمل أوردر.', true); go('items'); return; }
-    UI.wizard = newWizard();
-    go('orderNew');
+    location.href = 'order.html';
   },
-  /* اوردر خارجي: بيع من المكان نفسه من غير فاتورة ولا شحن — بنفس معالج الأوردر
-     (مزيد + زر في صفحة الأوردرات)، بس بيانات العميل اختيارية والحفظ بحالة «تم الصرف». */
+  /* اوردر خارجي: بيفتح صفحة الطلبات (صفحة البيع) في نفس التبويب زي أي
+     أوردر جديد — والأوردر بيتاخد من هناك. (معالج المخزن الداخلي لسه
+     موجود للمسودات والتعديل، بس زرار «اوردر خارجي» بقى بيفتح صفحة البيع.) */
   newExternalOrder: function () {
-    if (!DATA) { toast('استنى تحميل البيانات الأول.', true); return; }
-    if (!DATA.items.length) { toast('ضيف أصناف الأول عشان تعمل أوردر.', true); go('items'); return; }
-    UI.wizard = newWizard(0, true);
-    UI.wizard.customer = 'عميل خارجي';
-    UI.wizard.method = ''; /* كل بيانات الأوردر الخارجي اختيارية — طريقة الدفع بتبدأ فاضية */
-    go('orderNew');
+    location.href = 'order.html';
   },
   filterOrders: function (st) { UI.orderFilter = st; UI.orderQ = ''; go('orders'); },
   setOrderFilter: function (st) { UI.orderFilter = st; render(); },
