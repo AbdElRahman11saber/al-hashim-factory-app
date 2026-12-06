@@ -193,6 +193,18 @@ input.err,select.err{box-shadow:var(--sh-inset),0 0 0 2px var(--red)}
 select.inv-in{width:100%}
 textarea.inv-in{resize:vertical;min-height:44px}
 .inv-edit-note{font-size:12.5px;color:#64748B;margin:0 0 12px}
+/* شاشات الموبايل الضيقة (~360px): جدول الفاتورة كان بيعدّي عرض الورقة —
+   الـ 5 أعمدة + بادنج 10px لكل خلية + الأرقام اللي مبتتكسرش (سعر الزوج
+   والإجمالي nowrap) — فعمود الإجمالي كان بيتقطع من الطرف الشمال في RTL.
+   تصغير بادنج الجسم والخلايا وخط الجدول بيدي الجدول مساحة تكفيه.
+   ده للعرض على الشاشة بس (screen) — الطباعة A4 زي ما هي تماماً،
+   لأن عرض الطباعة أكبر بكتير من 480px فالقاعدة دي مش بتتطبق هناك. */
+@media screen and (max-width:480px){
+  .inv-body{padding:20px 10px 0}
+  .inv-paper table.inv-items{font-size:14px}
+  .inv-items th,.inv-items td{padding:8px 4px}
+  .inv-paper .inv-in.num{width:60px}
+}
 @media print{
   @page{size:A4;margin:12mm}
   body{background:#fff !important;padding:0 !important}
@@ -1357,7 +1369,10 @@ function invoiceHtml(o, editing) {
       qtyCell = fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)';
       priceCell = fmtMoney(l.price);
     }
-    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + (l.onDemand ? '<br><span class="badge b-blue">بالطلب — يتجاب من التاجر</span>' : '') + (l.workshop ? '<br><span class="badge b-amber">يتصنع في الورشة</span>' : '') + '</td>' +
+    /* الفاتورة للزبون: مفيش أي تفاصيل تنفيذ داخلية هنا — لا «بالطلب — يتجاب
+       من التاجر» ولا «يتصنع في الورشة». دي تفاصيل ورشة بس، وبتظهر في
+       البيك أب والسلة وشاشة التأكيد، مش في الفاتورة اللي بياخدها الزبون. */
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td>' +
       '<td class="num">' + priceCell + '</td>' +
       '<td>' + qtyCell + '</td><td class="num" id="ieLineTotal' + i + '">' + fmtMoney(l.total) + '</td></tr>';
   }).join('');
