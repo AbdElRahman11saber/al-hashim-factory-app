@@ -665,8 +665,8 @@ function refreshCatalog() {
   }).catch(function (err) { /* النسخة المحفوظة شغالة — التحديث هييجي المرة الجاية */ });
 }
 
-function photoHtml(url, cls, noimgCls) {
-  if (url) return '<img class="' + cls + '" src="' + esc(url) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\';var n=this.nextElementSibling;if(n)n.style.display=\'flex\';">';
+function photoHtml(url, cls, noimgCls, eager) {
+  if (url) return '<img class="' + cls + '" src="' + esc(url) + '" alt="" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async" onerror="this.style.display=\'none\';var n=this.nextElementSibling;if(n)n.style.display=\'flex\';">';
   return '';
 }
 function noimgHtml(cls) {
@@ -1366,7 +1366,22 @@ function modelPhoto(code) {
   return '';
 }
 function invThumbHtml(photo) {
-  if (photo) return photoHtml(photo, 'inv-thumb', 'inv-thumb-none') + '<div class="inv-thumb inv-thumb-none" style="display:none">👞</div>';
+  /* صور الفاتورة لازم تيجي من رابط بيسمح بالنسخ (CORS) عشان زر «تحميل
+     الفاتورة كصورة» (html2canvas) يقدر يرسمها في الصورة المحمّلة — رابط
+     درايف (drive.google.com/thumbnail) مبيسمحش، فالصور بتطلع مربعات
+     بيج فاضية في الصورة المحمّلة. نفس الصورة من lh3.googleusercontent.com
+     بتسمح، فبنحوّل رابط درايف ليها. بنطلب نسخة صغيرة (=w200) عشان
+     تحمّل بسرعة، وبتحمّل فوراً (eager) مش lazy. */
+  var small = '';
+  if (photo) {
+    var m = String(photo).match(/[?&]id=([^&]+)/);
+    if (m) small = 'https://lh3.googleusercontent.com/d/' + m[1] + '=w200';
+    else {
+      small = String(photo).replace(/([?&])sz=w\d+/, '$1sz=w200');
+      if (small === photo) small = photo + (photo.indexOf('?') === -1 ? '?' : '&') + 'sz=w200';
+    }
+  }
+  if (small) return photoHtml(small, 'inv-thumb', 'inv-thumb-none', true) + '<div class="inv-thumb inv-thumb-none" style="display:none">👞</div>';
   return '<div class="inv-thumb inv-thumb-none" style="display:flex">👞</div>';
 }
 function invoiceModelLines(lines) {
@@ -1647,7 +1662,7 @@ function downloadInvoiceImage() {
 }
 function doDownloadImage(paper) {
   try {
-    window.html2canvas(paper, { scale: 2, backgroundColor: '#ffffff' }).then(function (canvas) {
+    window.html2canvas(paper, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function (canvas) {
       var a = document.createElement('a');
       var no = (SAVED_ORDER && SAVED_ORDER.no) || 'فاتورة';
       a.download = 'فاتورة-' + no + '.png';
