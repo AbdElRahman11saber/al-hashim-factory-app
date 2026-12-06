@@ -1859,6 +1859,11 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   $('fMethod').addEventListener('change', saveDraft);
   loadDraft();
+  /* جاي من المخزن بأوردر لعميل مميز: ?phone=01xxxxxxxxx — بنملا التليفون،
+     وبحث التليفون (lookupPhone) بيكمّل الاسم والعنوان تلقائياً لما بيانات
+     الأوردرات توصل (loadOrdersData بيشغّله لو التليفون متعبّي). */
+  var __ph = (location.search || '').match(/[?&]phone=(\d+)/);
+  if (__ph && validPhone(__ph[1])) $('fPhone').value = __ph[1];
   loadCatalog();
 });
 </script>
