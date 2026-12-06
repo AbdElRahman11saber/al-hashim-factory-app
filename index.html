@@ -1290,65 +1290,17 @@ function itemFormHtml(it) {
 }
 
 /* ---------------- التجار ---------------- */
-/* ملخص التجار الأسبوعي — الأسبوع من السبت للجمعة (بتوقيت الجهاز، القاهرة).
-   كل الحسابات من DATA.supplies و DATA.payments اللي جاية من readAll_، من غير أي تغيير في الباك إند. */
 var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 function dateToStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-/* بداية الأسبوع (السبت) ونهايته (الجمعة) — offset 0 = الأسبوع الحالي، -1 = اللي فات، وهكذا */
-function merchWeekRange(offset) {
-  var t = new Date();
-  var sinceSat = (t.getDay() + 1) % 7; // أيام من آخر سبت (السبت = 0)
-  var sat = new Date(t.getFullYear(), t.getMonth(), t.getDate() - sinceSat + (offset || 0) * 7);
-  var fri = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() + 6);
-  return { start: dateToStr(sat), end: dateToStr(fri) };
-}
 function fmtDayAr(ymd) {
   if (!ymd) return '';
   var p = String(ymd).split('-');
   if (p.length !== 3) return ymd;
   return num(p[2]) + ' ' + AR_MONTHS[num(p[1]) - 1];
 }
-function merchWeekLabel(r) { return 'السبت ' + fmtDayAr(r.start) + ' — الجمعة ' + fmtDayAr(r.end); }
-/* قسم الملخص الأسبوعي: إجماليات الأسبوع + صف لكل تاجر (مرتبين حسب التوريد، والأصفار في الآخر) */
-function merchantWeeklyHtml() {
-  var off = UI.merchWeekOffset || 0;
-  var r = merchWeekRange(off);
-  var totSup = 0, totPaid = 0;
-  var per = {};
-  DATA.merchants.forEach(function (m) { per[m.name] = { name: m.name, row: m._row, sup: 0, doz: 0, paid: 0 }; });
-  (DATA.supplies || []).forEach(function (s) {
-    if (!s.date || s.date < r.start || s.date > r.end) return;
-    var val = num(s.total) || (num(s.dozens) * num(s.buyPrice)); // قيمة السطر = دستة × سعر شراء الدستة
-    totSup += val;
-    if (per[s.merchant]) { per[s.merchant].sup += val; per[s.merchant].doz += num(s.dozens); }
-  });
-  (DATA.payments || []).forEach(function (p) {
-    if (!p.date || p.date < r.start || p.date > r.end) return;
-    totPaid += num(p.amount);
-    if (per[p.merchant]) per[p.merchant].paid += num(p.amount);
-  });
-  var rows = Object.keys(per).map(function (k) { return per[k]; });
-  rows.sort(function (a, b) { return b.sup - a.sup; });
-  var h = '<div class="card" style="margin-bottom:12px"><div class="section-title" style="margin-top:0">ملخص التجار الأسبوعي</div>' +
-    '<div class="row between" style="margin:8px 0"><button class="btn btn-ghost btn-sm" onclick="App.setMerchWeek(-1)">‹ الأسبوع اللي فات</button>' +
-    '<b>' + merchWeekLabel(r) + '</b>' +
-    '<button class="btn btn-ghost btn-sm" onclick="App.setMerchWeek(0)"' + (off === 0 ? ' disabled' : '') + '>الأسبوع الحالي</button></div>' +
-    '<div class="grid3">' +
-    stat(fmtMoney(totSup), 'إجمالي التوريد', '') +
-    stat(fmtMoney(totPaid), 'إجمالي المدفوع', 'good') +
-    stat(fmtMoney(totSup - totPaid), 'الفرق (توريد − مدفوع)', (totSup - totPaid) ? 'warn' : '') +
-    '</div></div>';
-  rows.forEach(function (m) {
-    h += '<div class="item-card" onclick="App.openMerchant(' + m.row + ')"><div class="row"><div class="grow"><div class="item-name">' + esc(m.name) + '</div>' +
-      '<div class="small muted">توريد الأسبوع: ' + fmtDoz(m.doz) + ' دستة (' + fmtMoney(m.sup) + ') • مدفوع الأسبوع: ' + fmtMoney(m.paid) + '</div></div>' +
-      '<div style="text-align:left"><div class="small muted">الفرق</div><b style="font-size:16px">' + fmtMoney(m.sup - m.paid) + '</b></div></div></div>';
-  });
-  return h;
-}
 function screenMerchants() {
   if (!DATA) return '';
   var h = '<div class="row between" style="margin-bottom:10px"><h2 style="font-size:18px">التجار (' + fmtNum(DATA.merchants.length) + ')</h2><button class="btn btn-pri btn-sm" onclick="App.merchantForm()">+ تاجر جديد</button></div>';
-  h += merchantWeeklyHtml();
   if (!DATA.merchants.length) return h + emptyState('◈', 'لسه مفيش تجار', 'سجّل التجار اللي بتجيب منهم الشغل، وبعد كده سجّل توريداتهم ودفعاتهم.', '<div style="margin-top:12px"><button class="btn btn-pri" onclick="App.merchantForm()">+ إضافة تاجر</button></div>');
   DATA.merchants.forEach(function (m) {
     h += '<div class="item-card" onclick="App.openMerchant(' + m._row + ')"><div class="row"><div class="grow"><div class="item-name">' + esc(m.name) + '</div></div>' +
@@ -2651,8 +2603,6 @@ window.App = {
     } else App.showShareText(text);
   },
   setMerchTab: function (t) { UI.merchTab = t; render(); },
-  /* ملخص التجار الأسبوعي: off = 0 يرجّع للأسبوع الحالي، غير كده بينقّل أسبوع (سالب = اللي فات) */
-  setMerchWeek: function (off) { UI.merchWeekOffset = (off === 0 ? 0 : (UI.merchWeekOffset || 0) + off); render(); },
   merchantForm: function (row) {
     var m = null;
     if (row) DATA.merchants.forEach(function (x) { if (x._row === row) m = x; });
