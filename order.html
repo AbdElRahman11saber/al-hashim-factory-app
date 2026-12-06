@@ -153,7 +153,8 @@ input.err,select.err{box-shadow:var(--sh-inset),0 0 0 2px var(--red)}
 /* ===== الفاتورة — شكل قالب intelart بدون مربعات (نص عادي + قواعد رفيعة) =====
    شريط أزرق داكن فوق + شريط «فاتورة» بارز، علامة مائية «تفاصيل الفاتورة»،
    بلوكات نص عادي (فاتورة إلى / تفاصيل الفاتورة / طريقة الدفع) من غير أي
-   حدود أو خلفيات، جدول برأس أزرق داكن + خطوط فاصلة + تظليل متناوب،
+   حدود أو خلفيات، بنود بصور (صف لكل موديل: صورة + كود وألوان + كمية ×
+   سعر الزوج + إجمالي)،
    إجماليات نص عادي + الإجمالي النهائي شريط أزرق، وسطر شكر في الآخر.
    الورقة flex بطول صفحة A4 كاملة في الطباعة، والفوتر مثبت في أسفل الصفحة. */
 .inv-paper{background:#fff;color:#111;border-radius:10px;padding:0 0 14px;box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:16px;line-height:1.6;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
@@ -176,6 +177,18 @@ input.err,select.err{box-shadow:var(--sh-inset),0 0 0 2px var(--red)}
 .inv-items td{border-bottom:1px solid #E2E8F0}
 .inv-items tr:nth-child(even) td{background:#F1F5F9;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .inv-items td.num,.inv-items th.num{text-align:left;white-space:nowrap}
+/* ===== بنود الفاتورة بالصور — صف لكل موديل (للواتس) =====
+   الفاتورة بتتبعت للزبون سكرين شوت على واتساب مش بتتطبع، فالبنود صفوف
+   بصور: صورة الموديل (56px مدوّرة) + الكود والألوان + الكمية × سعر الزوج
+   + الإجمالي. الصور للشاشة بس — مخفية في الطباعة (@media print). */
+.inv-lines{margin:0 0 4px}
+.inv-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #E2E8F0}
+.inv-thumb{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none;background:#EDE0CB}
+.inv-thumb-none{border:1px dashed #B49B78;display:flex;align-items:center;justify-content:center;font-size:26px;background:#F8FAFC}
+.inv-line-info{flex:1;min-width:0}
+.inv-line-name{font-weight:700;font-size:15px}
+.inv-line-sub{font-size:13px;color:#6b7280}
+.inv-line-total{font-weight:800;font-size:15px;color:#1B3A6B;white-space:nowrap}
 .inv-bottom{display:block;margin-top:12px}
 .inv-totals{border-top:1px solid #CBD5E1}
 .inv-pay{margin-top:6px}
@@ -204,6 +217,7 @@ textarea.inv-in{resize:vertical;min-height:44px}
   .inv-paper table.inv-items{font-size:14px}
   .inv-items th,.inv-items td{padding:8px 4px}
   .inv-paper .inv-in.num{width:60px}
+  .inv-line-sub .inv-in.num{width:56px}
 }
 @media print{
   @page{size:A4;margin:12mm}
@@ -224,6 +238,9 @@ textarea.inv-in{resize:vertical;min-height:44px}
   .inv-paper.compact .inv-foot-thanks{font-size:14px}
   .inv-paper.compact .inv-items{font-size:12px}
   .inv-paper.compact .inv-items th,.inv-paper.compact .inv-items td{padding:5px 8px}
+  /* صور البنود للشاشة بس — مخفية في الطباعة عشان الفاتورة المطبوعة تفضل نضيفة من غير حبر زيادة */
+  .inv-thumb{display:none !important}
+  .inv-paper.compact .inv-line{padding:6px 0}
   .inv-paper.compact .inv-trow{font-size:12px;padding:4px 2px}
   .inv-paper.compact .inv-trow.grand{font-size:14px;padding:5px 22px 5px 8px}
   .inv-paper.compact .inv-trow.due{font-size:13px;padding:4px 4px}
@@ -1338,43 +1355,80 @@ function groupInvoiceLines(lines) {
   });
 }
 
-/* ===== الفاتورة (A4 — صفحة واحدة) — شكل قالب intelart بدون مربعات =====
+/* ===== بنود الفاتورة بالصور — صف لكل موديل (مش مجمّعة بالسعر) =====
+   الفاتورة بتتبعت للزبون سكرين شوت على واتساب، فكل موديل بياخد صف
+   بصورته. بنود الأوردر المحفوظ مفيهاش صورة، فبنجيبها من CATALOG بالكود
+   (ولو البند نفسه جايب صورة معاه بناخدها). الموديل اللي ليه أكتر من لون
+   بيتجمع في صف واحد بكل ألوانه؛ ولو نفس الموديل بسعرين مختلفين (سعر
+   مخصص) بيبقى صفين. الترتيب بالسعر تصاعدي زي ما كان. */
+function modelPhoto(code) {
+  for (var i = 0; i < CATALOG.length; i++) { if (CATALOG[i].model === code) return CATALOG[i].photo || ''; }
+  return '';
+}
+function invThumbHtml(photo) {
+  if (photo) return photoHtml(photo, 'inv-thumb', 'inv-thumb-none') + '<div class="inv-thumb inv-thumb-none" style="display:none">👞</div>';
+  return '<div class="inv-thumb inv-thumb-none" style="display:flex">👞</div>';
+}
+function invoiceModelLines(lines) {
+  var byKey = {}, keys = [];
+  (lines || []).forEach(function (l) {
+    var p = num(l.price);
+    var code = l.model || l.name || '';
+    var key = code + '|' + p;
+    if (!byKey[key]) { byKey[key] = { model: code, price: p, colors: [], dozens: 0, pairs: 0, total: 0, photo: l.photo || modelPhoto(code) }; keys.push(key); }
+    var r = byKey[key];
+    if (!r.photo && l.photo) r.photo = l.photo;
+    var col = (l.color || '').trim();
+    if (col && r.colors.indexOf(col) === -1) r.colors.push(col);
+    r.dozens += num(l.dozens);
+    r.pairs += num(l.pairs) || num(l.dozens) * PPD;
+    r.total += num(l.total) || num(l.dozens) * PPD * p;
+  });
+  var rows = keys.map(function (k) { return byKey[k]; });
+  rows.sort(function (a, b) { return (a.price - b.price) || (a.model < b.model ? -1 : a.model > b.model ? 1 : 0); });
+  return rows;
+}
+
+/* ===== الفاتورة — صف لكل موديل بصورته (للواتس) =====
+   الفاتورة بتتبعت للزبون سكرين شوت على واتساب مش بتتطبع، فالبنود صفوف
+   بصور (صورة الموديل + الكود والألوان + الكمية × سعر الزوج + الإجمالي)،
+   صف لكل موديل مرتبة بالسعر تصاعدي، بدل جدول الأسعار المجمّع.
    شريط أزرق داكن فوق (اسم الورشة + العنوان + الرقمان) مع شريط «فاتورة»
    بارز على الطرف، علامة مائية «تفاصيل الفاتورة» خلف البلوكات، بلوكات نص
    عادي (فاتورة إلى / تفاصيل الفاتورة / طريقة الدفع) من غير أي حدود أو
-   خلفيات، جدول البنود برأس أزرق داكن + تظليل متناوب، وتحته الإجماليات:
-   المجموع الفرعي بس قبل الإجمالي النهائي (شريط أزرق مدبب)، وتحته إجمالي
-   الأزواج والخصم والشحن والمدفوع والمتبقي وطريقة الدفع، والورقة بطول
-   صفحة A4 كاملة والفوتر مثبت في أسفل الصفحة.
+   خلفيات، وتحتها الإجماليات: المجموع الفرعي بس قبل الإجمالي النهائي
+   (شريط أزرق مدبب)، وتحته إجمالي الأزواج والخصم والشحن والمدفوع والمتبقي
+   وطريقة الدفع، والفوتر مثبت في أسفل الصفحة.
    العنوان والمحافظة في خانة واحدة («المحافظة — العنوان»).
-   التجميع للفاتورة المعروضة للزبون فقط (groupInvoiceLines) — بنود المخزن مفصلة.
+   الصور للشاشة بس — مخفية في الطباعة (@media print) عشان الفاتورة
+   المطبوعة تفضل نضيفة من غير حبر زيادة.
    وضع التعديل (editing=true): حقول إدخال بدل النص — التعديل للفاتورة المطبوعة
    فقط، ومش بيكتب أي حاجة في الشيت ولا بيغيّر المخزون ولا الأوردر المحفوظ. */
 function invoiceHtml(o, editing) {
   var ed = !!editing;
-  var grouped = (o.grouped && o.grouped.length) ? o.grouped : groupInvoiceLines(o.lines);
+  var rows = (o.invRows && o.invRows.length) ? o.invRows : invoiceModelLines(o.lines);
   var st = (ORDERS_DATA && ORDERS_DATA.settings) || {};
   var wsPhone = (st.phone1 || '01275440919') + ' / ' + (st.phone2 || '01034837061');
   var wsAddr = st.address || 'منشية ناصر، القاهرة، مصر';
   var shipTxt = o.shipping === null || o.shipping === undefined ? 'تحددها شركة الشحن' : fmtMoney(o.shipping);
-  var compact = grouped.length > 7 ? ' compact' : '';
+  var compact = rows.length > 7 ? ' compact' : '';
   var totPairs = 0;
-  grouped.forEach(function (l) { totPairs += num(l.pairs); });
-  var rows = grouped.map(function (l, i) {
-    var qtyCell, priceCell;
+  rows.forEach(function (l) { totPairs += num(l.pairs); });
+  var rowsHtml = rows.map(function (l, i) {
+    var nameHtml = esc(l.model + (l.colors.length ? ' (' + l.colors.join('، ') + ')' : ''));
+    var subHtml;
     if (ed) {
-      qtyCell = '<input type="number" class="inv-in num" step="0.5" min="0" value="' + esc(fmtDoz(l.dozens)) + '" oninput="invLineEdit(' + i + ',\'dozens\',this.value)"> دستة <span id="ieLinePairs' + i + '">(' + fmtNum(l.pairs) + ' زوج)</span>';
-      priceCell = '<input type="number" class="inv-in num" step="any" min="0" value="' + esc(String(num(l.price))) + '" oninput="invLineEdit(' + i + ',\'price\',this.value)">';
+      subHtml = '<input type="number" class="inv-in num" step="0.5" min="0" value="' + esc(fmtDoz(l.dozens)) + '" oninput="invLineEdit(' + i + ',\'dozens\',this.value)"> دستة <span id="ieLinePairs' + i + '">(' + fmtNum(l.pairs) + ' زوج)</span> × <input type="number" class="inv-in num" step="any" min="0" value="' + esc(String(num(l.price))) + '" oninput="invLineEdit(' + i + ',\'price\',this.value)"> ج.م';
     } else {
-      qtyCell = fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)';
-      priceCell = fmtMoney(l.price);
+      subHtml = fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج) × ' + fmtMoney(l.price);
     }
     /* الفاتورة للزبون: مفيش أي تفاصيل تنفيذ داخلية هنا — لا «بالطلب — يتجاب
        من التاجر» ولا «يتصنع في الورشة». دي تفاصيل ورشة بس، وبتظهر في
        البيك أب والسلة وشاشة التأكيد، مش في الفاتورة اللي بياخدها الزبون. */
-    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.name) + '</td>' +
-      '<td class="num">' + priceCell + '</td>' +
-      '<td>' + qtyCell + '</td><td class="num" id="ieLineTotal' + i + '">' + fmtMoney(l.total) + '</td></tr>';
+    return '<div class="inv-line">' + invThumbHtml(l.photo) +
+      '<div class="inv-line-info"><div class="inv-line-name">' + nameHtml + '</div>' +
+      '<div class="inv-line-sub">' + subHtml + '</div></div>' +
+      '<div class="inv-line-total" id="ieLineTotal' + i + '">' + fmtMoney(l.total) + '</div></div>';
   }).join('');
   function boxRow(label, val, field, dirLtr) {
     if (!ed) return '<div class="inv-box-r"><span>' + label + '</span><b' + (dirLtr ? ' dir="ltr"' : '') + '>' + esc(val) + '</b></div>';
@@ -1431,7 +1485,7 @@ function invoiceHtml(o, editing) {
     '<div class="inv-box-r"><span>الحالة</span><b>' + esc(o.status || 'جديد') + '</b></div>' +
     '</div>' +
     '</div>' +
-    '<table class="inv-items"><tr><th>#</th><th>الموديل</th><th class="num">سعر الزوج</th><th>الكمية</th><th class="num">الإجمالي</th></tr>' + rows + '</table>' +
+    '<div class="inv-lines">' + rowsHtml + '</div>' +
     '<div class="inv-bottom">' +
     '<div class="inv-totals">' +
     '<div class="inv-trow"><span>المجموع الفرعي</span><b id="ieSubtotal">' + fmtMoney(o.subtotal) + '</b></div>' +
@@ -1463,6 +1517,7 @@ function renderInvoice(o) {
   INV_ORIG = JSON.parse(JSON.stringify(o));
   INV_VIEW = JSON.parse(JSON.stringify(o));
   INV_VIEW.grouped = groupInvoiceLines(INV_VIEW.lines);
+  INV_VIEW.invRows = invoiceModelLines(INV_VIEW.lines);
   INV_EDITING = false;
   syncInvActions();
   $('invoicePaper').innerHTML = invoiceHtml(INV_VIEW, false);
@@ -1498,6 +1553,7 @@ function cancelInvEdit() {
   if (!INV_ORIG) return;
   INV_VIEW = JSON.parse(JSON.stringify(INV_ORIG));
   INV_VIEW.grouped = groupInvoiceLines(INV_VIEW.lines);
+  INV_VIEW.invRows = invoiceModelLines(INV_VIEW.lines);
   INV_EDITING = false;
   syncInvActions();
   $('invoicePaper').innerHTML = invoiceHtml(INV_VIEW, false);
@@ -1507,7 +1563,8 @@ function cancelInvEdit() {
    الإجمالي = المجموع الفرعي − الخصم + الشحن، والمتبقي = الإجمالي − العربون (مش أقل من صفر). */
 function recalcInvTotals(v) {
   var sub = 0, pairs = 0;
-  (v.grouped || []).forEach(function (l) { sub += num(l.total); pairs += num(l.pairs); });
+  var rows = (v.invRows && v.invRows.length) ? v.invRows : (v.grouped || []);
+  rows.forEach(function (l) { sub += num(l.total); pairs += num(l.pairs); });
   v.subtotal = sub;
   v.pairs = pairs;
   var total = sub - num(v.discount) + (v.shipping === null || v.shipping === undefined ? 0 : num(v.shipping));
@@ -1533,8 +1590,8 @@ function invField(field, value) {
   refreshInvTotals();
 }
 function invLineEdit(i, field, value) {
-  if (!INV_VIEW || !INV_VIEW.grouped || !INV_VIEW.grouped[i]) return;
-  var l = INV_VIEW.grouped[i];
+  if (!INV_VIEW || !INV_VIEW.invRows || !INV_VIEW.invRows[i]) return;
+  var l = INV_VIEW.invRows[i];
   if (field === 'dozens') l.dozens = Math.max(0, num(value));
   if (field === 'price') l.price = Math.max(0, num(value));
   l.pairs = num(l.dozens) * PPD;
