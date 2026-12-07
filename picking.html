@@ -3,24 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3B2416">
+<meta name="theme-color" content="#FFFFFF">
 <title>تجهيز أوردر — ورشة آل هاشم</title>
 <style>
-:root{--bg:#F2E8DA;--card:#FFFFFF;--ink:#3B2416;--muted:#7A6A55;--line:#DCC9A8;--accent:#8ECAFF;--grad:linear-gradient(135deg,#3B2416,#5C4632);--radius:16px}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--ink:#1F1B16;--muted:rgba(31,27,22,.6);--line:#E8E2D8;--accent:#C99A3E;--radius:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55}
-header{position:sticky;top:0;z-index:40;background:var(--grad);color:#fff;padding:14px 16px;box-shadow:0 2px 12px rgba(59,36,22,.30)}
-header h1{font-size:20px;margin:0}
-header .sub{font-size:13px;color:rgba(255,255,255,.85)}
+body{font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+header{position:sticky;top:0;z-index:40;background:#fff;color:var(--ink);padding:14px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;display:flex;align-items:center;gap:8px}
+header h1 svg{flex:none}
+header .sub{font-size:13px;color:var(--muted)}
 main{max-width:720px;margin:0 auto;padding:14px 12px 30px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(17,24,39,.07)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
 .card h2{font-size:18px;margin:0 0 8px}
 .muted{color:var(--muted)}
-.small{font-size:13.5px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15.5px;min-height:48px;cursor:pointer;text-decoration:none}
-.btn-pri{background:var(--accent);color:#3B2416}
-.btn-dark{background:#3B2416;color:#fff}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;min-height:48px;cursor:pointer;text-decoration:none}
+.btn-pri{background:var(--accent);color:#fff}
+.btn-dark{background:#1F1B16;color:#fff}
 .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
 .btn-block{width:100%}
 input{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
@@ -35,15 +36,15 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 .order-row{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
-.tab{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;color:var(--ink)}
-.tab.on{background:var(--accent);color:#3B2416;border-color:transparent}
-.pick-row.short{border-color:#DC2626;background:#FEF2F2}
+.tab{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tab.on{background:var(--accent);color:#fff;border-color:transparent}
+.pick-row.short{border-color:var(--line);background:#FBEAEA}
 .stk{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
-.stk span{font-size:13.5px}
-.stk b{font-size:14px}
+.stk span{font-size:13px}
+.stk b{font-size:13px}
 .warn{color:#DC2626;font-weight:800}
 /* ===== Skeleton (speed): شكل هيكلي بنفس تخطيط القايمة أثناء التحميل ===== */
-.skel{background:#EADFCB;border-radius:8px;animation:skp 1.2s ease-in-out infinite}
+.skel{background:#E8E2D8;border-radius:8px;animation:skp 1.2s ease-in-out infinite}
 @keyframes skp{0%,100%{opacity:1}50%{opacity:.55}}
 /* ===== كارت الموديل في البيك أب: كارت واحد لكل موديل والألوان جواه ===== */
 .pick-card{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff;overflow:hidden}
@@ -51,18 +52,18 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 .pick-card-head input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
 .pick-card.picked{opacity:.45}
 .pick-card.picked .pick-name{text-decoration:line-through}
-.pick-color{display:flex;gap:10px;padding:11px 12px;border-top:1px solid var(--line);background:#F7EDDC}
-.pick-color.short{background:#FEF2F2}
-.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.b-blue{background:#DBEAFE;color:#1D4ED8}
-.b-amber{background:#FEF3C7;color:#92400E}
+.pick-color{display:flex;gap:10px;padding:11px 12px;border-top:1px solid var(--line);background:#fff}
+.pick-color.short{background:#FBEAEA}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.b-blue{background:#E8F0FB;color:#1F1B16}
+.b-amber{background:#FBF3DF;color:#1F1B16}
 /* لون المخزون: أخضر لو موجود (> 0)، أحمر لو صفر أو سالب */
 .stk-pos{color:#16A34A;font-weight:700}
 .stk-neg{color:#DC2626;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>📦 تجهيز أوردر من المخزن</h1><div class="sub">ورشة آل هاشم — قايمة التجهيز</div></header>
+<header><h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg> تجهيز أوردر من المخزن</h1><div class="sub">ورشة آل هاشم — قايمة التجهيز</div></header>
 <main id="app"><div class="card"><div class="skel" style="height:22px;width:55%"></div><div class="skel" style="height:48px;margin-top:12px"></div><div class="skel" style="height:48px;margin-top:10px"></div><div class="skel" style="height:48px;margin-top:10px"></div></div></main>
 <script>
 'use strict';
@@ -183,7 +184,7 @@ function orderPickRow(o, checked) {
   return '<label class="pick-row"><input type="checkbox"' + (checked ? ' checked' : '') + ' onchange="togglePickupOrder(' + num(o.no) + ', this.checked)">' +
     '<span class="grow"><b class="pick-name">#' + fmtNum(o.no) + ' — ' + esc(o.customer) + '</b>' +
     '<div class="small muted">' + esc(statusOf(o)) + ' • ' + esc(o.date || '') + '</div></span>' +
-    '<span style="text-align:left;white-space:nowrap"><b style="font-size:16px">' + fmtNum(o.pairs) + ' زوج</b></span></label>';
+    '<span style="text-align:left;white-space:nowrap"><b style="font-size:15px">' + fmtNum(o.pairs) + ' زوج</b></span></label>';
 }
 /* قايمة التجهيز المجمعة لأوردرات محددة: كارت واحد لكل موديل (مترتب برقم
    الموديل)، وجواه الألوان تحت بعض — كل لون بالمطلوب والمتاح والمتبقي. */
@@ -342,11 +343,14 @@ function orderByNo(no) {
 }
 /* شريط التبويبات: «تجهيز أوردر» و «البيك أب» */
 function tabBar(active) {
+  var cartSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 3h2l2.5 12.5a1 1 0 0 0 1 .5h9.5a1 1 0 0 0 1-.8L20 7H6"/></svg>';
+  var boxSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>';
+  var outSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>';
   return '<div class="tabs">' +
-    '<button type="button" class="tab' + (active === 'order' ? ' on' : '') + '" onclick="showPicker()">🛒 تجهيز أوردر</button>' +
-    '<button type="button" class="tab' + (active === 'pickup' ? ' on' : '') + '" onclick="showPickup()">📦 البيك أب</button>' +
+    '<button type="button" class="tab' + (active === 'order' ? ' on' : '') + '" onclick="showPicker()">' + cartSvg + ' تجهيز أوردر</button>' +
+    '<button type="button" class="tab' + (active === 'pickup' ? ' on' : '') + '" onclick="showPickup()">' + boxSvg + ' البيك أب</button>' +
     '</div>' +
-    '<div style="text-align:left;margin:-6px 0 14px"><a href="javascript:void(0)" onclick="doLogout()" class="muted small">🚪 تسجيل الخروج</a></div>';
+    '<div style="text-align:left;margin:-6px 0 14px"><a href="javascript:void(0)" onclick="doLogout()" class="muted small" style="display:inline-flex;align-items:center;gap:4px">' + outSvg + ' تسجيل الخروج</a></div>';
 }
 /* رصيد زوج الموديل واللون من «مخزون الألوان» — بيرجع null لو مفيش صف */
 function stockPairsOf(model, color) {
@@ -437,13 +441,13 @@ function showPickup() {
   var fresh = DATA.orders.filter(function (o) { return isActiveOrder(o) && statusOf(o) === 'جديد'; }).sort(function (a, b) { return num(b.no) - num(a.no); });
   var h = tabBar('pickup');
   if (!fresh.length) {
-    h += '<div class="card"><h2>📦 قايمة البيك أب</h2><p class="muted">مفيش أوردرات جديدة دلوقتي.</p></div>';
+    h += '<div class="card"><h2>قايمة البيك أب</h2><p class="muted">مفيش أوردرات جديدة دلوقتي.</p></div>';
     $('app').innerHTML = h;
     return;
   }
   var sel = pickPrep().selected.filter(function (no) { return fresh.some(function (o) { return num(o.no) === num(no); }); });
   var unsel = fresh.filter(function (o) { return sel.indexOf(num(o.no)) === -1; });
-  h += '<div class="card"><h2>📦 اختار الأوردرات اللي هتجهزها</h2>' +
+  h += '<div class="card"><h2>اختار الأوردرات اللي هتجهزها</h2>' +
     '<p class="muted small" style="margin:0">علّم على الأوردرات اللي هتجهزها دلوقتي — القايمة اللي تحت بتتجمع من المحدد بس. الاختيار بيتحفظ، فلو قفلت الصفحة ورجعت هتلاقيه زي ما هو. والأوردر اللي تغيّر حالته بيطلع من هنا لوحده.</p>' +
     '<div class="small" style="font-weight:800;margin-top:12px">هتجهز (' + sel.length + ')</div>';
   if (!sel.length) h += '<p class="muted small" style="margin:6px 0">لسه مختارتش ولا أوردر.</p>';
@@ -452,7 +456,7 @@ function showPickup() {
   unsel.forEach(function (o) { h += orderPickRow(o, false); });
   h += '<div class="row" style="margin-top:12px"><button class="btn btn-ghost" style="flex:1" onclick="selectAllPickup(true)">تحديد الكل</button>' +
     '<button class="btn btn-ghost" style="flex:1" onclick="selectAllPickup(false)">إلغاء الكل</button></div>' +
-    '<div style="margin-top:12px"><a class="btn btn-ghost btn-block" href="index.html">📋 أرقام المخزن في التطبيق</a>' +
+    '<div style="margin-top:12px"><a class="btn btn-ghost btn-block" href="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 11h6M9 15h4"/></svg> أرقام المخزن في التطبيق</a>' +
     '<p class="muted small" style="margin:6px 0 0">بيفتح التطبيق — ومنه: المزيد ← جرد مؤقت — أرقام المخزن.</p></div></div>';
   if (!sel.length) {
     h += '<div class="card"><h2>المطلوب تجهيزه</h2><p class="muted">اختار أوردر أو أكتر من فوق عشان تظهر قايمة التجهيز بتاعتهم.</p></div>';
