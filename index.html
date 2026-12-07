@@ -165,9 +165,9 @@ table.mini{width:100%;border-collapse:collapse;font-size:14px}
 table.mini th,table.mini td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
 table.mini th{color:var(--muted);font-size:12.5px}
 /* ===== Bottom nav — عائمة على شكل حبة (زي التصميم الجديد) ===== */
-nav{position:fixed;right:12px;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:696px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:999px;display:flex;box-shadow:0 10px 28px rgba(59,36,22,.16);padding:6px}
-nav button{flex:1;border:0;background:none;padding:9px 2px;font-size:12.5px;font-weight:700;color:var(--muted);min-height:48px;border-radius:999px}
-nav button.on{background:var(--grad);color:#fff;box-shadow:0 4px 12px rgba(59,36,22,.28)}
+nav{position:fixed;right:12px;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:696px;margin:0 auto;background:#3B2416;border:1px solid rgba(0,0,0,.25);border-radius:999px;display:flex;box-shadow:0 10px 28px rgba(59,36,22,.35);padding:6px}
+nav button{flex:1;border:0;background:none;padding:9px 2px;font-size:12.5px;font-weight:700;color:rgba(242,232,218,.72);min-height:48px;border-radius:999px;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+nav button.on{background:#3B2416;color:#fff;border:2px solid #8ECAFF;box-shadow:0 0 18px rgba(142,202,255,.65),0 0 0 5px rgba(142,202,255,.18);transform:translateY(-12px)}
 nav button .ic{display:block;font-size:21px;line-height:1.2}
 /* ===== Modal / toast / loading ===== */
 #modalWrap{position:fixed;inset:0;z-index:60;display:none;background:rgba(17,24,39,.5);align-items:flex-end;justify-content:center}
