@@ -380,30 +380,7 @@ textarea.inv-in{resize:vertical;min-height:44px}
       </div>
     </section>
 
-<!-- 3. الحساب والدفع -->
-    <section class="card" id="payCard">
-      <h2>💰 الحساب والدفع</h2>
-      <label for="fDiscount">خصم — بالجنيه (اختياري)</label>
-      <input type="number" id="fDiscount" inputmode="decimal" min="0" step="any" value="0">
-      <label>مصاريف الشحن</label>
-      <div class="kv"><span>مصاريف الشحن: تحددها شركة الشحن</span><b>—</b></div>
-      <label for="fShipping">مبلغ الشحن — اختياري (يتسجل لما شركة الشحن تحدده)</label>
-      <input type="number" id="fShipping" inputmode="decimal" min="0" step="any" placeholder="سيبه فاضي لحد ما الشحن يتحدد">
-      <label for="fMethod">طريقة الدفع</label>
-      <select id="fMethod"></select>
-      <label for="fDeposit">المبلغ المدفوع مقدماً (العربون) — بالجنيه (اختياري)</label>
-      <input type="number" id="fDeposit" inputmode="decimal" min="0" step="any" placeholder="0">
-      <div id="payTotals" style="margin-top:8px">
-        <div class="kv"><span>المجموع الفرعي</span><b id="paySubtotal"></b></div>
-        <div class="kv"><span>الخصم</span><b id="payDiscount"></b></div>
-        <div class="kv"><span>مصاريف الشحن</span><b id="payShipping"></b></div>
-        <div class="kv big"><span>الإجمالي النهائي</span><b id="payTotal"></b></div>
-        <div class="kv"><span>المدفوع مقدماً</span><b id="payDeposit"></b></div>
-        <div class="kv big"><span>المتبقي</span><b id="payRemaining"></b></div>
-      </div>
-    </section>
-
-<!-- 4. بيانات العميل — في الآخر: الموديلات والسلة والحساب الأول، وبيانات العميل قبل الحفظ -->
+<!-- 3. بيانات العميل — في الآخر: الموديلات والسلة الأول، وبيانات العميل قبل الحفظ -->
     <section class="card" id="customerCard">
       <h2>👤 بيانات العميل</h2>
       <label for="fName">اسم العميل *</label>
@@ -416,6 +393,8 @@ textarea.inv-in{resize:vertical;min-height:44px}
       <div class="hint" id="phoneFoundHint" style="display:none;color:var(--green);font-weight:700"></div>
       <label for="fPhone2">رقم تليفون تاني — اختياري</label>
       <input type="tel" id="fPhone2" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx" autocomplete="off">
+      <label for="fDeposit">المبلغ المدفوع مقدماً (العربون) — بالجنيه (اختياري)</label>
+      <input type="number" id="fDeposit" inputmode="decimal" min="0" step="any" placeholder="0">
       <label for="fGov">المحافظة / المدينة *</label>
       <select id="fGov"></select>
       <div class="field-err" id="eGov">اختار المحافظة.</div>
@@ -1053,8 +1032,9 @@ function cartTotals() {
 }
 function payCalc() {
   var t = cartTotals();
-  var discount = Math.max(0, num($('fDiscount').value));
-  var shipping = $('fShipping').value === '' ? null : Math.max(0, num($('fShipping').value));
+  var dEl = $('fDiscount'), sEl = $('fShipping');
+  var discount = dEl ? Math.max(0, num(dEl.value)) : 0;
+  var shipping = (!sEl || sEl.value === '') ? null : Math.max(0, num(sEl.value));
   var deposit = Math.max(0, num($('fDeposit').value));
   var total = t.subtotal - discount + (shipping === null ? 0 : shipping);
   if (total < 0) total = 0;
@@ -1064,12 +1044,13 @@ function payCalc() {
 }
 function updatePayTotals() {
   var c = payCalc();
-  $('paySubtotal').textContent = fmtMoney(c.subtotal);
-  $('payDiscount').textContent = '− ' + fmtMoney(c.discount);
-  $('payShipping').textContent = c.shipping === null ? 'تحددها شركة الشحن' : fmtMoney(c.shipping);
-  $('payTotal').textContent = fmtMoney(c.total);
-  $('payDeposit').textContent = fmtMoney(c.deposit);
-  $('payRemaining').textContent = fmtMoney(c.remaining);
+  var set = function (id, txt) { var el = $(id); if (el) el.textContent = txt; };
+  set('paySubtotal', fmtMoney(c.subtotal));
+  set('payDiscount', '− ' + fmtMoney(c.discount));
+  set('payShipping', c.shipping === null ? 'تحددها شركة الشحن' : fmtMoney(c.shipping));
+  set('payTotal', fmtMoney(c.total));
+  set('payDeposit', fmtMoney(c.deposit));
+  set('payRemaining', fmtMoney(c.remaining));
   var cb = $('cartBarTotal');
   if (cb) cb.textContent = 'الإجمالي: ' + fmtMoney(c.total) + ' • ' + fmtNum(c.pairs) + ' زوج';
   var bd = $('cartBadge');
@@ -1161,10 +1142,10 @@ function clearOrder() {
   var doClear = function () {
     CART = [];
     clearCustomerForm();
-    $('fDiscount').value = '0';
-    $('fShipping').value = '';
+    if ($('fDiscount')) $('fDiscount').value = '0';
+    if ($('fShipping')) $('fShipping').value = '';
     $('fDeposit').value = '';
-    $('fMethod').selectedIndex = 0;
+    if ($('fMethod')) $('fMethod').selectedIndex = 0;
     OPEN_IDX = -1; CARD_COLOR = {}; CARD_QTY = {};
     renderCatalog();
     renderCart();
@@ -1196,8 +1177,8 @@ function saveDraft() {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         name: $('fName').value, phone: $('fPhone').value, phone2: $('fPhone2').value,
         gov: $('fGov').value, addr: $('fAddr').value, notes: $('fNotes').value,
-        discount: $('fDiscount').value, shipping: $('fShipping').value,
-        method: $('fMethod').value, deposit: $('fDeposit').value,
+        discount: $('fDiscount') ? $('fDiscount').value : 0, shipping: $('fShipping') ? $('fShipping').value : '',
+        method: $('fMethod') ? $('fMethod').value : METHODS[0], deposit: $('fDeposit').value,
         cart: CART
       }));
     } catch (e) {}
@@ -1213,9 +1194,9 @@ function loadDraft() {
   if (d.gov) $('fGov').value = d.gov;
   $('fAddr').value = d.addr || '';
   $('fNotes').value = d.notes || '';
-  if (d.discount !== undefined) $('fDiscount').value = d.discount;
-  if (d.shipping !== undefined) $('fShipping').value = d.shipping;
-  if (d.method) $('fMethod').value = d.method;
+  if (d.discount !== undefined && $('fDiscount')) $('fDiscount').value = d.discount;
+  if (d.shipping !== undefined && $('fShipping')) $('fShipping').value = d.shipping;
+  if (d.method && $('fMethod')) $('fMethod').value = d.method;
   if (d.deposit !== undefined) $('fDeposit').value = d.deposit;
   // السلة تتراجع بعد تحميل الكتالوج (الكتالوج لسه فاضي هنا) — انظر restoreDraftCart().
   __pendingCart = (d.cart && d.cart.length) ? d.cart : null;
@@ -1329,7 +1310,7 @@ function saveOrder(withPrint) {
   var addr = ($('fAddr').value || '').trim();
   var address = gov + ' — ' + addr;
   var notes = ($('fNotes').value || '').trim();
-  var method = $('fMethod').value;
+  var method = $('fMethod') ? $('fMethod').value : METHODS[0];
   var btn = withPrint ? $('savePrintBtn') : $('saveOnlyBtn');
   var sbBtn = null; // شريط السلة العائم مفيهوش زر حفظ — الحفظ من أزرار الصفحة نفسها
   [btn, sbBtn].forEach(function (b) { if (b) b.disabled = true; });
@@ -1408,10 +1389,10 @@ function newOrder() {
   CART = [];
   SAVED_ORDER = null;
   clearCustomerForm();
-  $('fDiscount').value = '0';
-  $('fShipping').value = '';
+  if ($('fDiscount')) $('fDiscount').value = '0';
+  if ($('fShipping')) $('fShipping').value = '';
   $('fDeposit').value = '';
-  $('fMethod').selectedIndex = 0;
+  if ($('fMethod')) $('fMethod').selectedIndex = 0;
   OPEN_IDX = -1; CARD_COLOR = {}; CARD_QTY = {};
   clearDraft();
   renderCatalog();
@@ -1954,7 +1935,7 @@ function initFormOptions() {
   var gov = $('fGov');
   gov.innerHTML = '<option value="">اختار المحافظة...</option>' + GOVS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + '</option>'; }).join('');
   var m = $('fMethod');
-  m.innerHTML = METHODS.map(function (x) { return '<option value="' + esc(x) + '">' + esc(methodLabel(x)) + '</option>'; }).join('');
+  if (m) m.innerHTML = METHODS.map(function (x) { return '<option value="' + esc(x) + '">' + esc(methodLabel(x)) + '</option>'; }).join('');
 }
 document.addEventListener('DOMContentLoaded', function () {
   initFormOptions();
@@ -1971,9 +1952,9 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   $('fGov').addEventListener('change', saveDraft);
   ['fDiscount', 'fShipping', 'fDeposit'].forEach(function (id) {
-    $(id).addEventListener('input', function () { updatePayTotals(); saveDraft(); });
+    var el = $(id); if (el) el.addEventListener('input', function () { updatePayTotals(); saveDraft(); });
   });
-  $('fMethod').addEventListener('change', saveDraft);
+  var mEl = $('fMethod'); if (mEl) mEl.addEventListener('change', saveDraft);
   loadDraft();
   /* جاي من المخزن بأوردر لعميل مميز: ?phone=01xxxxxxxxx — بنملا التليفون،
      وبحث التليفون (lookupPhone) بيكمّل الاسم والعنوان تلقائياً لما بيانات
