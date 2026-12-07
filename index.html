@@ -18,7 +18,7 @@
 :root{--dark:#3B2416;--dark2:#5C4632;--bg:#F2E8DA;--card:#FFFFFF;--ink:#3B2416;--muted:#7A6A55;--line:#DCC9A8;--green:#059669;--green-d:#047857;--red:#DC2626;--amber:#D97706;--blue:#2563EB;--indigo:#8ECAFF;--radius:20px;--accent:#8ECAFF;--accent2:#8ECAFF;--grad:linear-gradient(135deg,#3B2416,#5C4632);--sh-raised:0 8px 24px rgba(59,36,22,.10),0 2px 6px rgba(59,36,22,.05);--sh-sm:0 2px 10px rgba(59,36,22,.07)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
-body{font-family:'Cairo',system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(640px 320px at 88% -6%,rgba(142,202,255,.30),transparent 62%),radial-gradient(520px 280px at -8% 4%,rgba(59,36,22,.07),transparent 62%),radial-gradient(560px 300px at 50% 108%,rgba(142,202,255,.20),transparent 62%),var(--bg);color:var(--ink);font-size:16px;line-height:1.55;padding-bottom:88px}
+body{font-family:'Cairo',system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(640px 320px at 88% -6%,rgba(142,202,255,.30),transparent 62%),radial-gradient(520px 280px at -8% 4%,rgba(59,36,22,.07),transparent 62%),radial-gradient(560px 300px at 50% 108%,rgba(142,202,255,.20),transparent 62%),var(--bg);color:var(--ink);font-size:16px;line-height:1.55;padding-bottom:24px}
 h1,h2,h3{margin:0}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
@@ -67,7 +67,7 @@ main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:14px 12px
 .btn-block{width:100%}
 .btn-sm{padding:8px 12px;min-height:40px;font-size:14px;border-radius:10px}
 .btn:disabled{opacity:.55}
-.fab{position:fixed;left:16px;bottom:96px;z-index:35;background:var(--accent);color:#3B2416;border:0;border-radius:999px;padding:13px 20px;font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(59,36,22,.28)}
+.fab{position:fixed;left:16px;bottom:20px;z-index:35;background:var(--accent);color:#3B2416;border:0;border-radius:999px;padding:13px 20px;font-weight:800;font-size:16px;box-shadow:0 8px 20px rgba(59,36,22,.28)}
 /* ===== Forms ===== */
 label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
 label:first-child{margin-top:0}
@@ -165,10 +165,33 @@ table.mini{width:100%;border-collapse:collapse;font-size:14px}
 table.mini th,table.mini td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
 table.mini th{color:var(--muted);font-size:12.5px}
 /* ===== Bottom nav — عائمة على شكل حبة (زي التصميم الجديد) ===== */
-nav{position:fixed;right:12px;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;max-width:696px;margin:0 auto;background:#3B2416;border:1px solid rgba(0,0,0,.25);border-radius:999px;display:flex;box-shadow:0 10px 28px rgba(59,36,22,.35);padding:6px}
-nav button{flex:1;border:0;background:none;padding:9px 2px;font-size:12.5px;font-weight:700;color:rgba(242,232,218,.72);min-height:48px;border-radius:999px;transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
-nav button.on{background:#3B2416;color:#fff;border:2px solid #8ECAFF;box-shadow:0 0 18px rgba(142,202,255,.65),0 0 0 5px rgba(142,202,255,.18);transform:translateY(-12px)}
-nav button .ic{display:block;font-size:21px;line-height:1.2}
+/* ===== السايدبار الزجاجي (بديل الشريط السفلي) ===== */
+#scrim{position:fixed;inset:0;background:rgba(26,16,8,.6);z-index:45;opacity:0;pointer-events:none;transition:opacity .3s ease}
+#scrim.open{opacity:1;pointer-events:auto}
+#sidebar{position:fixed;top:0;bottom:0;right:0;width:220px;max-width:78vw;z-index:50;background:linear-gradient(180deg,rgba(59,36,22,.55),rgba(43,26,15,.62));-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border-left:1px solid rgba(242,232,218,.22);border-radius:26px 0 0 26px;box-shadow:-16px 0 40px rgba(0,0,0,.4);transform:translateX(105%);transition:transform .32s cubic-bezier(.22,.8,.3,1);display:flex;flex-direction:column;gap:6px;padding:18px 12px;color:#F2E8DA;overflow-y:auto}
+#sidebar.open{transform:translateX(0)}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:2px 6px 10px;border-bottom:1px solid rgba(242,232,218,.16);margin-bottom:10px}
+.sb-logo{width:44px;height:44px;border-radius:50%;background:rgba(242,232,218,.14);border:1px solid rgba(242,232,218,.3);color:#F2E8DA;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.sb-brand b{font-size:16px;display:block}
+.sb-brand span{font-size:12px;opacity:.7}
+.sb-search{background:rgba(242,232,218,.12);border:1px solid rgba(242,232,218,.18);border-radius:999px;padding:0 14px;margin-bottom:10px;display:flex;align-items:center}
+.sb-search .sic{font-size:15px;margin-inline-end:8px;flex:none}
+.sb-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#F2E8DA;font-family:inherit;font-size:14px;padding:10px 0}
+.sb-search input::placeholder{color:rgba(242,232,218,.6)}
+.sitem{display:flex;align-items:center;gap:12px;width:100%;border:1px solid rgba(242,232,218,.08);background:rgba(242,232,218,.06);color:rgba(242,232,218,.88);border-radius:999px;padding:9px 12px;font-size:15.5px;font-weight:700;font-family:inherit;text-align:right;cursor:pointer}
+.sitem .ic{font-size:19px;width:26px;text-align:center;flex:none}
+.sitem.on{background:#fff;color:#3B2416;border-color:transparent;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.sitem.sm{padding:8px 12px;font-size:14px}
+.sitem.sm .ic{font-size:17px}
+.sb-sep{height:1px;background:rgba(242,232,218,.16);margin:8px 6px}
+.sb-label{font-size:12px;font-weight:700;color:rgba(242,232,218,.55);padding:2px 12px 6px}
+.sb-dots{display:flex;gap:10px;padding:8px 14px 2px}
+.sb-dots i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.sb-foot{margin-top:auto;border-top:1px solid rgba(242,232,218,.16);padding-top:8px;display:flex;align-items:center;gap:10px}
+.sb-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#F6C89F,#E8836B);color:#3B2416;display:flex;align-items:center;justify-content:center;font-weight:800;position:relative;flex:none}
+.sb-av::after{content:'';position:absolute;left:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:#22C55E;border:2px solid #2b1a0f}
+.sb-foot b{font-size:14px;display:block}
+.sb-foot span{font-size:12px;opacity:.7}
 /* ===== Modal / toast / loading ===== */
 #modalWrap{position:fixed;inset:0;z-index:60;display:none;background:rgba(17,24,39,.5);align-items:flex-end;justify-content:center}
 #modalWrap.open{display:flex}
@@ -176,7 +199,7 @@ nav button .ic{display:block;font-size:21px;line-height:1.2}
 #modal h2{font-size:18px;margin-bottom:4px}
 .modal-actions{display:flex;gap:8px;margin-top:18px}
 .modal-actions .btn{flex:1}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:70;background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14.5px;max-width:92vw;text-align:center;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:70;background:var(--dark);color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;font-size:14.5px;max-width:92vw;text-align:center;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #toast.err{background:var(--red)}
 #loading{position:fixed;inset:0;z-index:80;background:rgba(242,232,218,.93);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px}
 #loading.open{display:flex}
@@ -295,6 +318,7 @@ nav button .ic{display:block;font-size:21px;line-height:1.2}
 <body>
 <header>
   <div class="hd-row">
+    <button class="icon-btn" id="btnMenu" title="القائمة" aria-label="القائمة" onclick="openSidebar()">☰</button>
     <div class="hd-title">
       <h1 id="factoryTitle">ورشة آل هاشم</h1>
       <div class="hd-sub"><span class="dot" id="netDot"></span><span id="lastUpdate">مش متصل بعد</span></div>
@@ -304,13 +328,26 @@ nav button .ic{display:block;font-size:21px;line-height:1.2}
   </div>
 </header>
 <main id="app"></main>
-<nav id="bottomNav">
-  <button data-nav="home"><span class="ic">⌂</span>الرئيسية</button>
-  <button data-nav="orders"><span class="ic">▦</span>الأوردرات</button>
-  <button data-nav="items"><span class="ic">▤</span>الأصناف</button>
-  <button data-nav="merchants"><span class="ic">◈</span>التجار</button>
-  <button data-nav="more"><span class="ic">⋯</span>المزيد</button>
-</nav>
+<div id="scrim" onclick="closeSidebar()"></div>
+<aside id="sidebar" aria-label="القائمة">
+  <div class="sb-brand"><div class="sb-logo">◈</div><div><b>ورشة آل هاشم</b><span>تطبيق المخزن</span></div></div>
+  <div class="sb-search"><span class="sic">🔍</span><input id="sbSearch" type="search" placeholder="ابحث في القائمة..." oninput="filterSidebar(this.value)" aria-label="بحث في القائمة"></div>
+  <button class="sitem" data-nav="home" onclick="closeSidebar();go('home')"><span class="ic">⌂</span>الرئيسية</button>
+  <button class="sitem" data-nav="orders" onclick="closeSidebar();go('orders')"><span class="ic">▦</span>الأوردرات</button>
+  <button class="sitem" data-nav="items" onclick="closeSidebar();go('items')"><span class="ic">▤</span>الأصناف</button>
+  <button class="sitem" data-nav="merchants" onclick="closeSidebar();go('merchants')"><span class="ic">◈</span>التجار</button>
+  <div class="sb-dots"><i style="background:#F59E0B;color:#F59E0B"></i><i style="background:#22C55E;color:#22C55E"></i><i style="background:#EC4899;color:#EC4899"></i></div>
+  <div class="sb-sep"></div>
+  <div class="sb-label">أدوات المخزن</div>
+  <button class="sitem sm" onclick="closeSidebar();App.newExternalOrder()"><span class="ic">➕</span>اوردر خارجي</button>
+  <button class="sitem sm" data-nav="disb" onclick="closeSidebar();go('disb')"><span class="ic">✓</span>سجل الصرف</button>
+  <button class="sitem sm" data-nav="pickup" onclick="closeSidebar();go('pickup')"><span class="ic">📦</span>البيك أب</button>
+  <button class="sitem sm" data-nav="production" onclick="closeSidebar();go('production')"><span class="ic">🏭</span>إنتاج الورشة</button>
+  <button class="sitem sm" data-nav="stockCount" onclick="closeSidebar();go('stockCount')"><span class="ic">📋</span>جرد مؤقت</button>
+  <button class="sitem sm" data-nav="vips" onclick="closeSidebar();go('vips')"><span class="ic">★</span>العملاء المميزين</button>
+  <button class="sitem sm" data-nav="settings" onclick="closeSidebar();go('settings')"><span class="ic">⚙</span>الإعدادات</button>
+  <div class="sb-foot"><div class="sb-av">أ</div><div><b>alhashim</b><span>مدير المخزن</span></div></div>
+</aside>
 <div id="modalWrap"><div id="modal" role="dialog" aria-modal="true"></div></div>
 <div id="toast"></div>
 <div id="loading"><div class="spin"></div><div id="loadingText" style="font-weight:700">جارٍ التحميل...</div><div class="muted small" id="loadingHint"></div></div>
@@ -784,6 +821,22 @@ function go(screen) {
   render();
   window.scrollTo(0, 0);
 }
+/* السايدبار: فتح/قفل + بحث في عناصر القائمة */
+function openSidebar() { $('sidebar').classList.add('open'); $('scrim').classList.add('open'); }
+function closeSidebar() {
+  $('sidebar').classList.remove('open'); $('scrim').classList.remove('open');
+  var s = $('sbSearch'); if (s && s.value) { s.value = ''; filterSidebar(''); }
+}
+function filterSidebar(q) {
+  q = (q || '').trim();
+  document.querySelectorAll('#sidebar .sitem').forEach(function (b) {
+    b.style.display = (!q || b.textContent.indexOf(q) !== -1) ? '' : 'none';
+  });
+  var lab = document.querySelector('#sidebar .sb-label'), sep = document.querySelector('#sidebar .sb-sep'), dots = document.querySelector('#sidebar .sb-dots');
+  if (lab) lab.style.display = q ? 'none' : '';
+  if (sep) sep.style.display = q ? 'none' : '';
+  if (dots) dots.style.display = q ? 'none' : '';
+}
 /* فتح تفاصيل موديل من رابط مباشر: ?model=K101 — مرة واحدة بعد أول تحميل للبيانات */
 function openModelDeepLink() {
   if (UI.__deepLinked) return;
@@ -802,8 +855,7 @@ function render() {
   if (navKey === 'modelDetail') navKey = 'items';
   if (navKey === 'weekPairs') navKey = 'home';
   if (navKey === 'orderDetail' || navKey === 'orderNew' || navKey === 'invoice') navKey = 'orders';
-  if (navKey === 'disb' || navKey === 'vips' || navKey === 'settings' || navKey === 'stockCount' || navKey === 'pickup' || navKey === 'production') navKey = 'more';
-  document.querySelectorAll('#bottomNav button').forEach(function (b) {
+  document.querySelectorAll('#sidebar .sitem[data-nav]').forEach(function (b) {
     b.classList.toggle('on', b.getAttribute('data-nav') === navKey);
   });
   updateHeaderStatus(navigator.onLine && !!DATA);
@@ -2950,18 +3002,6 @@ window.App = {
   filterOrders: function (st) { UI.orderFilter = st; UI.orderQ = ''; go('orders'); },
   setOrderFilter: function (st) { UI.orderFilter = st; render(); },
   setOrderView: function (v) { UI.orderView = v; render(); },
-  /* قائمة "المزيد" من الشريط السفلي: الصرف والعملاء المميزين والإعدادات */
-  openMore: function () {
-    openModal('<h2>المزيد</h2><div style="margin-top:12px">' +
-      '<button class="more-item" onclick="closeModal();App.newExternalOrder()"><span class="mi-ic">➕</span><span>اوردر خارجي<span class="mi-sub">بيع من المكان نفسه — من غير فاتورة ولا شحن، ويتخصم من المخزن</span></span></button>' +
-      '<button class="more-item" onclick="closeModal();go(\'disb\')"><span class="mi-ic">✓</span><span>سجل الصرف<span class="mi-sub">أوردرات تم صرفها ولسه</span></span></button>' +
-      '<button class="more-item" onclick="closeModal();go(\'pickup\')"><span class="mi-ic">📦</span><span>البيك أب<span class="mi-sub">كل الأوردرات الجديدة — تجهيز من المخزن</span></span></button>' +
-      '<button class="more-item" onclick="closeModal();go(\'production\')"><span class="mi-ic">🏭</span><span>إنتاج الورشة<span class="mi-sub">شغل الورشة نفسها — كل الألوان مرة واحدة، من غير تاجر</span></span></button>' +
-      '<button class="more-item" onclick="closeModal();go(\'stockCount\')"><span class="mi-ic">📋</span><span>جرد مؤقت — أرقام المخزن<span class="mi-sub">أرقام مؤقتة لحد ما تعمل الجرد</span></span></button>' +
-      '<button class="more-item" onclick="closeModal();go(\'vips\')"><span class="mi-ic">★</span><span>العملاء المميزين<span class="mi-sub">عملاء VIP وحفظ بياناتهم</span></span></button>' +
-      '<button class="more-item" onclick="closeModal();go(\'settings\')"><span class="mi-ic">⚙</span><span>الإعدادات<span class="mi-sub">تسجيل الدخول والاتصال</span></span></button>' +
-      '</div>');
-  },
   openOrder: function (row) { UI.orderRow = row; go('orderDetail'); },
   /* فتح صف أوردر من القائمة: الأوردر الخارجي مفيهوش فاتورة فبيتفتح تفاصيله،
      والأوردر العادي بيتفتح فاتورته زي ما كان. */
@@ -3355,13 +3395,6 @@ window.App = {
 };
 
 /* ---------------- التشغيل ---------------- */
-document.querySelectorAll('#bottomNav button').forEach(function (b) {
-  b.addEventListener('click', function () {
-    var nav = b.getAttribute('data-nav');
-    if (nav === 'more') { App.openMore(); return; }
-    go(nav);
-  });
-});
 $('btnRefresh').addEventListener('click', function () { refresh({}).catch(function () {}); });
 $('btnSettings').addEventListener('click', function () { go('settings'); });
 window.addEventListener('online', function () { updateHeaderStatus(true); refresh({ spinner: false }).catch(function () {}); });
@@ -3371,7 +3404,7 @@ document.addEventListener('click', function (e) {
   if (!e.target.closest || !e.target.closest('.picker-wrap')) closeModelPickers();
 });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') closeModelPickers();
+  if (e.key === 'Escape') { closeModelPickers(); closeSidebar(); }
 });
 
 // تحديث تلقائي كل 25 ثانية — بس لما الصفحة ظاهرة ومفيش نموذج مفتوح ولا كتابة شغالة.
