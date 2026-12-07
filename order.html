@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFFFF">
-<title>صفحة الطلبات — ورشة آل هاشم</title>
+<meta name="theme-color" content="#17171A">
+<title>Deep Lagoon — صفحة الطلب | ورشة آل هاشم</title>
 <style>
 /* ===== صفحة الطلبات — أداة داخلية لتسجيل الأوردرات (محمد) =====
  * Mobile-first، عمود واحد، بدون أي سكرول أفقي على الموبايل.
@@ -47,7 +47,7 @@ textarea{resize:vertical;min-height:64px}
 input.err,select.err{outline:2px solid #DC2626;outline-offset:1px}
 .field-err{display:none;color:var(--red);font-size:13px;font-weight:700;margin-top:4px}
 .field-err.show{display:block}
-.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.hint{font-size:14px;color:var(--muted);margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
 .chip{border:1px solid var(--line);background:#FFFFFF;border-radius:999px;padding:8px 13px;font-size:15px;font-weight:600;min-height:40px;box-shadow:none;}
 .chip.on{background:var(--grad);color:#FFFFFF;box-shadow:none;}
@@ -59,7 +59,7 @@ input.err,select.err{outline:2px solid #DC2626;outline-offset:1px}
 .color-tile.out{border:2px solid #E8E2D8;color:#DC2626;opacity:.75;cursor:not-allowed}
 .color-tile.out .ct-sub{color:#DC2626}
 .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap}
-.b-green{background:#E6F4EA;color:#1F1B16}.b-amber{background:#FBF3DF;color:#1F1B16}.b-red{background:#FBEAEA;color:#1F1B16}.b-blue{background:#E8F0FB;color:#1F1B16}
+.b-green{background:#E6F4EA;color:#1F1B16}.b-amber{background:rgba(194,178,153,.16);color:#F2F0EB}.b-red{background:#FBEAEA;color:#1F1B16}.b-blue{background:#E8F0FB;color:#1F1B16}
 .empty{text-align:center;padding:34px 16px;color:var(--muted)}
 .empty .big{font-size:40px;margin-bottom:6px}
 .toolbar{display:flex;gap:8px;margin-bottom:10px}
@@ -167,7 +167,7 @@ input.err,select.err{outline:2px solid #DC2626;outline-offset:1px}
 .inv-box-r>.inv-in{flex:1;min-width:0}
 .inv-paper table.inv-items{width:100%;border-collapse:collapse;margin:0 0 4px;font-size:15px}
 .inv-items th,.inv-items td{padding:10px 10px;text-align:right;border:0}
-.inv-items th{background:#FBF3DF;color:#1F1B16;font-weight:800;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.inv-items th{background:rgba(194,178,153,.16);color:#F2F0EB;font-weight:800;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .inv-items td{border-bottom:1px solid #E8E2D8}
 .inv-items tr:nth-child(even) td{background:#FBF3DF;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .inv-items td.num,.inv-items th.num{text-align:left;white-space:nowrap}
@@ -263,8 +263,8 @@ textarea.inv-in{resize:vertical;min-height:44px}
 .mname .mcolor{color:var(--muted);font-weight:700;font-size:13px}
 .mprice{font-size:13px;color:var(--ink);font-weight:700}
 .mprice .mp-big{font-size:24px;font-weight:800}
-.mprice .mp-small{font-size:13px;color:var(--muted);font-weight:700}
-.mstock{font-size:13px;color:var(--muted)}
+.mprice .mp-small{font-size:14px;color:var(--muted);font-weight:700}
+.mstock{font-size:14px;color:var(--muted)}
 .mcolors{display:none;margin-top:8px;animation:fadeIn .25s ease}
 .mcard.open .mcolors{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
@@ -317,6 +317,59 @@ textarea.inv-in{resize:vertical;min-height:44px}
 
 /* ===== fly-to-cart — signature motion (~400ms): clone flies card -> cart pill ===== */
 .fly-clone{position:fixed;z-index:200;pointer-events:none;object-fit:cover;border-radius:12px;box-shadow:0 8px 24px rgba(31,27,22,.25);transition:transform .4s cubic-bezier(.3,.7,.3,1),opacity .4s ease,border-radius .4s ease;transform-origin:center;will-change:transform,opacity}
+
+/* Deep Lagoon charcoal port: palette and order-card presentation only. */
+:root{--dark:#17171A;--dark2:#1E1E21;--bg:#17171A;--card:rgba(255,255,255,.08);--ink:#F2F0EB;--muted:#C6C4BC;--line:#3A3A40;--green:#C2B299;--red:#D08A7E;--amber:#C2B299;--blue:#C2B299;--radius:24px;--accent:#C2B299;--accent2:#97825F;--grad:linear-gradient(135deg,#B7A37E,#97825F);--sh-raised:0 16px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);--sh-inset:none;--sh-sm:0 8px 24px rgba(0,0,0,.22)}
+html,body{background:#17171A;color:var(--ink)}
+body{background:radial-gradient(120% 42% at 85% -4%,rgba(194,178,153,.14),transparent 60%),radial-gradient(90% 38% at 8% 22%,rgba(255,255,255,.06),transparent 62%),linear-gradient(168deg,#2A2A2E 0%,#1E1E21 38%,#17171A 100%);background-attachment:fixed;color:var(--ink);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+header:not(.deep-hero){background:rgba(23,23,26,.94);color:var(--ink);border-color:var(--line);backdrop-filter:blur(16px)}
+main{max-width:720px}
+.card,.pick-tab,.cat-card,.group-card,.dash-hero,.qa-btn,.item-card,.order-row,.kanban-card,.alert-card{background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.06));color:var(--ink);border-color:rgba(255,255,255,.16);box-shadow:var(--sh-raised)}
+.card{border-radius:28px}
+.deep-hero{position:relative;text-align:center;border-radius:24px;padding:10px 16px 12px;margin:0 0 10px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 32px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.ui-icon{width:19px;height:19px;vertical-align:-4px;margin-inline-end:7px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.empty-icon{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.deep-kicker{font-size:11px;letter-spacing:.1em;color:var(--accent);margin-bottom:1px}.deep-hero h1{font-family:'Cairo',system-ui,sans-serif;font-size:19px;line-height:1.3;color:#F2F0EB}.deep-hero p{font-size:14px;color:#D5D2CA;margin-top:4px}.deep-rule{height:1px;margin:14px 8px 10px;background:linear-gradient(90deg,transparent,#3A3A40,transparent)}.deep-hint{font-size:14px;color:#D0CEC7}.deep-hint b{color:var(--accent)}
+#catalogCard{padding:8px 14px 14px;background:transparent;border:0;box-shadow:none}#catalogCard>h2{font-size:16px;color:#F2F0EB}#catalogCard>.hint{color:#C6C4BC}
+.model-heading{display:flex;flex-direction:column;align-items:stretch;gap:2px}.model-title-stock{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.model-title-stock .mname{min-width:0;flex:1}.mprice{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;flex-wrap:wrap}.mprice .price-pair{display:inline-flex;align-items:baseline;gap:5px}.mprice .price-pair .mp-big{font-size:19px;font-weight:700;color:#C2B299}.mprice .price-pair small{font-size:14px;color:#D5D2CA;font-weight:600}.mstock-total{font-size:12px;white-space:nowrap;color:#D0CEC7;font-weight:600}.mstock-total b{color:#D0CEC7;font-weight:700}.mstock-total .stk-pos,.mstock-total .stk-neg{color:#D0CEC7!important;font-weight:700}
+#q, input[type=text],input[type=number],input[type=tel],input[type=date],input[type=url],input[type=password],select,textarea{background:#232327;color:#F2F0EB;border-color:#3A3A40}input::placeholder,textarea::placeholder{color:#8E8D88}
+.btn-pri,.btn-green,.btn-wa,.fab,.tab.on,.chip.on,.color-tile.on,.step.on{background:var(--grad);color:#211D18}.btn-dark{background:#2A2A2E;color:#F2F0EB}.btn-ghost,.icon-btn,.mini-btn,.qty-btn,.mqty button{background:rgba(255,255,255,.08);color:#F2F0EB;border-color:#3A3A40}
+.reel-grid{grid-template-columns:1fr;gap:16px}.mcard{background:linear-gradient(165deg,rgba(255,255,255,.10),rgba(255,255,255,.055));border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:10px;box-shadow:0 16px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);color:#F2F0EB;overflow:hidden}.mcard.open{border-color:rgba(194,178,153,.75);box-shadow:0 22px 48px rgba(0,0,0,.36),0 0 0 1px rgba(194,178,153,.28),inset 0 1px 0 rgba(255,255,255,.14)}
+.mphoto-wrap{width:min(100%,320px);height:190px;margin:10px auto 0;border-radius:20px;background:#232327;overflow:hidden}.mcard img.mphoto{width:100%;height:190px;object-fit:cover;background:#232327}.mname,.mname .mcolor,.mprice,.mstock,.mqty b{color:#F2F0EB}.mname{font-size:16px}.mname .mcolor{font-size:14px}.mname .mcolor,.mprice .mp-small{color:#D0CEC7}.mprice{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;flex-wrap:wrap}.price-pair{display:inline-flex;align-items:baseline;gap:5px}.price-pair .mp-big{font-size:19px;font-weight:700;color:#C2B299}.price-pair small{font-size:14px;color:#D5D2CA;font-weight:600}.mcard .mstock{font-size:14px;color:#D0CEC7}.mcard .mstock .stk-pos{color:#D8C7A7;font-weight:600}.mcard .mstock .stk-neg{color:#E5A59A;font-weight:600}.mcolors{gap:8px}.cdot{background:rgba(255,255,255,.08);color:#F2F0EB;border-color:#3A3A40;font-size:14px;padding:7px 11px}.cdot.sel{background:#C2B299;border-color:#C2B299;color:#211D18}.mcolor-stock{flex:0 1 auto;width:auto;padding:0;margin:0;border:0;background:transparent;color:#D0CEC7;font-size:12px;font-weight:600;text-align:right;white-space:nowrap}.mqty button{border-radius:50%}.mqty b{font-size:14px}.madd{background:linear-gradient(135deg,#B7A37E,#97825F);color:#211D18;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.25);font-size:16px}.madd.done{background:#2A2A2E;color:#F2F0EB}
+.model-search{position:relative;flex:1;min-width:0}.model-search input{padding-inline-start:44px}.model-search .picker-chevron{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#C2B299;pointer-events:none}.mcolors .mcolor-stock{order:10;margin-inline-start:4px;align-self:center}.mphoto-wrap::after{border-radius:20px}.cat-noimg,.picker-noimg,.pick-noimg,.cart-noimg{background:#232327!important;color:#C6C4BC;border-color:#3A3A40}.badge,.badge-order,.b-green,.b-amber,.b-blue,.b-indigo,.b-slate,.st-pill{color:#211D18}.b-green,.b-amber,.b-blue,.b-indigo,.b-slate{background:rgba(194,178,153,.16)}.b-red,.btn-danger,.btn-danger-solid{background:rgba(208,138,126,.16);color:#E5A59A}.banner{background:rgba(194,178,153,.12);border-color:#3A3A40;color:#F2F0EB}.banner.err{background:rgba(208,138,126,.14);border-color:#5A3936}.field-err{color:#E5A59A}.hint,.muted,.small{color:#D0CEC7}.empty,.loading-box{color:#C6C4BC}.tab,.chip,.color-tile{background:rgba(255,255,255,.08);color:#F2F0EB;border-color:#3A3A40}.color-tile.on .ct-stock{color:rgba(33,29,24,.8)}
+.cart-bar{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}.cart-bar-inner{max-width:720px}.cart-bar-btn{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(194,178,153,.28),rgba(42,42,46,.82) 48%,rgba(23,23,26,.94));color:#F5F2EB;border:1px solid rgba(226,210,183,.52);border-radius:999px;padding:14px 18px;min-height:60px;box-shadow:0 14px 34px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(194,178,153,.18);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);font-size:15px}.cart-bar-btn::before{content:"";position:absolute;inset:0 10% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),rgba(226,210,183,.48),transparent);pointer-events:none}.cart-bar-btn .cbadge{background:linear-gradient(145deg,#D8C7A7,#B7A37E);color:#211D18;border:1px solid rgba(255,255,255,.25);box-shadow:0 3px 10px rgba(0,0,0,.22)}.cart-bar-btn #cartBarTotal{color:#E8E5DE;font-size:14px;font-weight:700}.sheet,.sheet .continue{background:#1E1E21;color:#F2F0EB;border-color:#3A3A40}.sheet h3,.sheet .total{color:#F2F0EB}.sheet .checkout{background:var(--grad);color:#211D18}.sum-box,.stat,.mini-stat,.inv-notes{background:rgba(255,255,255,.08);border-color:#3A3A40;color:#F2F0EB}.kv.big b,.cat-price,.group-price,.grid-price,.mprice .mp-big{color:#C2B299}#toast{background:#2A2A2E;color:#F2F0EB}#toast.err{background:#8A5149}
+@media(max-width:480px){.deep-hero{display:none}.model-search input{padding-inline-start:42px}.mcard{padding:9px}.mphoto-wrap{width:min(100%,320px);height:190px}.mcard img.mphoto{height:190px}.price-pair .mp-big{font-size:19px}.mcolors .cdot{padding:7px 10px}.mcolors .mcolor-stock{font-size:12px}.mstock,.hint,.muted,.small{font-size:14px}.mstock-total{font-size:12px}}
+
+
+/* Price-group model picker */
+.model-search input{cursor:pointer;caret-color:transparent}
+.picker-overlay{position:fixed;inset:0;z-index:75;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);padding:12px}
+.picker-overlay.open{display:flex}
+.model-picker{width:min(100%,560px);max-height:min(82dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(226,210,183,.34);border-radius:26px;background:#1E1E21;color:#F2F0EB;box-shadow:0 24px 70px rgba(0,0,0,.55);padding:16px}
+.picker-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.picker-head h3{font-size:17px}
+.picker-close{width:38px;height:38px;flex:none;border:1px solid #3A3A40;border-radius:50%;background:rgba(255,255,255,.08);color:#F2F0EB;font-size:24px;line-height:1}
+.picker-search{width:100%;min-height:48px;border:1px solid #45454C;border-radius:15px;padding:11px 14px;background:#29292E;color:#F2F0EB;outline:none}
+.picker-search:focus{border-color:#C2B299;box-shadow:0 0 0 2px rgba(194,178,153,.22)}
+.picker-groups{overflow:auto;overscroll-behavior:contain;padding:10px 1px 3px}
+.picker-group{margin-bottom:9px;border:1px solid #3A3A40;border-radius:17px;overflow:hidden;background:rgba(255,255,255,.035)}
+.picker-group-row{width:100%;min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:transparent;color:inherit;padding:10px 13px;text-align:right}
+.picker-group-summary{display:flex;align-items:center;gap:11px;min-width:0}
+.picker-group-thumbs{display:flex;direction:rtl;flex:none;align-items:center}
+.picker-group-thumb{width:43px;height:43px;object-fit:cover;border-radius:11px;border:2px solid #1E1E21;margin-inline-start:-9px;background:#29292E}
+.picker-group-thumb:first-child{margin-inline-start:0}
+.picker-group-extra{width:43px;height:43px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:2px solid #1E1E21;margin-inline-start:-9px;background:#34343A;color:#D0CEC7;font-size:11px;font-weight:700}
+.picker-group-meta{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.picker-group-row:active,.picker-model:active{background:rgba(194,178,153,.12)}
+.picker-group-price{font-size:17px;font-weight:800;color:#D8C7A7;white-space:nowrap}
+.picker-group-count{font-size:12px;color:#C6C4BC;white-space:nowrap}
+.picker-group-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 10px 12px}
+.picker-model{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;border:1px solid #45454C;border-radius:14px;background:#29292E;color:#F2F0EB;padding:5px;text-align:center;font-weight:700;overflow:hidden}
+.picker-model-photo{width:100%;aspect-ratio:1/1;display:block;object-fit:cover;border-radius:10px;background:#232327}
+.picker-model-photo-fallback{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#232327;color:#8E8D88;font-size:10px}
+.picker-model-code{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker-empty{text-align:center;color:#C6C4BC;padding:24px 10px}
+@media(min-width:480px){.picker-overlay{align-items:center}.model-picker{max-height:80vh}}
+
 </style>
 </head>
 <body>
@@ -334,19 +387,18 @@ textarea.inv-in{resize:vertical;min-height:44px}
     <div id="gridStep">
     <!-- 1. اختيار الموديل -->
     <section class="card" id="catalogCard">
-      <h2>👟 اختيار الموديل واللون والكمية</h2>
-      <div class="hint" style="margin-bottom:8px">💡 1 دستة = 10 أزواج — الكمية بالدستة، والسعر بيظهر بالزوج وبالدستة. دوس على أي موديل عشان تظهر ألوانه، ودوس على اللون عشان تتبدل صورته.</div>
-      <div class="toolbar"><input type="text" id="q" placeholder="ابحث برقم الموديل أو اسمه أو اللون..." autocomplete="off"></div>
+      <h2>اختيار الموديل واللون والكمية</h2>
+      <div class="toolbar"><div class="model-search"><input type="text" id="q" placeholder="اختار الموديل من مجموعات السعر..." autocomplete="off" readonly aria-haspopup="dialog" aria-expanded="false"><svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
       <div id="catalogGrid" class="reel-grid"></div>
-      <div id="emptyCat" class="empty" style="display:none"><div class="big">👟</div><div>مفيش موديلات متاحة دلوقتي.</div></div>
+      <div id="emptyCat" class="empty" style="display:none"><div class="big"><svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.5c2.7-.2 4.5-1.4 6.2-3.8l2.1 2.1c1.6 1.6 3.5 2.4 6 2.4H21v4.2H3z"/><path d="m8.5 10.7 2-4.2 2.3 2.7"/></svg></div><div>مفيش موديلات متاحة دلوقتي.</div></div>
     </section>
 
     <!-- قائمة الأوردرات -->
     <section class="card" id="ordersCard">
-      <h2>📋 أوردرات اليوم</h2>
+      <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8 9h8M8 13h8M8 17h5"/></svg>أوردرات اليوم</h2>
       <div id="ordersNoCfg" style="display:none">
-        <h3 style="margin:0 0 6px">🔐 تسجيل الدخول</h3>
-        <p class="muted">عشان تشوف قائمة الأوردرات، سجّل دخولك — اليوزر <b dir="ltr">alhashim</b> ونفس الباسورد الحالي بتاع التطبيق.</p>
+        <h3 style="margin:0 0 6px"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>تسجيل الدخول</h3>
+        <p class="muted">لعرض قائمة الأوردرات، سجّل دخولك باسم اليوزر <b dir="ltr">alhashim</b> وبنفس الباسورد الحالي للتطبيق.</p>
         <label for="ordLoginUser">اسم المستخدم</label>
         <input type="text" id="ordLoginUser" dir="ltr" value="alhashim" autocomplete="username">
         <label for="ordLoginPass">الباسورد</label>
@@ -363,8 +415,8 @@ textarea.inv-in{resize:vertical;min-height:44px}
         </div>
         <div class="toolbar">
           <input type="text" id="ordQ" placeholder="ابحث برقم الأوردر أو اسم العميل أو التليفون..." autocomplete="off">
-          <button type="button" class="btn btn-ghost btn-sm" onclick="loadOrdersData(true)">🔄 تحديث</button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="doOrderLogout()">🚪 خروج</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="loadOrdersData(true)"> تحديث</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="doOrderLogout()"> خروج</button>
         </div>
         <div class="row" style="margin-bottom:8px">
           <button type="button" class="btn btn-ghost btn-sm" id="ordTodayBtn" onclick="setOrdersFilter('today')">أوردرات اليوم</button>
@@ -379,7 +431,7 @@ textarea.inv-in{resize:vertical;min-height:44px}
       <h2 style="font-size:18px;margin:2px 0 12px">تأكيد الطلب</h2>
 <!-- ملخص الأوردر -->
     <section class="card" id="cartCard">
-      <h2>🧾 الأوردر</h2>
+      <h2><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>الأوردر</h2>
       <div id="cartLines"><div class="empty" style="padding:18px 8px">لسه مفيش بنود — اختار موديل من الكتالوج فوق.</div></div>
       <div id="cartTotals" style="display:none">
         <div class="kv"><span>إجمالي الأزواج</span><b id="cartPairs"></b></div>
@@ -389,14 +441,14 @@ textarea.inv-in{resize:vertical;min-height:44px}
 
 <!-- 3. بيانات العميل — في الآخر: الموديلات والسلة الأول، وبيانات العميل قبل الحفظ -->
     <section class="card" id="customerCard">
-      <h2>👤 بيانات العميل</h2>
+      <h2> بيانات العميل</h2>
       <label for="fName">اسم العميل *</label>
       <input type="text" id="fName" placeholder="اسم العميل" autocomplete="off">
       <div class="field-err" id="eName">اكتب اسم العميل.</div>
       <label for="fPhone">رقم التليفون *</label>
       <input type="tel" id="fPhone" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx" autocomplete="off">
       <div class="field-err" id="ePhone">رقم التليفون لازم يكون 11 رقم ويبدأ بـ 01.</div>
-      <div class="hint" id="phoneLookupHint" style="display:none">🔍 بندوّر على العميل ده في الأوردرات القديمة...</div>
+      <div class="hint" id="phoneLookupHint" style="display:none"> بندوّر على العميل ده في الأوردرات القديمة...</div>
       <div class="hint" id="phoneFoundHint" style="display:none;color:var(--green);font-weight:700"></div>
       <label for="fPhone2">رقم تليفون تاني — اختياري</label>
       <input type="tel" id="fPhone2" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx" autocomplete="off">
@@ -414,18 +466,18 @@ textarea.inv-in{resize:vertical;min-height:44px}
 
 <!-- 5. أزرار الحفظ -->
     <div class="row" style="margin-bottom:14px">
-      <button class="btn btn-pri grow" id="savePrintBtn" onclick="saveOrder(true)">💾 حفظ الأوردر واطبع الفاتورة</button>
+      <button class="btn btn-pri grow" id="savePrintBtn" onclick="saveOrder(true)"> حفظ الأوردر واطبع الفاتورة</button>
     </div>
     <div class="row" style="margin-bottom:14px">
-      <button class="btn btn-ghost grow" id="saveOnlyBtn" onclick="saveOrder(false)">💾 حفظ فقط</button>
-      <button class="btn btn-danger grow" onclick="clearOrder()">🗑️ مسح الأوردر</button>
+      <button class="btn btn-ghost grow" id="saveOnlyBtn" onclick="saveOrder(false)"> حفظ فقط</button>
+      <button class="btn btn-danger grow" onclick="clearOrder()"> مسح الأوردر</button>
     </div>
     </div><!-- /checkoutView -->
   </div>
 
   <!-- شاشة التأكيد بعد الحفظ -->
   <div id="doneView" class="card" style="display:none">
-    <div class="done-check">✅</div>
+    <div class="done-check"></div>
     <h2 style="text-align:center">تم حفظ الأوردر!</h2>
     <div class="done-no">رقم الأوردر: <span id="doneNo"></span></div>
     <div id="doneMeta" style="text-align:center" class="muted"></div>
@@ -439,24 +491,24 @@ textarea.inv-in{resize:vertical;min-height:44px}
     <div class="kv"><span>المتبقي</span><b id="doneRemaining"></b></div>
     <div class="kv"><span>طريقة الدفع</span><b id="doneMethod"></b></div>
     <div style="margin-top:16px" class="row">
-      <button class="btn btn-pri grow" onclick="showInvoiceForSaved()">🖨️ اطبع الفاتورة</button>
+      <button class="btn btn-pri grow" onclick="showInvoiceForSaved()"> اطبع الفاتورة</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="btn btn-ghost grow" onclick="newOrder()">➕ أوردر جديد</button>
+      <button class="btn btn-ghost grow" onclick="newOrder()"> أوردر جديد</button>
     </div>
   </div>
 
   <!-- الفاتورة -->
   <div id="invoiceView" style="display:none">
     <div class="inv-actions row" style="margin-bottom:12px">
-      <button class="btn btn-pri grow" onclick="printInvoice()">🖨️ اطبع الفاتورة</button>
-      <button class="btn btn-ghost" id="editInvBtn" onclick="startInvEdit()">✏️ تعديل الفاتورة</button>
-      <button class="btn btn-ghost" id="dlImgBtn" onclick="downloadInvoiceImage()">⬇️ تحميل الفاتورة كصورة</button>
+      <button class="btn btn-pri grow" onclick="printInvoice()"> اطبع الفاتورة</button>
+      <button class="btn btn-ghost" id="editInvBtn" onclick="startInvEdit()"> تعديل الفاتورة</button>
+      <button class="btn btn-ghost" id="dlImgBtn" onclick="downloadInvoiceImage()">⬇ تحميل الفاتورة كصورة</button>
       <button class="btn btn-ghost" id="backInvBtn" onclick="backFromInvoice()">← رجوع</button>
     </div>
-    <div class="inv-edit-note">💡 التعديل هنا للفاتورة المطبوعة فقط — الأوردر المحفوظ في المخزن مش بيتغير، ولو قفلت الفاتورة وفتحتها تاني هترجع زي ما اتحفظت.</div>
+    <div class="inv-edit-note"> التعديل هنا للفاتورة المطبوعة فقط — الأوردر المحفوظ في المخزن مش بيتغير، ولو قفلت الفاتورة وفتحتها تاني هترجع زي ما اتحفظت.</div>
     <div class="inv-actions row" id="invEditActions" style="display:none;margin-bottom:12px">
-      <button class="btn btn-pri grow" onclick="saveInvEdit()">💾 حفظ التعديلات</button>
+      <button class="btn btn-pri grow" onclick="saveInvEdit()"> حفظ التعديلات</button>
       <button class="btn btn-ghost grow" onclick="cancelInvEdit()">إلغاء</button>
     </div>
     <div class="inv-paper" id="invoicePaper"></div>
@@ -472,11 +524,11 @@ textarea.inv-in{resize:vertical;min-height:44px}
 </div>
 <div class="sheet-overlay" id="sheetOverlay" onclick="if(event.target===this)closeSheet()">
   <div class="sheet">
-    <h3>السلة <button onclick="closeSheet()">✕</button></h3>
+    <h3>السلة <button onclick="closeSheet()"></button></h3>
     <div id="sheetLines"></div>
     <div class="total"><span>الإجمالي</span><span id="sheetSubtotal">0 ج.م</span></div>
     <button class="checkout" id="sheetCheckout" onclick="confirmOrder()">تأكيد الطلب ←</button>
-    <button class="continue" onclick="closeSheet()">كمّل تسوق 🛍️</button>
+    <button class="continue" onclick="closeSheet()">كمّل تسوق </button>
   </div>
 </div>
 <div id="confirmOverlay" class="confirm-overlay" onclick="if(event.target===this)confirmCancel()">
@@ -487,6 +539,13 @@ textarea.inv-in{resize:vertical;min-height:44px}
       <button class="btn btn-ghost grow" onclick="confirmCancel()">إلغاء</button>
     </div>
   </div>
+</div>
+<div class="picker-overlay" id="modelPickerOverlay" onclick="if(event.target===this)closeModelPicker()" aria-hidden="true">
+  <section class="model-picker" role="dialog" aria-modal="true" aria-labelledby="modelPickerTitle">
+    <div class="picker-head"><h3 id="modelPickerTitle">اختيار الموديل حسب السعر</h3><button type="button" class="picker-close" onclick="closeModelPicker()" aria-label="إغلاق">×</button></div>
+    <input type="search" id="pickerSearch" class="picker-search" placeholder="اكتب السعر أو كود الموديل..." autocomplete="off" dir="auto">
+    <div id="pickerGroups" class="picker-groups"></div>
+  </section>
 </div>
 <div id="toast"></div>
 <script>
@@ -506,7 +565,7 @@ textarea.inv-in{resize:vertical;min-height:44px}
  * الحالات وطرق الدفع هي الموجودة في السيرفر فقط (STATUSES / METHODS).
  * مفيش مقاسات في النظام — البيع بالدستة واللون فقط. */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzmjW-9N8gPVz8G7oC2pj5jcDTelEp9BwSL679xp0Ds6BU19i9Lt-J7V4tblh_Bt8Lh/exec';
-// ⚠ لو اتعمل نشر جديد للسيرفر (Deploy جديد في Apps Script)، غيّر الرابط ده للرابط الجديد.
+//  لو اتعمل نشر جديد للسيرفر (Deploy جديد في Apps Script)، غيّر الرابط ده للرابط الجديد.
 
 var CFG_KEY = 'hsh_factory_cfg_v1'; // نفس مفتاح تطبيق المخزن
 var DRAFT_KEY = 'hsh_order_draft_v1';
@@ -781,12 +840,9 @@ function stockSpan(stock) {
   var st = num(stock);
   return '<span class="' + (st > 0 ? 'stk-pos' : 'stk-neg') + '">' + fmtNum(st) + ' زوج</span>';
 }
-function colorStockPairs(m, color) {
-  if (!m || !m.colors) return null;
-  for (var i = 0; i < m.colors.length; i++) {
-    if (m.colors[i].color === color) return m.colors[i].stock;
-  }
-  return null;
+/* المخزون لكل لون غير متاح من الـ API الحالي. ممنوع استخدام إجمالي الموديل هنا. */
+function colorAvailabilityText(color) {
+  return color ? 'الكمية غير مسجلة' : 'اختار لونًا لعرض كميته';
 }
 
 /* ===== صور الألوان: صورة الموديل حسب اللون المختار =====
@@ -814,28 +870,118 @@ function modelCardHtml(m) {
     : '<div class="mphoto-wrap"><div class="cat-noimg" style="display:flex">بلا صورة</div></div>';
   var stockTxt = '';
   if (num(m.price) > 0 && m.stock !== null && m.stock !== undefined) {
-    stockTxt = '<div class="mstock">المتبقي: ' + stockSpan(m.stock) + (num(m.stock) === 0 ? ' (خلص)' : '') + '</div>';
+    stockTxt = '<div class="mstock-total">إجمالي الموديل: <b>' + stockSpan(m.stock) + '</b>' + (num(m.stock) === 0 ? ' (خلص)' : '') + '</div>';
   }
   var pills = (m.colors || []).map(function (c) {
     return '<button type="button" class="cdot' + (c.color === color ? ' sel' : '') + '" data-m="' + idx + '" data-c="' + esc(c.color) + '" onclick="pickCardColor(event,' + idx + ',\'' + jsq(c.color) + '\')"><span class="dot" style="background:' + colorDot(c.color) + '"></span>' + esc(c.color) + '</button>';
   }).join('');
   var nameLine = esc(m.model) + (m.name && m.name !== m.model ? ' — ' + esc(m.name) : '');
   return '<div class="mcard' + (OPEN_IDX === idx ? ' open' : '') + (out ? ' out' : '') + '" data-m="' + idx + '" onclick="toggleCard(' + idx + ',event)">' + img +
-    '<div class="mname">' + nameLine + (color ? ' <span class="mcolor">— ' + esc(color) + '</span>' : '') + '</div>' +
+    '<div class="model-heading"><div class="model-title-stock"><div class="mname">' + nameLine + (color ? ' <span class="mcolor">— ' + esc(color) + '</span>' : '') + '</div>' + stockTxt + '</div>' +
     (out ? '<div style="margin-top:4px"><span class="badge b-red">نفذ</span></div>'
       : (m.onDemand ? '<div style="margin-top:4px"><span class="badge b-blue">بالطلب</span></div>' : '')) +
     (num(m.price) > 0
-      ? '<div class="mprice"><span class="mp-big">' + fmtMoney(m.price) + ' / زوج</span> <span class="mp-small">= ' + fmtMoney(m.dozenPrice) + ' / دستة</span></div>' + stockTxt
+      ? '<div class="mprice"><span class="price-pair"><b class="mp-big">' + fmtMoney(m.price) + '</b><small>ج.م للزوج</small></span></div>'
       : '<div class="mstock">بدون سعر — مش متاح للطلب</div>') +
-    '<div class="mcolors">' + (pills || '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>') + '</div>' +
+    '</div>' +
+    '<div class="mcolors">' + (pills || '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>') +
+    '<div class="mcolor-stock" id="mcolor-stock-' + idx + '" aria-live="polite">' + colorAvailabilityText(color) + '</div></div>' +
     (out ? '' : '<div class="mqty"><button type="button" onclick="stepCardQty(event,' + idx + ',-0.5)" aria-label="ناقص">−</button><b id="mqty-' + idx + '">' + fmtDoz(cardQty(m)) + ' دستة</b><button type="button" onclick="stepCardQty(event,' + idx + ',0.5)" aria-label="زائد">+</button></div>' +
     '<button type="button" class="madd" data-add="' + idx + '" onclick="reelAdd(event,' + idx + ')">+ أضف للسلة</button>') +
     '</div>';
 }
 
+var PICKER_OPEN_GROUP = null;
+function openModelPicker() {
+  var overlay = $('modelPickerOverlay');
+  if (!overlay || !CATALOG.length) return;
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  $('q').setAttribute('aria-expanded', 'true');
+  $('pickerSearch').value = '';
+  PICKER_OPEN_GROUP = null;
+  renderModelPicker();
+  setTimeout(function () { $('pickerSearch').focus(); }, 50);
+}
+function closeModelPicker() {
+  var overlay = $('modelPickerOverlay');
+  if (!overlay) return;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+  $('q').setAttribute('aria-expanded', 'false');
+  $('q').blur();
+}
+function modelPickerGroups() {
+  var groups = {};
+  CATALOG.forEach(function (m) {
+    var price = num(m.price);
+    if (!(price > 0)) return;
+    var key = String(price);
+    if (!groups[key]) groups[key] = { price: price, models: [] };
+    groups[key].models.push(m);
+  });
+  return Object.keys(groups).map(function (key) { return groups[key]; })
+    .sort(function (a, b) { return a.price - b.price; });
+}
+function renderModelPicker() {
+  var host = $('pickerGroups');
+  if (!host) return;
+  var raw = ($('pickerSearch').value || '').trim();
+  var codeQuery = raw.toLocaleLowerCase();
+  var priceQuery = raw.replace(/ج\s*\.?\s*م/gi, '').replace(/[\s,٬]/g, '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  var isPriceQuery = priceQuery !== '' && /^[0-9.]+$/.test(priceQuery);
+  var groups = modelPickerGroups();
+  var rows = [];
+  groups.forEach(function (group) {
+    var matches = group.models.filter(function (m) {
+      return String(m.model || '').toLocaleLowerCase().indexOf(codeQuery) !== -1 ||
+        String(m.name || '').toLocaleLowerCase().indexOf(codeQuery) !== -1;
+    });
+    var priceMatch = isPriceQuery && String(group.price).indexOf(priceQuery) !== -1;
+    var codeMatch = raw && !isPriceQuery && matches.length > 0;
+    if (raw && !priceMatch && !codeMatch) return;
+    var expanded = PICKER_OPEN_GROUP === String(group.price) || priceMatch || codeMatch;
+    var visibleModels = codeMatch ? matches : group.models;
+    var thumbModels = group.models.slice(0, 3);
+    var groupThumbs = '<span class="picker-group-thumbs" aria-hidden="true">' + thumbModels.map(function (m) {
+      var photo = cardPhoto(m);
+      return photo ? '<img class="picker-group-thumb" src="' + esc(photo) + '" alt="" loading="lazy">' : '<span class="picker-group-extra">—</span>';
+    }).join('') + (group.models.length > 3 ? '<span class="picker-group-extra">+' + (group.models.length - 3) + '</span>' : '') + '</span>';
+    rows.push('<div class="picker-group"><button type="button" class="picker-group-row" onclick="toggleModelPickerGroup(\'' + String(group.price) + '\')"><span class="picker-group-summary">' + groupThumbs + '<span class="picker-group-meta"><span class="picker-group-price">' + fmtMoney(group.price) + '</span><span class="picker-group-count">' + group.models.length + ' موديل</span></span></span><span aria-hidden="true">' + (expanded ? '⌃' : '⌄') + '</span></button>' +
+      (expanded ? '<div class="picker-group-models">' + visibleModels.map(function (m) {
+        var index = CATALOG.indexOf(m);
+        var photo = cardPhoto(m);
+        var photoHtml = photo ? '<img class="picker-model-photo" src="' + esc(photo) + '" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=&quot;picker-model-photo-fallback&quot;>بلا صورة</span>\'">' : '<span class="picker-model-photo-fallback">بلا صورة</span>';
+        return '<button type="button" class="picker-model" aria-label="اختيار ' + esc(m.model || m.name || 'موديل') + '" onclick="selectPickerModel(' + index + ')">' + photoHtml + '<span class="picker-model-code">' + esc(m.model || m.name || 'موديل') + '</span></button>';
+      }).join('') + '</div>' : '') + '</div>');
+  });
+  host.innerHTML = rows.length ? rows.join('') : '<div class="picker-empty">مفيش موديلات مطابقة للبحث.</div>';
+}
+function toggleModelPickerGroup(price) {
+  PICKER_OPEN_GROUP = PICKER_OPEN_GROUP === price ? null : price;
+  renderModelPicker();
+}
+function selectPickerModel(index) {
+  var m = CATALOG[index];
+  if (!m) return;
+  $('q').value = m.model || m.name || '';
+  closeModelPicker();
+  renderCatalog();
+  var card = document.querySelector('.mcard[data-m="' + index + '"]');
+  if (card) {
+    OPEN_IDX = index;
+    document.querySelectorAll('.mcard').forEach(function (c) { c.classList.toggle('open', parseInt(c.getAttribute('data-m'), 10) === index); });
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
 function renderCatalog() {
   var q = ($('q').value || '').trim();
   var g = $('catalogGrid');
+  if (!q) {
+    g.innerHTML = '';
+    $('emptyCat').style.display = 'none';
+    return;
+  }
   var list;
   if (q) {
     list = CATALOG.filter(function (m) {
@@ -880,6 +1026,8 @@ function pickCardColor(ev, idx, color) {
     });
     var nameEl = card.querySelector('.mname .mcolor');
     if (nameEl) nameEl.textContent = '— ' + color;
+    var colorStatus = document.getElementById('mcolor-stock-' + idx);
+    if (colorStatus) colorStatus.textContent = colorAvailabilityText(color);
     var img = document.getElementById('mphoto-' + idx);
     var next = colorPhoto(m, color);
     if (img && next && img.getAttribute('src') !== next) {
@@ -940,7 +1088,7 @@ function reelAdd(ev, idx) {
   saveDraft();
   var badge = $('cartBadge');
   if (badge) badge.textContent = fmtNum(oldCount); // العدد يتحدث لما الصورة توصل للسلة، مش على الدوسة
-  toast('انضاف ' + m.model + ' — ' + color + '، ' + fmtDoz(qty) + ' دستة ✓');
+  toast('انضاف ' + m.model + ' — ' + color + '، ' + fmtDoz(qty) + ' دستة ');
   var srcImg = document.getElementById('mphoto-' + idx);
   /* لو صورة الموديل مش ظاهرة (فشل تحميلها) خد مستطيل الكارت نفسه مصدر للطيران */
   var srcEl = srcImg;
@@ -1072,7 +1220,7 @@ function renderSheet() {
         '<button class="mini-btn" onclick="stepLineQty(' + i + ',-0.5)" aria-label="ناقص">−</button>' +
         '<b style="min-width:86px;text-align:center">' + fmtDoz(l.dozens) + ' دستة</b>' +
         '<button class="mini-btn" onclick="stepLineQty(' + i + ',0.5)" aria-label="زائد">+</button>' +
-        '<button class="cart-x" onclick="removeLine(' + i + ')" aria-label="حذف">✕</button>' +
+        '<button class="cart-x" onclick="removeLine(' + i + ')" aria-label="حذف"></button>' +
         '</div></div>';
     }).join('');
   }
@@ -1145,7 +1293,7 @@ function renderCart() {
       '<button class="mini-btn" onclick="stepLineQty(' + i + ',-0.5)" aria-label="ناقص">−</button>' +
       '<b style="min-width:86px;text-align:center">' + fmtDoz(l.dozens) + ' دستة<br><span class="muted" style="font-size:13px">(' + fmtNum(linePairs(l.dozens)) + ' زوج)</span></b>' +
       '<button class="mini-btn" onclick="stepLineQty(' + i + ',0.5)" aria-label="زائد">+</button>' +
-      '<button class="cart-x" onclick="removeLine(' + i + ')" aria-label="حذف">✕</button>' +
+      '<button class="cart-x" onclick="removeLine(' + i + ')" aria-label="حذف"></button>' +
       '</div></div>';
   }).join('');
   var t = cartTotals();
@@ -1336,7 +1484,7 @@ function lookupPhone() {
   if (gov && !$('fGov').value) $('fGov').value = gov;
   if (!($('fAddr').value || '').trim()) $('fAddr').value = detail;
   if (found.phone2 && !$('fPhone2').value) $('fPhone2').value = found.phone2;
-  $('phoneFoundHint').textContent = '✅ لقينا العميل ده قبل كده — كمّلنا اسمه وعنوانه تلقائياً.';
+  $('phoneFoundHint').textContent = ' لقينا العميل ده قبل كده — كمّلنا اسمه وعنوانه تلقائياً.';
   $('phoneFoundHint').style.display = 'block';
   saveDraft();
 }
@@ -1538,8 +1686,8 @@ function invThumbHtml(photo) {
       if (small === photo) small = photo + (photo.indexOf('?') === -1 ? '?' : '&') + 'sz=w200';
     }
   }
-  if (small) return photoHtml(small, 'inv-thumb', 'inv-thumb-none', true) + '<div class="inv-thumb inv-thumb-none" style="display:none">👞</div>';
-  return '<div class="inv-thumb inv-thumb-none" style="display:flex">👞</div>';
+  if (small) return photoHtml(small, 'inv-thumb', 'inv-thumb-none', true) + '<div class="inv-thumb inv-thumb-none" style="display:none"></div>';
+  return '<div class="inv-thumb inv-thumb-none" style="display:flex"></div>';
 }
 function invoiceModelLines(lines) {
   var byKey = {}, keys = [];
@@ -1719,7 +1867,7 @@ function saveInvEdit() {
   INV_EDITING = false;
   syncInvActions();
   $('invoicePaper').innerHTML = invoiceHtml(INV_VIEW, false);
-  toast('اتحفظت التعديلات على الفاتورة ✅ — الأوردر المحفوظ في المخزن زي ما هو.');
+  toast('اتحفظت التعديلات على الفاتورة  — الأوردر المحفوظ في المخزن زي ما هو.');
 }
 function cancelInvEdit() {
   if (!INV_ORIG) return;
@@ -1822,7 +1970,7 @@ function doDownloadImage(paper) {
       a.download = 'فاتورة-' + no + '.png';
       a.href = canvas.toDataURL('image/png');
       a.click();
-      toast('اتحمّلت الفاتورة كصورة ✅');
+      toast('اتحمّلت الفاتورة كصورة ');
     }).catch(function () { toast('تعذر تحميل الصورة — خد سكرين شوت.', true); });
   } catch (e) { toast('تعذر تحميل الصورة — خد سكرين شوت.', true); }
 }
@@ -1918,7 +2066,7 @@ function renderOrdersList() {
       '<div class="muted" style="margin-top:4px">' + fmtDateDMY(o.date) + ' • ' + fmtNum(o.pairs) + ' زوج • ' + fmtMoney(o.total) + '</div>' +
       '<div class="row" style="margin-top:8px">' +
       '<button type="button" class="btn btn-ghost btn-sm" onclick="toggleOrderDetail(' + o.no + ')">تفاصيل</button>' +
-      '<button type="button" class="btn btn-ghost btn-sm" onclick="reprintOrder(' + o.no + ')">🖨️ طباعة الفاتورة</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" onclick="reprintOrder(' + o.no + ')"> طباعة الفاتورة</button>' +
       '<select class="grow" style="min-height:40px" onchange="changeOrderStatus(' + o.no + ',this.value)" aria-label="تغيير الحالة">' +
       STATUSES.map(function (s) { return '<option value="' + esc(s) + '"' + (s === o.status ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') +
       '</select></div>' +
@@ -1938,8 +2086,8 @@ function toggleOrderDetail(no) {
   if (!o) return;
   var lines = orderLinesOf(no);
   el.innerHTML =
-    '<div>👤 ' + esc(o.customer || '') + ' • <span dir="ltr">' + esc(o.phone1 || '') + '</span>' + (o.phone2 ? ' • <span dir="ltr">' + esc(o.phone2) + '</span>' : '') + '</div>' +
-    '<div>📍 ' + esc(o.address || '') + '</div>' +
+    '<div> ' + esc(o.customer || '') + ' • <span dir="ltr">' + esc(o.phone1 || '') + '</span>' + (o.phone2 ? ' • <span dir="ltr">' + esc(o.phone2) + '</span>' : '') + '</div>' +
+    '<div> ' + esc(o.address || '') + '</div>' +
     lines.map(function (l) {
       return '<div class="kv"><span>' + esc(l.item) + ' ' + esc(l.color) + ' — ' + fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج)</span><b>' + fmtMoney(l.total) + '</b></div>';
     }).join('') +
@@ -1961,7 +2109,7 @@ function changeOrderStatus(no, status) {
       var o = (ORDERS_DATA.orders || []).filter(function (x) { return num(x.no) === num(no); })[0];
       if (o) o.status = status;
       renderOrdersList();
-      toast('اتغيّرت الحالة ✅');
+      toast('اتغيّرت الحالة ');
     }).catch(function (err) {
       toast(err.message || 'تعذر تغيير الحالة.', true);
       renderOrdersList();
@@ -2000,7 +2148,10 @@ function initFormOptions() {
 }
 document.addEventListener('DOMContentLoaded', function () {
   initFormOptions();
-  $('q').addEventListener('input', function () { renderCatalog(); });
+  $('q').addEventListener('click', openModelPicker);
+  $('q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === 'ArrowDown') { ev.preventDefault(); openModelPicker(); } });
+  $('pickerSearch').addEventListener('input', renderModelPicker);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('modelPickerOverlay').classList.contains('open')) closeModelPicker(); });
   $('ordQ').addEventListener('input', function () { renderOrdersList(); });
   $('fPhone').addEventListener('input', function () {
     var bad = ($('fPhone').value || '').trim() !== '' && !validPhone($('fPhone').value);
