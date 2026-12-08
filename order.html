@@ -368,6 +368,17 @@ main{max-width:720px}
 .picker-model-photo-fallback{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#232327;color:#8E8D88;font-size:10px}
 .picker-model-code{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picker-empty{text-align:center;color:#C6C4BC;padding:24px 10px}
+/* مجموعات السعر المفرودة في الجريد + لوحة مفاتيح رقمية على الشاشة */
+.cat-group{margin-bottom:18px}
+.cat-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 4px 8px}
+.cat-group-price{font-size:17px;font-weight:800;color:#D8C7A7;white-space:nowrap}
+.cat-group-count{font-size:12px;color:#C6C4BC;white-space:nowrap}
+.num-pad{display:none;margin-top:10px;border:1px solid #3A3A40;border-radius:17px;background:rgba(255,255,255,.035);padding:10px}
+.num-pad.open{display:block}
+.num-pad-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.num-key{min-height:52px;border:1px solid #45454C;border-radius:13px;background:#29292E;color:#F2F0EB;font-size:19px;font-weight:700}
+.num-key:active{background:rgba(194,178,153,.25)}
+.num-key.wide{grid-column:span 2;font-size:15px}
 @media(min-width:480px){.picker-overlay{align-items:center}.model-picker{max-height:80vh}}
 
 </style>
@@ -388,7 +399,25 @@ main{max-width:720px}
     <!-- 1. اختيار الموديل -->
     <section class="card" id="catalogCard">
       <h2>اختيار الموديل واللون والكمية</h2>
-      <div class="toolbar"><div class="model-search"><input type="text" id="q" placeholder="اختار الموديل من مجموعات السعر..." autocomplete="off" readonly aria-haspopup="dialog" aria-expanded="false"><svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="toolbar"><div class="model-search"><input type="text" id="q" placeholder="ابحث برقم الموديل (K178) أو بالسعر (65)..." autocomplete="off" readonly inputmode="none"><svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+      <div class="num-pad" id="numPad" aria-label="لوحة مفاتيح البحث">
+        <div class="num-pad-row">
+          <button type="button" class="num-key" onclick="padKey('1')">1</button>
+          <button type="button" class="num-key" onclick="padKey('2')">2</button>
+          <button type="button" class="num-key" onclick="padKey('3')">3</button>
+          <button type="button" class="num-key" onclick="padKey('K')">K</button>
+          <button type="button" class="num-key" onclick="padKey('4')">4</button>
+          <button type="button" class="num-key" onclick="padKey('5')">5</button>
+          <button type="button" class="num-key" onclick="padKey('6')">6</button>
+          <button type="button" class="num-key" onclick="padKey('back')">⌫</button>
+          <button type="button" class="num-key" onclick="padKey('7')">7</button>
+          <button type="button" class="num-key" onclick="padKey('8')">8</button>
+          <button type="button" class="num-key" onclick="padKey('9')">9</button>
+          <button type="button" class="num-key" onclick="padKey('0')">0</button>
+          <button type="button" class="num-key wide" onclick="padKey('clear')">مسح</button>
+          <button type="button" class="num-key wide" onclick="padKey('done')">تم</button>
+        </div>
+      </div>
       <div id="catalogGrid" class="reel-grid"></div>
       <div id="emptyCat" class="empty" style="display:none"><div class="big"><svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.5c2.7-.2 4.5-1.4 6.2-3.8l2.1 2.1c1.6 1.6 3.5 2.4 6 2.4H21v4.2H3z"/><path d="m8.5 10.7 2-4.2 2.3 2.7"/></svg></div><div>مفيش موديلات متاحة دلوقتي.</div></div>
     </section>
@@ -1343,31 +1372,61 @@ function selectPickerModel(index) {
     card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
+/* ===== بحث الموديلات: برقم الموديل أو بالسعر أو بالاسم =====
+ * normQ بتوحّد الأرقام العربية واللاتينية وبتتجاهل حالة الحروف.
+ * - "178" أو "K178" أو "k178" بيطابقوا K178 (الرقم من غير K كمان).
+ * - "65" بيطابق الموديلات اللي سعر الزوج فيها 65.
+ * - الاسم واللون زي ما كانوا. */
+function normQ(s) {
+  return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).trim().toLowerCase();
+}
+function catalogMatch(m, q) {
+  var raw = normQ(q);
+  if (!raw) return true;
+  var code = normQ(m.model || '');
+  var name = normQ(m.name || '');
+  if (code.indexOf(raw) !== -1 || name.indexOf(raw) !== -1) return true;
+  var qNum = raw.replace(/^k+/, '');
+  if (qNum && code.replace(/^k+/, '').indexOf(qNum) !== -1) return true;
+  if (/^[0-9.]+$/.test(raw) && String(num(m.price)).indexOf(raw) !== -1) return true;
+  return (m.colors || []).some(function (c) { return normQ(c.color).indexOf(raw) !== -1; });
+}
+/* لوحة مفاتيح رقمية على الشاشة: خانة البحث readonly + inputmode="none"
+   فكيبورد النظام مبيفتحش أبداً، والكتابة بتيجي من اللوحة دي بس. */
+function toggleNumPad() {
+  var pad = $('numPad');
+  if (pad) pad.classList.toggle('open');
+}
+function padKey(k) {
+  var q = $('q');
+  if (!q) return;
+  if (k === 'clear') q.value = '';
+  else if (k === 'back') q.value = q.value.slice(0, -1);
+  else if (k === 'done') { var pad = $('numPad'); if (pad) pad.classList.remove('open'); return; }
+  else if (q.value.length < 10) q.value += k;
+  renderCatalog();
+}
+/* الجريد: مجموعات السعر مفرودة على طول — كل مجموعة بسعرها والموديلات
+   تحتها — والموديلات اللي من غير سعر في مجموعة أخيرة لوحدها. مع بحث،
+   بتظهر المجموعات اللي فيها نتائج مطابقة بس. */
 function renderCatalog() {
   var q = ($('q').value || '').trim();
   var g = $('catalogGrid');
-  if (!q) {
-    g.innerHTML = '';
-    $('emptyCat').style.display = 'none';
-    return;
+  var html = '';
+  modelPickerGroups().forEach(function (group) {
+    var models = group.models.filter(function (m) { return catalogMatch(m, q); });
+    if (!models.length) return;
+    models.sort(function (a, b) { return (modelOut(a) ? 1 : 0) - (modelOut(b) ? 1 : 0); });
+    html += '<div class="cat-group"><div class="cat-group-head"><span class="cat-group-price">' + fmtMoney(group.price) + ' ج.م / زوج</span><span class="cat-group-count">' + models.length + ' موديل</span></div>' +
+      '<div class="reel-grid">' + models.map(modelCardHtml).join('') + '</div></div>';
+  });
+  var unpriced = CATALOG.filter(function (m) { return !(num(m.price) > 0) && catalogMatch(m, q); });
+  if (unpriced.length) {
+    html += '<div class="cat-group"><div class="cat-group-head"><span class="cat-group-price">بدون سعر</span><span class="cat-group-count">' + unpriced.length + ' موديل</span></div>' +
+      '<div class="reel-grid">' + unpriced.map(modelCardHtml).join('') + '</div></div>';
   }
-  var list;
-  if (q) {
-    list = CATALOG.filter(function (m) {
-      if (m.name.indexOf(q) !== -1 || m.model.indexOf(q) !== -1) return true;
-      return (m.colors || []).some(function (c) { return c.color.indexOf(q) !== -1; });
-    });
-  } else {
-    list = CATALOG.slice();
-  }
-  list.sort(function (a, b) { return (modelOut(a) ? 1 : 0) - (modelOut(b) ? 1 : 0); });
-  if (!list.length) {
-    g.innerHTML = '';
-    $('emptyCat').style.display = 'block';
-    return;
-  }
-  $('emptyCat').style.display = 'none';
-  g.innerHTML = list.map(modelCardHtml).join('');
+  g.innerHTML = html;
+  $('emptyCat').style.display = html ? 'none' : 'block';
 }
 
 /* دوسة على كارت الموديل بتفتح ألوانه (وبتقفل أي كارت تاني مفتوح) — دوسة تانية بتقفله */
@@ -1434,7 +1493,8 @@ function stepCardQty(ev, idx, d) {
 
 /* "+ أضف" بيضيف كمية الكارت الحالية (بالدستة) من اللون المختار للكارت — لو مفيش
    لون مختار بيضيف أول لون — وبعد الإضافة كمية الكارت بترجع لدستة واحدة،
-   والسلة العائمة بتتفتح لوحدها بقايمة البنود. الكمية بعد كده بتتعدل من
+   والسلة مش بتتفتح لوحدها: العدد على زر السلة هو اللي بيتحدث، والعميل
+   بيفتح السلة بنفسه لما يدوس على الزر. الكمية بعد كده بتتعدل من
    السلة (ستيبر ± نص دستة لكل بند). */
 function reelAdd(ev, idx) {
   if (ev) ev.stopPropagation();
@@ -1465,14 +1525,14 @@ function reelAdd(ev, idx) {
     srcEl = document.querySelector('.mcard[data-m="' + idx + '"]') || srcImg;
   }
   var pill = $('cartBarBtn');
-  if (srcEl && pill) flyToCart(srcEl, srcImg ? (srcImg.currentSrc || srcImg.src) : '', pill, function () { openSheet(); });
-  else { popBadge(); openSheet(); }
+  if (srcEl && pill) flyToCart(srcEl, srcImg ? (srcImg.currentSrc || srcImg.src) : '', pill, null);
+  else popBadge();
 }
 
 /* ===== fly-to-cart — الصورة بتطير من الكارت لسلة الأوردر (~400ms) =====
  * نسخة من صورة الموديل بتتحرك (transform) من مكانها في الكارت لحد زر
- * السلة. العدد بيتحدث والبوب بتحصل لحظة الوصول بس، وورقة السلة بتتفتح
- * بعد الوصول عشان متغطيش الزر وهي طايرة. */
+ * السلة. العدد بيتحدث والبوب بتحصل لحظة الوصول بس، من غير ما ورقة
+ * السلة تتفتح — العميل بيفتحها بنفسه لما يدوس على زر السلة. */
 function flyToCart(srcEl, srcUrl, target, done) {
   var r = srcEl.getBoundingClientRect();
   var t = target.getBoundingClientRect();
@@ -2517,8 +2577,8 @@ function initFormOptions() {
 }
 document.addEventListener('DOMContentLoaded', function () {
   initFormOptions();
-  $('q').addEventListener('click', openModelPicker);
-  $('q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === 'ArrowDown') { ev.preventDefault(); openModelPicker(); } });
+  $('q').addEventListener('click', toggleNumPad);
+  $('q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === 'ArrowDown') { ev.preventDefault(); toggleNumPad(); } });
   $('pickerSearch').addEventListener('input', renderModelPicker);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('modelPickerOverlay').classList.contains('open')) closeModelPicker(); });
   $('ordQ').addEventListener('input', function () { renderOrdersList(); });

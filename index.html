@@ -636,12 +636,29 @@ function colorTileButton(containerId, color) {
 }
 
 /* ===== قائمة اختيار الموديل بالصور — للأوردرات والتوريد ===== */
-/* صفوف القائمة: صورة الموديل + اسمه + سعر الزوج. q فلترة بالاسم. */
+/* البحث برقم الموديل: بيطابق رقم الموديل (K178 أو 178 أو ١٧٨) أو اسمه.
+   - بيحوّل الأرقام العربية لأرقام لاتينية، وبيتجاهل حرف K/k في أول
+     الاستعلام وفي رقم الموديل، والمقارنة من غير حساسية لحالة الحروف. */
+function normDigits(s) {
+  return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+}
+function modelMatches(it, q) {
+  q = normDigits((q || '').trim());
+  if (!q) return true;
+  var ql = q.toLowerCase();
+  var name = normDigits(it.name || '').toLowerCase();
+  var model = normDigits(it.model || '').toLowerCase();
+  if (name.indexOf(ql) !== -1 || model.indexOf(ql) !== -1) return true;
+  var qNum = ql.replace(/^k+/, '');
+  if (qNum && model.replace(/^k+/, '').indexOf(qNum) !== -1) return true;
+  return false;
+}
+/* صفوف القائمة: صورة الموديل + اسمه + سعر الزوج. q فلترة بالاسم أو برقم الموديل. */
 function modelPickerRowsHtml(inputId, panelId, q) {
   if (!DATA) return '';
   q = (q || '').trim();
-  var list = DATA.items.filter(function (it) { return !isArchived(it) && (!q || it.name.indexOf(q) !== -1); });
-  if (!list.length) return '<div class="picker-empty">مفيش موديل بالاسم ده.</div>';
+  var list = DATA.items.filter(function (it) { return !isArchived(it) && (!q || modelMatches(it, q)); });
+  if (!list.length) return '<div class="picker-empty">مفيش موديل مطابق للبحث.</div>';
   return list.map(function (it) {
     var img = it.photo ? '<img src="' + esc(it.photo) + '" alt="">' : '<span class="picker-noimg">بلا صورة</span>';
     return '<div class="picker-row" onclick="App.pickModel(\'' + inputId + '\',\'' + panelId + '\',\'' + jsq(it.name) + '\')">' + img +
@@ -654,7 +671,7 @@ function modelPickerHtml(inputId, panelId, value, extraOnInput) {
   var onIn = 'App.modelPickerInput(\'' + inputId + '\',\'' + panelId + '\')';
   if (extraOnInput) onIn = extraOnInput + ';' + onIn;
   return '<div class="picker-wrap">' +
-    '<input type="text" id="' + inputId + '" placeholder="اكتب اسم الصنف واختار من القائمة" value="' + esc(value || '') + '" autocomplete="off" oninput="' + onIn + '">' +
+    '<input type="text" id="' + inputId + '" placeholder="اكتب اسم أو رقم الصنف واختار من القائمة" value="' + esc(value || '') + '" autocomplete="off" oninput="' + onIn + '">' +
     '<button type="button" class="picker-btn" tabindex="-1" onclick="App.toggleModelPicker(\'' + panelId + '\',\'' + inputId + '\')">▼</button>' +
     '<div class="picker-panel" id="' + panelId + '" style="display:none">' + modelPickerRowsHtml(inputId, panelId, '') + '</div>' +
     '</div>';
@@ -1065,7 +1082,7 @@ function homeSearchHtml() {
   var q = (UI.homeQ || '').trim();
   if (!q) return '';
   var groups = [];
-  var items = DATA.items.filter(function (it) { return (it.name + ' ' + it.model).indexOf(q) !== -1; }).slice(0, 4);
+  var items = DATA.items.filter(function (it) { return modelMatches(it, q); }).slice(0, 4);
   if (items.length) groups.push({ t: 'موديلات', rows: items.map(function (it) { return '<div class="item-card" onclick="App.openModelDetail(' + it._row + ')"><div class="row"><div class="grow"><div class="item-name">' + esc(it.name) + '</div><div class="small muted">' + (num(it.price) ? fmtMoney(it.price) + ' / زوج' : 'بدون سعر') + ' • الرصيد: ' + fmtNum(it.stock) + ' زوج</div></div></div></div>'; }) });
   var ords = DATA.orders.filter(function (o) { return String(o.no).indexOf(q) !== -1 || (o.customer || '').indexOf(q) !== -1; }).slice(0, 4);
   if (ords.length) groups.push({ t: 'أوردرات', rows: ords.map(function (o) { return '<div class="item-card" onclick="App.openOrderRow(' + o._row + ')"><div class="row"><div class="grow"><div class="item-name">#' + fmtNum(o.no) + ' — ' + esc(o.customer || 'بدون اسم') + '</div><div class="small muted">' + fmtDateDMY(o.date) + ' • ' + fmtMoney(o.total) + '</div></div>' + statusBadge(statusOf(o)) + '</div></div>'; }) });
@@ -1224,7 +1241,7 @@ function screenItems() {
   var list = DATA.items.filter(function (it) {
     if (UI.itemStatus === 'archived') { if (!isArchived(it)) return false; }
     else if (UI.itemStatus !== 'all' && it.status !== UI.itemStatus) return false;
-    if (q && (it.name + ' ' + it.model + ' ' + (it.extraColors || '')).indexOf(q) === -1) return false;
+    if (q && !modelMatches(it, q) && (it.extraColors || '').indexOf(q) === -1) return false;
     if (UI.priceMin !== '' && num(it.price) < num(UI.priceMin)) return false;
     if (UI.priceMax !== '' && num(it.price) > num(UI.priceMax)) return false;
     return true;
@@ -2385,7 +2402,7 @@ function screenStockCount() {
   items.forEach(function (it) {
     var colors = modelColors(it);
     if (!colors.length) return;
-    h += '<div class="card sc-model" data-name="' + esc(it.name) + '"><div class="row between"><h2 style="margin:0">' + esc(it.name) + '</h2><span class="muted small">' + stockPairsHtml(it.stock) + ' حالياً</span></div>';
+    h += '<div class="card sc-model" data-name="' + esc(it.name) + '" data-model="' + esc(it.model) + '"><div class="row between"><h2 style="margin:0">' + esc(it.name) + '</h2><span class="muted small">' + stockPairsHtml(it.stock) + ' حالياً</span></div>';
     colors.forEach(function (c) {
       var cs = colorStockOf(it.model, c);
       var doz = cs ? (cs.stockDoz || 0) : 0;
@@ -2403,7 +2420,7 @@ screenStockCount.afterRender = function () {
   if (s) s.addEventListener('input', function () {
     var q = s.value.trim();
     document.querySelectorAll('.sc-model').forEach(function (card) {
-      card.style.display = (!q || card.getAttribute('data-name').indexOf(q) !== -1) ? '' : 'none';
+      card.style.display = (!q || modelMatches({ name: card.getAttribute('data-name'), model: card.getAttribute('data-model') }, q)) ? '' : 'none';
     });
   });
 };
