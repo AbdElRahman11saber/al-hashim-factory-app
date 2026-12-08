@@ -636,9 +636,10 @@ function colorTileButton(containerId, color) {
 }
 
 /* ===== قائمة اختيار الموديل بالصور — للأوردرات والتوريد ===== */
-/* البحث برقم الموديل: بيطابق رقم الموديل (K178 أو 178 أو ١٧٨) أو اسمه.
+/* البحث برقم الموديل: بيطابق رقم الموديل (K178 أو 178 أو ١٧٨) أو اسمه أو سعر بيع الزوج.
    - بيحوّل الأرقام العربية لأرقام لاتينية، وبيتجاهل حرف K/k في أول
-     الاستعلام وفي رقم الموديل، والمقارنة من غير حساسية لحالة الحروف. */
+     الاستعلام وفي رقم الموديل، والمقارنة من غير حساسية لحالة الحروف.
+   - لو الاستعلام رقم (85 أو ٨٥)، بيطابق سعر بيع الزوج بالظبط: 85 يجيب كل موديلات 85. */
 function normDigits(s) {
   return String(s == null ? '' : s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
 }
@@ -651,6 +652,7 @@ function modelMatches(it, q) {
   if (name.indexOf(ql) !== -1 || model.indexOf(ql) !== -1) return true;
   var qNum = ql.replace(/^k+/, '');
   if (qNum && model.replace(/^k+/, '').indexOf(qNum) !== -1) return true;
+  if (/^\d+(\.\d+)?$/.test(ql) && num(it.price) === num(ql)) return true;
   return false;
 }
 /* صفوف القائمة: صورة الموديل + اسمه + سعر الزوج. q فلترة بالاسم أو برقم الموديل. */
@@ -1254,7 +1256,7 @@ function screenItems() {
     if (sort === 'stockDesc') return num(b.stock) - num(a.stock);
     return String(a.name).localeCompare(String(b.name), 'ar');
   });
-  var h = '<div class="toolbar"><input type="text" id="itemSearch" placeholder="ابحث بالاسم أو الموديل أو اللون..." value="' + esc(UI.itemQ) + '"></div>';
+  var h = '<div class="toolbar"><input type="text" id="itemSearch" placeholder="ابحث بالاسم أو الموديل أو اللون أو السعر..." value="' + esc(UI.itemQ) + '"></div>';
   h += '<div class="row"><input type="number" id="priceMin" placeholder="أقل سعر" inputmode="decimal" value="' + esc(UI.priceMin) + '" style="flex:1">' +
        '<input type="number" id="priceMax" placeholder="أعلى سعر" inputmode="decimal" value="' + esc(UI.priceMax) + '" style="flex:1">' +
        '<select id="itemSort" style="flex:1.2"><option value="name">ترتيب: الاسم</option><option value="priceAsc">السعر: من الأقل</option><option value="priceDesc">السعر: من الأعلى</option><option value="stockAsc">المخزون: من الأقل</option><option value="stockDesc">المخزون: من الأعلى</option></select></div>';
