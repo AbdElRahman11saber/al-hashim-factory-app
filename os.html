@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>ورشة آل هاشم — نظام المخزن</title>
+<style>
+:root{
+  --bg:#0B0D0C; --bg2:#131615; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.085); --ink:#F4F1EB; --muted:#8F8A81; --gold:#D3BE95; --gold2:#B99F6E;
+  --ok:#7ED3A7; --warn:#E8C36A; --bad:#E68C86; --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#050605;font-family:"IBM Plex Sans Arabic",-apple-system,"SF Arabic",Tahoma,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+body{display:flex;justify-content:center;min-height:100vh}
+#phone{width:100%;max-width:430px;min-height:100vh;position:relative;overflow:hidden;
+  background:
+    radial-gradient(900px 420px at 85% -8%,rgba(211,190,149,.13),transparent 62%),
+    radial-gradient(700px 380px at -15% 12%,rgba(126,211,167,.07),transparent 60%),
+    linear-gradient(180deg,#0E1110,#0B0D0C 45%,#0A0C0B);
+  display:flex;flex-direction:column}
+header{padding:20px 18px 12px;position:sticky;top:0;z-index:5;
+  background:linear-gradient(180deg,rgba(11,13,12,.97) 30%,rgba(11,13,12,.66) 78%,transparent);
+  backdrop-filter:blur(18px)}
+.brand{font-size:10.5px;letter-spacing:2.4px;color:var(--gold);opacity:.85;font-weight:600;margin-bottom:6px}
+.hrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.5}
+main{flex:1;padding:4px 14px 104px;overflow-y:auto}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.028));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:11px;
+  backdrop-filter:blur(20px);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 8px 24px -18px rgba(0,0,0,.9)}
+.card.tap{cursor:pointer;transition:transform .12s ease,background .12s ease}
+.card.tap:active{transform:scale(.985);background:var(--panel2)}
+.hero{display:flex;gap:10px;margin:8px 0 12px}
+.hero .card{flex:1;margin:0;padding:14px}
+.hero .lbl{font-size:11px;color:var(--muted);margin-bottom:6px}
+.hero .val{font-size:21px;font-weight:700;letter-spacing:-.4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.tiny{font-size:11.5px}
+.gold{color:var(--gold)}
+.big{font-size:25px;font-weight:700;letter-spacing:-.6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:12.5px;color:#CFCAC1;
+  white-space:nowrap;flex:0 0 auto;font-family:inherit;cursor:pointer;transition:.15s}
+.chip.on{background:linear-gradient(180deg,#E0CDA6,#C4AA7C);color:#17140F;border-color:transparent;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 16px;border-radius:17px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:14.5px;
+  font-weight:600;width:100%;cursor:pointer;font-family:inherit;transition:.15s}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(180deg,#E0CDA6,#C0A97C);color:#17140F;border-color:transparent;box-shadow:0 6px 18px -10px rgba(211,190,149,.8)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:9px 13px;font-size:12.5px;border-radius:12px;width:auto}
+.tag{font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.tag:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+.tag.new{color:#9FC7FF;border-color:rgba(159,199,255,.28);background:rgba(159,199,255,.08)}
+.tag.ship{color:#E8C36A;border-color:rgba(232,195,106,.28);background:rgba(232,195,106,.08)}
+.tag.recv{color:#7ED3A7;border-color:rgba(126,211,167,.28);background:rgba(126,211,167,.08)}
+.tag.disb{color:#D3BE95;border-color:rgba(211,190,149,.32);background:rgba(211,190,149,.08)}
+.tag.ret{color:#E68C86;border-color:rgba(230,140,134,.28);background:rgba(230,140,134,.08)}
+.tag.canc{color:#8F8A81;border-color:rgba(143,138,129,.28);background:rgba(143,138,129,.08)}
+.line{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:13px 0}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;padding:5.5px 0;gap:12px}
+.kv b{font-weight:600}
+nav{position:fixed;bottom:0;width:100%;max-width:430px;display:flex;justify-content:space-around;align-items:center;
+  padding:9px 6px calc(9px + env(safe-area-inset-bottom));background:rgba(9,11,10,.9);
+  backdrop-filter:blur(24px);border-top:1px solid var(--line);z-index:6}
+nav button{background:none;border:0;color:#6F6A62;font-size:10.5px;display:flex;flex-direction:column;
+  align-items:center;gap:5px;font-family:inherit;cursor:pointer;padding:4px 10px;transition:.15s}
+nav button.on{color:var(--gold)}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+input,select{width:100%;padding:14px 15px;border-radius:15px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--ink);font-size:15px;font-family:inherit;outline:none}
+input:focus,select:focus{border-color:rgba(211,190,149,.5);background:rgba(255,255,255,.06)}
+input::placeholder{color:#615C55}
+label{display:block;font-size:11.5px;color:var(--muted);margin:0 0 7px 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20;backdrop-filter:blur(2px)}
+.sheet.open{display:flex}
+.sheet .inner{width:100%;max-width:430px;background:#121514;border-radius:26px 26px 0 0;padding:18px;
+  border-top:1px solid var(--line);max-height:82vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:7px}
+.thumb{width:58px;height:58px;border-radius:16px;background:linear-gradient(140deg,#262A28,#171A19);
+  border:1px solid var(--line);flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#565249;font-size:10.5px}
+.pill{font-size:11.5px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line);color:#BDB8AF;white-space:nowrap}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:13.5px}
+.back{background:none;border:0;color:var(--gold);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<div id="phone">
+  <header>
+    <div class="brand">ورشة آل هاشم</div>
+    <div class="hrow">
+      <div>
+        <h1 id="ttl">الطلبات</h1>
+        <div class="sub" id="sub">—</div>
+      </div>
+      <div id="hact"></div>
+    </div>
+  </header>
+  <main id="app"></main>
+  <nav id="nav"></nav>
+</div>
+<div class="sheet" id="sheet"><div class="inner" id="sheetIn"></div></div>
+
+<script>
+let PP=10;
+const money=n=>Number(n).toLocaleString('en-US');
+
+const API='https://script.google.com/macros/s/AKfycbzmjW-9N8gPVz8G7oC2pj5jcDTelEp9BwSL679xp0Ds6BU19i9Lt-J7V4tblh_Bt8Lh/exec';
+let FNAME='ورشة آل هاشم';
+function demoQ(code,color){
+ let h=0;const k=String(code)+'|'+String(color);
+ for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%997;
+ const v=h%11;
+ if(v===0)return null; if(v===1||v===2)return 0; if(v<6)return 1; if(v<9)return 2; return 3+(v%3);
+}
+function photoHTML(code,size,radius){
+ const m=model(code);const url=(m&&m.photo)||'';const s=size||56;const r=radius||16;
+ const box='position:relative;width:'+s+'px;height:'+s+'px;border-radius:'+r+'px;overflow:hidden;flex:0 0 auto;border:1px solid var(--line);background:radial-gradient(120% 120% at 30% 15%,#333834,#191C1B 70%)';
+ if(!url)return '<div style="'+box+';display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="'+(s*0.34)+'" height="'+(s*0.34)+'" fill="none" stroke="#615C55" stroke-width="1.5" stroke-linecap="round"><path d="M3 7.5h18v11H3zM8 7.5l1.5-2h5l1.5 2"/><circle cx="12" cy="13" r="3.2"/></svg></div>';
+ return '<div style="'+box+'"><img src="'+url+'" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block"></div>';
+}
+function loadCatalog(){
+ const cb='cbt'+Math.floor(Math.random()*1e9);
+ window[cb]=function(d){
+   try{
+     if(d&&d.ok&&d.models&&d.models.length){
+       PP=d.pairsPerDozen||10;
+       if(d.factoryName)FNAME=d.factoryName;
+       DB.models=d.models.filter(m=>!m.archived).map(m=>({
+         code:m.model,name:'موديل '+String(m.model).replace(/^K/,''),
+         price:m.price,dozen:m.dozenPrice,photo:m.photo,onDemand:!!m.onDemand,archived:false,
+         colors:(m.colors||[]).map(c=>({n:c.color,d:(c.stock>0?c.stock:demoQ(m.model,c.color))}))
+       }));
+       reconcileOrders();
+     }
+   }catch(e){}
+   render();
+ };
+ const sc=document.createElement('script');
+ sc.src=API+'?action=publicCatalog&callback='+cb;
+ sc.onerror=function(){render();};
+ document.head.appendChild(sc);
+}
+function reconcileOrders(){
+ const ms=DB.models;if(!ms.length)return;
+ DB.orders.forEach((o,i)=>{
+   o.lines=o.lines.map((l,j)=>{
+     const m=ms.find(x=>x.code===l.code)||ms[(i*2+j)%ms.length];
+     const col=m.colors.find(c=>c.n===l.c)||m.colors[0]||{n:'—'};
+     return {code:m.code,c:col.n,d:l.d};
+   });
+ });
+}
+
+const DB={
+ models:[
+  {code:'K101',name:'موديل كلاسيك',price:600,onDemand:false,archived:false,colors:[{n:'اسود',d:3},{n:'ابيض',d:0},{n:'بيج',d:null},{n:'فضي',d:1}]},
+  {code:'K117',name:'موديل رياضي',price:600,onDemand:false,archived:false,colors:[{n:'اسود',d:0},{n:'لبني',d:null},{n:'هافان',d:2}]},
+  {code:'K120',name:'موديل شتوي',price:600,onDemand:true,archived:false,colors:[{n:'بني',d:1},{n:'اسود',d:null}]},
+  {code:'K126',name:'موديل صيفي',price:600,onDemand:false,archived:false,colors:[{n:'اسود',d:2},{n:'ابيض',d:null},{n:'هافان',d:0},{n:'بيج',d:1},{n:'سلك',d:null},{n:'لبني',d:0},{n:'فضي',d:null}]},
+  {code:'K131',name:'موديل جلد',price:600,onDemand:true,archived:false,colors:[{n:'اسود',d:null},{n:'بني',d:2}]},
+  {code:'K145',name:'موديل خفيف',price:450,onDemand:false,archived:false,colors:[{n:'ابيض',d:1},{n:'رمادي',d:null}]},
+  {code:'K147',name:'موديل مخمل',price:550,onDemand:false,archived:false,colors:[{n:'اسود',d:0}]},
+  {code:'K152',name:'موديل كاجوال',price:750,onDemand:false,archived:true,colors:[{n:'بيج',d:1}]}
+ ],
+ orders:[
+  {no:4823,customer:'عميل نقدي',phone:'010 0000 0000',addr:'القاهرة',pay:'تحويل',status:'recv',t:'اليوم 11:24',lines:[{code:'K126',c:'اسود',d:2},{code:'K101',c:'اسود',d:1}],ship:150,disc:200,dep:5000},
+  {no:4822,customer:'عميل جملة',phone:'011 0000 0000',addr:'الجيزة',pay:'كاش',status:'ship',t:'اليوم 09:40',lines:[{code:'K117',c:'هافان',d:1}],ship:0,disc:0,dep:0},
+  {no:4821,customer:'طلب خارجي',phone:'012 0000 0000',addr:'—',pay:'آجل',status:'new',t:'اليوم 08:15',lines:[{code:'K145',c:'ابيض',d:3}],ship:100,disc:0,dep:0},
+  {no:4820,customer:'عميل جملة',phone:'011 0000 0000',addr:'الجيزة',pay:'كاش',status:'disb',t:'أمس',lines:[{code:'K126',c:'بيج',d:1}],ship:0,disc:0,dep:0},
+  {no:4819,customer:'عميل نقدي',phone:'010 0000 0000',addr:'القاهرة',pay:'كاش',status:'ret',t:'أمس',lines:[{code:'K131',c:'بني',d:1}],ship:0,disc:0,dep:0}
+ ],
+ customers:[{name:'عميل نقدي',phones:'010 0000 0000',addr:'القاهرة',vip:true,orders:12,total:184000,last:'اليوم'},{name:'عميل جملة',phones:'011 0000 0000',addr:'الجيزة',vip:false,orders:6,total:92000,last:'أمس'}],
+ merchants:[{name:'مورد الأحذية',phones:'010 1111 1111',open:20000},{name:'مورد الجلد',phones:'012 2222 2222',open:0}],
+ movements:{'K126|اسود':[{s:'إنتاج الورشة',d:'11 مايو',v:12},{s:'توريد تاجر',d:'6 مايو',v:6}]}
+};
+const ST={scr:'orders',tab:'all',sel:null,stockFilter:'all',countSel:{code:'K126',c:'اسود'},cart:[],pub:false};
+const STA={new:'جديد',ship:'تم الشحن',recv:'تم الاستلام',disb:'تم الصرف',ret:'مرتجع',canc:'ملغي'};
+const CLS={new:'new',ship:'ship',recv:'recv',disb:'disb',ret:'ret',canc:'canc'};
+const model=c=>DB.models.find(m=>m.code===c);
+const total=m=>m.colors.reduce((a,c)=>a+(c.d||0),0);
+const stat=m=>{const t=total(m);if(m.colors.every(c=>c.d===null))return['غير مسجل',''];if(t===0)return['خلص','bad'];if(t<=2)return['قليل','warn'];return['متاح','ok'];};
+function orderTotals(o){
+ const lines=o.lines.map(l=>{const m=model(l.code);return{...l,name:m.name,price:m.price,sum:l.d*PP*m.price}});
+ const sub=lines.reduce((a,l)=>a+l.sum,0);
+ const tot=sub+o.ship-o.disc;
+ return {lines,sub,tot,rem:Math.max(0,tot-o.dep),pairs:o.lines.reduce((a,l)=>a+l.d*PP,0)};
+}
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+
+function go(scr){ST.scr=scr;render();document.getElementById('app').scrollTop=0;}
+
+function render(){
+ const app=document.getElementById('app'),ttl=document.getElementById('ttl'),sub=document.getElementById('sub'),hact=document.getElementById('hact');
+ hact.innerHTML='';
+ let html='',title='',subtitle='';
+ if(ST.scr==='orders'){
+   const act=DB.orders.filter(o=>!['disb','ret','canc'].includes(o.status));
+   const unpaid=act.reduce((a,o)=>a+orderTotals(o).rem,0);
+   const disb=DB.orders.filter(o=>o.status==='disb').reduce((a,o)=>a+orderTotals(o).pairs,0);
+   const unp=act.reduce((a,o)=>a+orderTotals(o).pairs,0);
+   title='الطلبات';subtitle=unp+' زوج غير مصروف · '+disb+' زوج مصروف';
+   const tabs=[['all','الكل'],['new','جديد'],['ship','تم الشحن'],['recv','تم الاستلام'],['disb','تم الصرف'],['ret','مرتجع'],['canc','ملغي']];
+   const counts={all:DB.orders.length};tabs.slice(1).forEach(t=>counts[t[0]]=DB.orders.filter(o=>o.status===t[0]).length);
+   let list=DB.orders.filter(o=>ST.tab==='all'||o.status===ST.tab);
+   html=`<div class="chips">`+tabs.map(t=>`<button class="chip ${ST.tab===t[0]?'on':''}" onclick="ST.tab='${t[0]}';render()">${t[1]} ${counts[t[0]]||0}</button>`).join('')+`</div>`;
+   html+=`<div class="hero"><div class="card"><div class="lbl">متبقي على العملاء</div><div class="val gold">${money(unpaid)}</div><div class="tiny muted">جنيه</div></div>
+   <div class="card"><div class="lbl">أزواج غير مصروفة</div><div class="val">${unp}</div><div class="tiny muted">زوج</div></div></div>`;
+   if(!list.length)html+=`<div class="empty">مفيش طلبات في الحالة دي</div>`;
+   list.forEach(o=>{const t=orderTotals(o);
+     html+=`<div class="card tap" onclick="ST.sel=${o.no};go('order')">
+       <div class="row"><div style="display:flex;gap:10px;align-items:center">${o.lines.slice(0,2).map(l=>photoHTML(l.code,44,12)).join('')}
+       <div><div style="font-weight:800">#${o.no}</div><div class="muted tiny" style="margin-top:3px">${o.customer} · ${o.t}</div></div></div>
+       <span class="tag ${CLS[o.status]}">${STA[o.status]}</span></div>
+       <div class="line"></div>
+       <div class="row small"><span class="muted">${t.pairs} زوج</span><span>${money(t.tot)} ج.م</span></div>
+       ${t.rem>0?`<div class="row small" style="margin-top:4px"><span class="muted">المتبقي</span><span class="gold">${money(t.rem)} ج.م</span></div>`:''}
+     </div>`;});
+ } else if(ST.scr==='order'){
+   const o=DB.orders.find(x=>x.no===ST.sel);const t=orderTotals(o);
+   title='أوردر #'+o.no;subtitle=o.t+' · '+o.pay;
+   html=`<div class="card"><div class="row"><div class="muted small">الحالة</div><span class="tag ${CLS[o.status]}">${STA[o.status]}</span></div>
+     <div class="line"></div>
+     <div class="kv"><span class="muted">العميل</span><b>${o.customer}</b></div>
+     <div class="kv"><span class="muted">التليفون</span><b>${o.phone}</b></div>
+     <div class="kv"><span class="muted">العنوان</span><b>${o.addr}</b></div>
+     <div class="kv"><span class="muted">الدفع</span><b>${o.pay}</b></div></div>
+     <div class="card"><div class="row"><div style="font-weight:800">البنود</div><span class="pill">${t.pairs} زوج</span></div>
+     <div class="line"></div>`+
+     t.lines.map(l=>`<div class="row" style="padding:7px 0"><div style="display:flex;gap:10px;align-items:center">${photoHTML(l.code,42,12)}<div><div style="font-weight:600">${l.name}</div><div class="muted tiny">${l.c} · ${l.d} دستة</div></div></div><div>${money(l.sum)}</div></div>`).join('')+
+     `</div>
+     <div class="card">
+      <div class="kv"><span class="muted">الإجمالي الفرعي</span><span>${money(t.sub)}</span></div>
+      <div class="kv"><span class="muted">الشحن</span><span>${money(o.ship)}</span></div>
+      <div class="kv"><span class="muted">الخصم</span><span>-${money(o.disc)}</span></div>
+      <div class="line"></div>
+      <div class="kv"><b>الإجمالي</b><b class="big gold">${money(t.tot)}</b></div>
+      <div class="kv"><span class="muted">المقدم</span><span>${money(o.dep)}</span></div>
+      <div class="kv"><b>المتبقي</b><b class="gold">${money(t.rem)}</b></div>
+     </div>
+     <div class="grid"><button class="btn" onclick="alert('طباعة الفاتورة')">طباعة الفاتورة</button>
+     <button class="btn primary" onclick="markDisb(${o.no})">تم الصرف</button></div>
+     <div style="height:10px"></div><button class="btn ghost" onclick="go('orders')">رجوع</button>`;
+ } else if(ST.scr==='picking'){
+   title='التحضير';subtitle='الكميات المطلوبة من الأوردرات النشطة';
+   const need={};
+   DB.orders.filter(o=>['new','ship'].includes(o.status)).forEach(o=>o.lines.forEach(l=>{
+     const k=l.code+'|'+l.c;need[k]=(need[k]||0)+l.d;}));
+   const keys=Object.keys(need);
+   const totalPairs=keys.reduce((a,k)=>a+need[k]*PP,0);
+   let shortCnt=0;keys.forEach(k=>{const[code,c]=k.split('|');const m=model(code);const col=m.colors.find(x=>x.n===c);
+     if(col&&col.d!==null&&need[k]-col.d>0)shortCnt++;});
+   html=keys.length?`<div class="hero"><div class="card"><div class="lbl">أصناف مطلوبة</div><div class="val">${keys.length}</div><div class="tiny muted">صنف</div></div>
+     <div class="card"><div class="lbl">إجمالي الأزواج</div><div class="val gold">${totalPairs}</div><div class="tiny muted">زوج</div></div>
+     <div class="card"><div class="lbl">فيها عجز</div><div class="val" style="color:${shortCnt?'var(--bad)':'var(--ok)'}">${shortCnt}</div><div class="tiny muted">صنف</div></div></div>`
+     :'<div class="empty">مفيش حاجة محتاجة تحضير</div>';
+   keys.forEach(k=>{const [code,c]=k.split('|');const m=model(code);const col=m.colors.find(x=>x.n===c);
+     const avail=col?col.d:null;const req=need[k];
+     const short=avail===null?null:(req-avail);
+     html+=`<div class="card"><div class="row"><div style="display:flex;gap:11px;align-items:center">${photoHTML(code,46,13)}
+       <div><div style="font-weight:800">${m.name}</div><div class="muted tiny" style="margin-top:3px">${c} · ${code}</div></div></div>
+       <div style="text-align:left"><div class="gold" style="font-weight:800">${req} دستة</div><div class="muted tiny">${req*PP} زوج</div></div></div>
+       <div class="line"></div>
+       <div class="kv"><span class="muted">المتاح</span><span>${avail===null?'<span class="muted">غير مسجل</span>':avail+' دستة ('+avail*PP+' زوج)'}</span></div>
+       <div class="kv"><span class="muted">${short!==null&&short>0?'العجز':'الحالة'}</span><span>${short===null?'<span class="muted">محتاج جرد</span>':(short>0?`<span style="color:var(--bad)">${short} دستة</span>`:'<span style="color:var(--ok)">متوفر</span>')}</span></div>
+       ${short!==null&&short>0?`<div class="pill" style="margin-top:8px;display:inline-block">${m.onDemand?'يتحضر من توريد تاجر':'يتحضر من إنتاج الورشة'}</div>`:''}
+       <div style="height:12px"></div>
+       <button class="btn sm" style="width:100%;justify-content:center" onclick="alert('اتحضر: ${m.name} ${c} — ${req} دستة')">تم التحضير</button>
+     </div>`;});
+ } else if(ST.scr==='stock'){
+   title='المخزون';subtitle=DB.models.reduce((a,m)=>a+m.colors.length,0)+' سطر لون';
+   const f=[['all','الكل'],['ok','متاح'],['low','قليل'],['out','خلص'],['none','غير مسجل']];
+   html=`<div class="chips">`+f.map(x=>`<button class="chip ${ST.stockFilter===x[0]?'on':''}" onclick="ST.stockFilter='${x[0]}';render()">${x[1]}</button>`).join('')+`</div>`;
+   html+=`<div style="height:10px"></div>`;
+   DB.models.filter(m=>!m.archived).forEach(m=>{
+     const rows=m.colors.filter(c=>{const s=statColor(c);return ST.stockFilter==='all'||ST.stockFilter===s[0]});
+     if(!rows.length)return;
+     html+=`<div class="card"><div class="row"><div style="display:flex;gap:11px;align-items:center">${photoHTML(m.code,46,13)}
+       <div><div style="font-weight:800">${m.name}</div><div class="muted tiny" style="margin-top:2px">${m.code} · ${total(m)} دستة (${total(m)*PP} زوج)</div></div></div>
+       <div class="pill">${money(m.price)} ج.م / زوج</div></div><div class="line"></div>`;
+     rows.forEach(c=>{const s=statColor(c);
+       html+=`<div class="row" style="padding:6px 0" onclick="ST.countSel={code:'${m.code}',c:'${c.n}'};go('count')">
+         <div><span class="dot" style="background:${s[1]==='bad'?'var(--bad)':s[1]==='warn'?'var(--warn)':s[1]==='ok'?'var(--ok)':'#5E5A54'}"></span>${c.n}</div>
+         <div style="text-align:left">${c.d===null?'<span class="muted tiny">غير مسجل</span>':`<b>${c.d} دستة</b> <span class="muted tiny">${c.d*PP} زوج</span>`}</div></div>`;});
+     html+='</div>';});
+ } else if(ST.scr==='count'){
+   const m=model(ST.countSel.code);const c=m.colors.find(x=>x.n===ST.countSel.c);
+   title='الجرد';subtitle=m.name+' · '+c.n;
+   const mv=(DB.movements[m.code+'|'+c.n]||[]);
+   html=`<div class="card"><div class="muted small">كمية اللون</div>
+     <div class="big gold" style="margin:6px 0">${c.d===null?'غير مسجل':c.d+' دستة'}</div>
+     <div class="muted tiny">${c.d===null?'':(c.d*PP)+' زوج'}</div>
+     <div class="line"></div>
+     <div class="kv"><span class="muted">إجمالي الموديل</span><span>${total(m)} دستة</span></div></div>
+     <div class="card"><label>رصيد اللون الحالي (دستة)</label><input id="cnt" type="number" min="0" placeholder="اكتب الرصيد بالدستة" value="${c.d===null?'':c.d}">
+     <div style="height:10px"></div><button class="btn primary" onclick="saveCount()">حفظ</button></div>
+     <div class="card"><div style="font-weight:800;margin-bottom:8px">آخر الحركات</div>
+     ${mv.length?mv.map(x=>`<div class="kv"><span>${x.s}<div class="muted tiny">${x.d}</div></span><span class="gold">+${x.v} دستة</span></div>`).join(''):'<div class="muted small">مفيش حركات مسجلة</div>'}
+     </div><button class="btn ghost" onclick="go('stock')">رجوع</button>`;
+ } else if(ST.scr==='catalogue'){
+   title='الأصناف';subtitle=DB.models.filter(m=>!m.archived).length+' موديل ظاهر';
+   html=DB.models.map(m=>`<div class="card"><div class="row"><div style="display:flex;gap:12px;align-items:center">
+     ${photoHTML(m.code,58,16)}
+     <div><div style="font-weight:800">${m.name}</div><div class="muted tiny" style="margin-top:3px">${m.code} · ${m.colors.length} لون</div></div></div>
+     <div style="text-align:left"><div class="gold" style="font-weight:800">${money(m.price)}</div><div class="muted tiny">ج.م / زوج</div></div></div>
+     ${m.onDemand?'<div class="pill" style="margin-top:10px;display:inline-block">تحت الطلب</div>':''}
+     ${m.archived?'<div class="pill" style="margin-top:10px;display:inline-block">مؤرشف</div>':''}
+   </div>`).join('');
+ } else if(ST.scr==='production'){
+   title='الإنتاج';subtitle='إضافة إنتاج الورشة للمخزون';
+   html=`<div class="card"><label>الموديل</label><select id="pCode">${DB.models.map(m=>`<option value="${m.code}">${m.name}</option>`).join('')}</select>
+     <div style="height:10px"></div><label>اللون</label><input id="pCol" placeholder="اسم اللون">
+     <div style="height:10px"></div><label>الكمية (دستة)</label><input id="pQ" type="number" min="1" placeholder="0">
+     <div style="height:12px"></div><button class="btn primary" onclick="addProd()">إضافة</button></div>`;
+ } else if(ST.scr==='customers'){
+   title='العملاء';subtitle=DB.customers.length+' عميل';
+   html=DB.customers.map(c=>`<div class="card"><div class="row"><div><div style="font-weight:800">${c.name} ${c.vip?'<span class="tag disb">VIP</span>':''}</div>
+     <div class="muted tiny" style="margin-top:3px">${c.phones}</div></div><div style="text-align:left"><div>${money(c.total)}</div><div class="muted tiny">${c.orders} أوردر</div></div></div>
+     <div class="line"></div><div class="row small"><span class="muted">آخر أوردر</span><span>${c.last}</span></div></div>`).join('');
+ } else if(ST.scr==='merchants'){
+   title='التجار';subtitle=DB.merchants.length+' تاجر';
+   html=DB.merchants.map(m=>`<div class="card"><div class="row"><div><div style="font-weight:800">${m.name}</div><div class="muted tiny" style="margin-top:3px">${m.phones}</div></div>
+     <div style="text-align:left"><div class="gold" style="font-weight:800">${money(m.open)}</div><div class="muted tiny">رصيد افتتاحي</div></div></div></div>`).join('')
+     +`<div class="grid"><button class="btn" onclick="alert('توريد جديد')">توريد</button><button class="btn" onclick="alert('دفعة جديدة')">دفعة</button></div>`;
+ } else if(ST.scr==='public'){
+   title='اطلب موديلاتك';subtitle='ورشة آل هاشم';
+   const prices=[...new Set(DB.models.filter(m=>!m.archived).map(m=>m.price))].sort((a,b)=>a-b);
+   html=`<div class="card"><label>اكتب السعر أو كود الموديل</label><input id="pq" placeholder="مثال: 600" oninput="renderPub(this.value)"></div><div id="pubs"></div>`;
+   setTimeout(()=>renderPub(''),0);
+ } else if(ST.scr==='settings'){
+   title='الإعدادات';subtitle='';
+   html=`<div class="card"><div class="row"><div><div style="font-weight:800">الأرواح في الدستة</div><div class="muted tiny">افتراضي 10</div></div><div class="pill">${PP}</div></div></div>
+     <div class="card"><div class="row"><div><div style="font-weight:800">بيانات الورشة</div><div class="muted tiny">تظهر على الفاتورة</div></div><button class="btn sm" onclick="alert('تعديل')">تعديل</button></div></div>
+     <div class="card"><div class="row"><div><div style="font-weight:800">صفحة الطلب للعميل</div><div class="muted tiny">بدون تسجيل دخول</div></div><button class="btn sm" onclick="go('public')">فتح</button></div></div>`;
+ }
+ ttl.textContent=title;sub.textContent=subtitle;app.innerHTML=html;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.scr===ST.scr));
+}
+function statColor(c){if(c.d===null)return['none',''];if(c.d===0)return['out','bad'];if(c.d<=2)return['low','warn'];return['ok','ok'];}
+function saveCount(){
+ const v=document.getElementById('cnt').value;
+ if(v===''){alert('اكتب الرصيد');return;}
+ const n=Number(v);if(n<0){alert('الرصيد مينفعش يكون سالب');return;}
+ const m=model(ST.countSel.code);m.colors.find(c=>c.n===ST.countSel.c).d=n;
+ alert('اتحفظ');go('stock');
+}
+function addProd(){
+ const code=document.getElementById('pCode').value,col=document.getElementById('pCol').value.trim(),q=Number(document.getElementById('pQ').value);
+ if(!col||!q||q<1){alert('اكمل البيانات');return;}
+ const m=model(code);let c=m.colors.find(x=>x.n===col);
+ if(!c){c={n:col,d:0};m.colors.push(c);}
+ c.d=(c.d||0)+q;
+ (DB.movements[code+'|'+col]=DB.movements[code+'|'+col]||[]).unshift({s:'إنتاج الورشة',d:'اليوم',v:q});
+ alert('اتضاف');go('stock');
+}
+function markDisb(no){const o=DB.orders.find(x=>x.no===no);o.status='disb';render();}
+function renderPub(q){
+ const box=document.getElementById('pubs');if(!box)return;
+ q=(q||'').trim();
+ const groups={};
+ DB.models.filter(m=>!m.archived).forEach(m=>{if(!q||String(m.price).includes(q)||m.code.toLowerCase().includes(q.toLowerCase())){(groups[m.price]=groups[m.price]||[]).push(m);}});
+ let h='';
+ Object.keys(groups).sort((a,b)=>a-b).forEach(p=>{
+   h+=`<div class="card"><div class="row"><div><div class="gold" style="font-weight:800;font-size:19px">${money(p)} <span class="small muted" style="font-weight:500">ج.م / زوج</span></div>
+     <div class="muted tiny" style="margin-top:3px">السعر النهائي للزوج</div></div><div class="pill">${groups[p].length} موديل</div></div><div class="line"></div>`;
+   groups[p].forEach(m=>{
+     h+=`<div class="row" style="padding:9px 0;cursor:pointer" onclick="pickModel('${m.code}')">
+       <div style="display:flex;gap:12px;align-items:center">
+         ${photoHTML(m.code,58,16)}
+         <div><div style="font-weight:700;font-size:14.5px">${m.name}</div>
+           <div class="muted tiny" style="margin-top:3px">${m.code} · ${m.colors.length} لون</div></div>
+       </div>
+       <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#5E5A54" stroke-width="1.8" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>
+     </div>`;
+   });
+   h+=`</div>`;
+ });
+ box.innerHTML=h||'<div class="empty">مفيش نتائج</div>';
+}
+function pickModel(code){const m=model(code);alert(m.name+' — '+m.colors.map(c=>c.n).join('، '));}
+render();loadCatalog();
+const NAV=[
+ ['orders','الطلبات','M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01'],
+ ['picking','التحضير','M20 6L9 17l-5-5'],
+ ['stock','المخزون','M12 2.5l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16.5l9 5 9-5'],
+ ['more','المزيد','M4 5.5h6v6H4zM14 5.5h6v6h-6zM4 14.5h6v6H4zM14 14.5h6v6h-6z']];
+document.getElementById('nav').innerHTML=NAV.map(n=>`<button data-scr="${n[0]}" onclick="navTo('${n[0]}')"><svg viewBox="0 0 24 24"><path d="${n[2]}"/></svg><span>${n[1]}</span></button>`).join('');
+function navTo(s){
+ if(s==='more'){openSheet();return;}
+ go(s);
+}
+function openSheet(){
+ const items=[['catalogue','الأصناف'],['count','الجرد'],['production','الإنتاج'],['customers','العملاء'],['merchants','التجار'],['public','صفحة الطلب'],['settings','الإعدادات']];
+ document.getElementById('sheetIn').innerHTML='<div class="row" style="margin-bottom:12px"><div style="font-weight:800">المزيد</div><button class="back" onclick="closeSheet()">إغلاق</button></div>'+
+  items.map(i=>`<div class="card tap" onclick="closeSheet();go('${i[0]}')"><div class="row"><span>${i[1]}</span><span class="muted">›</span></div></div>`).join('');
+ document.getElementById('sheet').classList.add('open');
+}
+function closeSheet(){document.getElementById('sheet').classList.remove('open');}
+document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
+render();
+</script>
+</body>
+</html>
