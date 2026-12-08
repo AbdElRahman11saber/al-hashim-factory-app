@@ -364,7 +364,7 @@ main{max-width:720px}
 .picker-group-count{font-size:12px;color:#C6C4BC;white-space:nowrap}
 .picker-group-models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 10px 12px}
 .picker-model{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:4px;border:1px solid #45454C;border-radius:14px;background:#29292E;color:#F2F0EB;padding:5px;text-align:center;font-weight:700;overflow:hidden}
-.picker-model-photo{width:100%;aspect-ratio:1/1;display:block;object-fit:cover;border-radius:10px;background:#232327}
+.picker-model-photo{width:100%;aspect-ratio:1/1;display:block;object-fit:contain;border-radius:10px;background:#FFFFFF}
 .picker-model-photo-fallback{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#232327;color:#8E8D88;font-size:10px}
 .picker-model-code{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picker-empty{text-align:center;color:#C6C4BC;padding:24px 10px}
@@ -980,7 +980,238 @@ var COLOR_PHOTOS = {
     "ابيض": "https://drive.google.com/thumbnail?id=1_po9JBAsiJj1dCozBHW1U7NqOM8NOXUb&sz=w400",
     "بيج": "https://drive.google.com/thumbnail?id=1R0gufK7VZjm0t_BpHfs0BEzvc_Pb7aul&sz=w400",
     "اسود": "https://drive.google.com/thumbnail?id=11ZOYPpwyRsvVisL_yIN_wY9coamK6Ff-&sz=w400"
+  },
+  "K102": {
+    "اسود": "https://drive.google.com/thumbnail?id=1VIk0igiwXGnbI9P8Ml03N48b82PV2OFF&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=12XXzDsc2fptCYyNyE0LTDHybXTWXfVxH&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1UQqcRRVMnyg4_87mjUZdeFVGld6szXNL&sz=w400"
+  },
+  "K104": {
+    "اسود": "https://drive.google.com/thumbnail?id=1v24tTW0wxZmuxnWv35i1O9jC_FYR5MBB&sz=w400",
+    "بينك": "https://drive.google.com/thumbnail?id=1oMkLHXHUsGGFZR6jTtOh3VokYYs2K0Mm&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1XgUj3sCrwEnPqF7hhL64lF1p4nk0JoKj&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1AgIW9KpkFOzC23pbDFNmPCYlUCwX25JM&sz=w400"
+  },
+  "K107": {
+    "اسود×بيج": "https://drive.google.com/thumbnail?id=1Y6ZapA-F81HLLnfF-RJnaacHpygyQld1&sz=w400",
+    "ابيض×ازرق": "https://drive.google.com/thumbnail?id=1tCb42UXuBbi7cwkYHbn9k5D6KJNpVJsa&sz=w400",
+    "كافية × بينك": "https://drive.google.com/thumbnail?id=1XORYrBK063tiSF9EDFORHQS7bDXw_k5D&sz=w400",
+    "بني×كافيه": "https://drive.google.com/thumbnail?id=1xcexipmINwsv5gOJgvnoN5sKBfUzrA8K&sz=w400",
+    "اخضر×كافيه": "https://drive.google.com/thumbnail?id=1ueD9CXHnrKHAdnD7TkQkaQojb5NDOptw&sz=w400"
+  },
+  "K108": {
+    "اسود منقرش": "https://drive.google.com/thumbnail?id=1O_Vr-6hM_CJ3jDi22LfSpvjbmFUlUZQM&sz=w400",
+    "ابيض منقرش": "https://drive.google.com/thumbnail?id=1HxzElYYtuWzzeMGa25LartSLW4aNttfg&sz=w400",
+    "بني منقرش": "https://drive.google.com/thumbnail?id=1ojjrYHY9JYL0_L6FxsUwqyZ0KJbBk6u2&sz=w400"
+  },
+  "K111": {
+    "هافان": "https://drive.google.com/thumbnail?id=19PbtunFng6oEjwGsP3JOBNw9gZAJzxEp&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1zKlkYwAkP0Y8e8XgPdhJ-H0s8pm-Xbpy&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1R7OIIFi3l51oJTt_blGvDz_rU06R7G-p&sz=w400"
+  },
+  "K112": {
+    "بيج": "https://drive.google.com/thumbnail?id=1u8fiMG8QDuUs1FXZ3wJdBdGvwCyIWaDj&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1pfZ-TnEF2lcTnARXkdHCOgrM8nqecrya&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1yLHS76ed1eF3LurPerlol89BwapI4ykY&sz=w400"
+  },
+  "K115": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1vvnRlMouTT_3F521TaG6k_IAsEeCqXli&sz=w400",
+    "ذهبي": "https://drive.google.com/thumbnail?id=1PnGKgLrjlAJU-xrTL5GOBEZa8h6o0A9F&sz=w400",
+    "فضي": "https://drive.google.com/thumbnail?id=1cDd3qp_rnAkJgVy04bOLRtlf9E7jmxM9&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1EXGywsE2WD6ULO0Be4DPgYjI101yOwej&sz=w400"
+  },
+  "K116": {
+    "اسود": "https://drive.google.com/thumbnail?id=1sYuGnBNq6z9ouPCFAYDKtDGOeeiJsQqM&sz=w400",
+    "وردي فاتح": "https://drive.google.com/thumbnail?id=1bM2zZxL8v-w7cmnyWyZVF28FUzb1mHhY&sz=w400",
+    "بني": "https://drive.google.com/thumbnail?id=1SGA50-WPz77gta5dhzNDpHqUYcWoVwFV&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=19_brwyzIpk8wbbMITDjrnsQBaNPoe86I&sz=w400",
+    "بينك": "https://drive.google.com/thumbnail?id=1YMZbvuZmWcLeufDEJAdPKcMrKIEu1av5&sz=w400"
+  },
+  "K117": {
+    "بينك": "https://drive.google.com/thumbnail?id=15DpSDUcGA0248heQfjVIhWo1KpJgW-yS&sz=w400",
+    "ذهبي": "https://drive.google.com/thumbnail?id=1xRqDygfnpSO0aV9J5iVX7Tnl2q6bL-71&sz=w400",
+    "فضي": "https://drive.google.com/thumbnail?id=1O9_olexj2CbHem4JH6iUG_xO8XaYpggU&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=10L4IBfaBMbgT5v61w2JUQ4UgjHRBSJZo&sz=w400",
+    "ازرق": "https://drive.google.com/thumbnail?id=1bKvGp8sYjp2Ke1Zq9tWfGpx78sPve39r&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1m8-xWansyfJVNoATzDtixVz5nVwcAptI&sz=w400"
+  },
+  "K118": {
+    "فضي": "https://drive.google.com/thumbnail?id=1JmYeZrjv1Pn7SytFIFSJmLNYT34nUK7E&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1s2agLPs0OxPXcYx4-Af0E961e0VPlS3X&sz=w400",
+    "ذهبي": "https://drive.google.com/thumbnail?id=1NHvu1syAlXB50FA4W1fdajQlBK38x7IY&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1KRVm001cDLaS_JPZAOQQhprlmhOM_jcw&sz=w400"
+  },
+  "K119": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1HSdA2RN3ui4faYJe9HWc89pVkxauLP_n&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1wY7Vgb6lHliha0_bIyLol1zZvWQv38Pq&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1ptW1kf6VLbkNKVwBfX4EAOLiWNsWBkcG&sz=w400"
+  },
+  "K123": {
+    "فضي": "https://drive.google.com/thumbnail?id=1oGBiATxOVPpCtbkae1LNz4pkbuh7vQl7&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1qHXBOk4GlN4tNA7RS4v4s1y3zmEyUebk&sz=w400",
+    "ذهبي": "https://drive.google.com/thumbnail?id=11v-9FhF8UNKZVF599qwU451tBPNBjuOk&sz=w400"
+  },
+  "K125": {
+    "اسود": "https://drive.google.com/thumbnail?id=1mlvMgppQUzvHvKb3tGtFUeNWmwUsHgEf&sz=w400",
+    "بينك": "https://drive.google.com/thumbnail?id=1LZ-C8V1MUy0XKYTy4Xhsq0en32DOOgna&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=16hwx7moem9etazLrF0cjCIXxWLuLrc2w&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=183WvGdpixpYteEL2ulaEWkN8VyFZrnBG&sz=w400"
+  },
+  "K126": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1kBF43E-r8rOoHa1DB4y-5A3P3Nq9bYzs&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1Y4Ub2vgwZGT7-cosu_AdHtVbao-KD7dd&sz=w400",
+    "بينك": "https://drive.google.com/thumbnail?id=1Zb7KcCpWfTW6PNKoaTsmVpmfKfU-4xsd&sz=w400",
+    "لبني": "https://drive.google.com/thumbnail?id=17Q5gsSri1Wlht7eHP3wa-MMeE0n43e1Z&sz=w400",
+    "فضي": "https://drive.google.com/thumbnail?id=1f6F1JDs8ovjL6VR5XNqb1n3bUZcNIkfP&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1_M0beHYttgtq3dgF1zcF9f2xl2zFiRRg&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1UntICmdlGYPCJweAU8r_lBZU8jIl-UmA&sz=w400"
+  },
+  "K127": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1xVg6iijAlUr94K3PxEuNlx2HeAFE1RS2&sz=w400",
+    "بني": "https://drive.google.com/thumbnail?id=1Rj5uy1TEf5pLgDYockY9IyEi-Yui69Ir&sz=w400",
+    "بينك": "https://drive.google.com/thumbnail?id=126SBK__Jf1uXLPepRtQUKSOFqA26bNmI&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=15OQQfehhVjcDVRV1PGlsiAOzYR52ng0A&sz=w400",
+    "فضي": "https://drive.google.com/thumbnail?id=1maKHaW8FYGch_NbI2lUIUuezr8tvms7o&sz=w400"
+  },
+  "K131": {
+    "ذهبي": "https://drive.google.com/thumbnail?id=13WJEY6CsreV_8ZX5nPBOfH-a6_5wHs78&sz=w400",
+    "فضي": "https://drive.google.com/thumbnail?id=1aopH1H-cSPuAaf8v98-O3ngW_QPQkiSl&sz=w400",
+    "بينك": "https://drive.google.com/thumbnail?id=15T4gTFrSA6XQP16PlGeM4Rypl17qNkcq&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1A6o17bYdLCcvZ6TGFaFdG79Q_W97tBZR&sz=w400"
+  },
+  "K133": {
+    "ابيض منقوش": "https://drive.google.com/thumbnail?id=10d7nmYKXLm5RtXesR6JlJdJ2Xcc7YLUA&sz=w400",
+    "بني": "https://drive.google.com/thumbnail?id=1hjQGCu3-s4t6Fob9pXVsDVHYJrdd5k--&sz=w400",
+    "برتقالي": "https://drive.google.com/thumbnail?id=1PXJ8N0kKO0Lok52adMC1aR3SvB2gr7ZW&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1UChtB2DosHdMWDlEnIFDsVjLLLDAhHAP&sz=w400"
+  },
+  "K137": {
+    "نمر": "https://drive.google.com/thumbnail?id=1STHc9ISxKiMkYzRUM2mUsbAIPYGcJ0wi&sz=w400",
+    "ابيض منقوش": "https://drive.google.com/thumbnail?id=1leKv0LYsJK5ek4jTM67eozxekdcpkbwQ&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1Lsd4psKHKPBipZjacJ1lDXhdyhRmlMPI&sz=w400"
+  },
+  "K138": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1vrznFzDWlqCi58lqYyrHSvdvZxzSYqjO&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=17scKeQVDX5PF3O6F1lnPHNzfu7O_eDPB&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1Cs79T5SKdVZE6YSuXhTxXOq7dUX9mi7g&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1nDbjOOeaHaLpzcehaSR2uJGPMZ0lmKmT&sz=w400"
+  },
+  "K139": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1mHzAZqTca6gM7_NT56KP18krSw5c4zHa&sz=w400",
+    "ذهبي": "https://drive.google.com/thumbnail?id=1YYIZadBsSzSnaU4Ef0Luw307vdtN5mzO&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=18XQksK2Soh0A9hyBUajCX36ngUSOgDQN&sz=w400"
+  },
+  "K140": {
+    "بيج": "https://drive.google.com/thumbnail?id=1qYyPZkqotYuwwg5QJGJEXPuGH04c6h9E&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1glRNpfH0F0cOt2QG5JeW9PLSIUGXpZDv&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1DF-JMBcI6x21ObeHL3IbC9xuSkC3Wg8U&sz=w400"
+  },
+  "K142": {
+    "اسود منقوش": "https://drive.google.com/thumbnail?id=19TKeuIUK1YXVZ_s23eYHr1tR4D9ox7A9&sz=w400",
+    "بيج منقوش": "https://drive.google.com/thumbnail?id=1UMZrTxXWlOGuFO6lxn978qiR0PWFMw57&sz=w400",
+    "بني منقوش": "https://drive.google.com/thumbnail?id=1vtuifFcNWvipOZ907UdSU_P9MUTiRFaJ&sz=w400",
+    "بيج فاتح منقوش": "https://drive.google.com/thumbnail?id=1y4L0E9XwtEQCzlE1xmCP62L1ZoC0clr4&sz=w400",
+    "نمر": "https://drive.google.com/thumbnail?id=1Zmi1C85FAZ5oAqt_vEqjlbhCRElrHXNN&sz=w400"
+  },
+  "K143": {
+    "ابيض × اسود": "https://drive.google.com/thumbnail?id=1eCvIh2gw0ByM1W4ltsosRyfT0Ip8qDXy&sz=w400"
+  },
+  "K144": {
+    "بيج": "https://drive.google.com/thumbnail?id=1OAow2xuCain5s6diZz5TPphw8AOd6_MN&sz=w400",
+    "فضي": "https://drive.google.com/thumbnail?id=128AtGiurgKb2LhwRT0wtWOdDX86hHUkR&sz=w400",
+    "ذهبي": "https://drive.google.com/thumbnail?id=1Q3amZo-4jYzJatVnydHozm7qDDsJXgCh&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1YwY4oU3K2OVLJJ_PiV2YtPDLZLyzVEp4&sz=w400",
+    "رمادي برونزي": "https://drive.google.com/thumbnail?id=1FE6Rnz5W1QO6calup0ikfBO0Gcbqlwvm&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=10bZkgG4lYV5Hn0HvO6f1kJsXSTpc4BWL&sz=w400"
+  },
+  "K149": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1rErp2OGnmQVa1LPIeILzOGrEpO-3s_dw&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1bsbhF9CJ4mafDJwdK3BrXBEJUAguIKPl&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1Ebaamr-iOGZjviXLmGHggSbsIqFiaJnT&sz=w400"
+  },
+  "K150": {
+    "بني": "https://drive.google.com/thumbnail?id=1S12wu1v50eCUaQWon092CDd3Oa-RlSyD&sz=w400",
+    "اخضر": "https://drive.google.com/thumbnail?id=1Kfua_OgNBY-uD5TPigDpwfWrypetGZu6&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1VxPa59Af5rhkAskY0JiaXNKYfx1D1Cms&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1Uz3FOkVCFQtJZ8HNLNZVPonRtRgNwBA-&sz=w400"
+  },
+  "K152": {
+    "هافان": "https://drive.google.com/thumbnail?id=1jXHr7JGhIKq6BEK0OvneWk4Mz1nfXTXw&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1h1Dnl3wjG_Cq_qBJVzhVm2y858hdGwo_&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1gNdpiHjcd498NkAJu_fk6OJKDmgH_IAq&sz=w400"
+  },
+  "K153": {
+    "هافان": "https://drive.google.com/thumbnail?id=1P191Ku5YauERhqC-0fCswlUe75xGCKN4&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1QWNywUCNcmTKooGiInDKWDivojiwXOeh&sz=w400"
+  },
+  "K155": {
+    "هافان": "https://drive.google.com/thumbnail?id=1t14VQsx-p2JhB2vQnMIW1YJthe5DdS0A&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1d9JalP13g_tfj1F6HyjidSGvdlho8Z05&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1RYFI4rTuPBf-vOP378XB0ngN0KIBRlQt&sz=w400"
+  },
+  "K157": {
+    "بيج": "https://drive.google.com/thumbnail?id=1jrL-QtCfNL4vsDnl4Z0P89fq66Yfb5VN&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1Qq41XovaCqS7G45BtYESVkJzn8v2plrH&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1evKD2ByXR4WRWWM-KrNGUfh53WCQ0zbt&sz=w400"
+  },
+  "K158": {
+    "بيج": "https://drive.google.com/thumbnail?id=1pF49oQJrPbmFoBrQ3CLH9pSKXAlcq6qe&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1sA7Gs9-4mqPmZdbHM0ydMrhmsYhN2rVI&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1r6uzFyxRWaLZn_J7JPmbFB2qe6di__HF&sz=w400"
+  },
+  "K159": {
+    "بينك": "https://drive.google.com/thumbnail?id=1cqXL7DDiF7uAUkYYMYX_LIDFTutUM72q&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=10Jq4t-9LdrJsy7TDvsjAf89t2rltd7jj&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1TG3bWLvrMRri4O1yDw-yFFE7gRc58Zeg&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1yw5_oYjR8osP3URt619Pc7IIghROTnYc&sz=w400"
+  },
+  "K160": {
+    "نبيتي": "https://drive.google.com/thumbnail?id=1KCa4F0AWGr_tLhGV9Iop4oujUv58hidS&sz=w400"
+  },
+  "K161": {
+    "ابيض": "https://drive.google.com/thumbnail?id=1VBNoZ0vN_c1CQ2a_yhk73xkl4iFCIEG8&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=10e_2YAAQ6tQrwEoWrSkoG4vyXJiH45a3&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1GTi-6uYboTXe1HSpVki6wTpO8de0RZYF&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1qx8rBcUsu8jiGGuQkfpS-AGg3orYrNdg&sz=w400"
+  },
+  "K162": {
+    "بينك": "https://drive.google.com/thumbnail?id=1k6GOewmq_aNVxZn5BPNGgC8fIFUkWXxD&sz=w400",
+    "بني": "https://drive.google.com/thumbnail?id=1w-OEZMrB-xhzPcacuRRxUTc8KC95O1Yc&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1qbY7ZtyhyiSMSTr3It8q9kPOINxP6IrE&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=1HFZTbugeltQ6EdK5y6fQ1EP35EE-P0yy&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1u5kI7-8b2OaEldARMMVNK1LOETMSGYfR&sz=w400"
+  },
+  "K163": {
+    "بينك": "https://drive.google.com/thumbnail?id=1vfwiyvP9_4srGkhi6QRZccLCGxtoCD5a&sz=w400",
+    "ابيض": "https://drive.google.com/thumbnail?id=12Qc5ogvN9sRJzZSFkAsq1btbIOiBvVl5&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1YlNaony-5dDBexfaVAVb6yJGBRRZY78K&sz=w400",
+    "اسود": "https://drive.google.com/thumbnail?id=1xzpkWJBUu41kXlsE_UBugn16S6YMr-71&sz=w400"
+  },
+  "K165": {
+    "اسود": "https://drive.google.com/thumbnail?id=1PmuokoHchm90jSdxV3BbMxeoiBQi91D6&sz=w400"
+  },
+  "K166": {
+    "اسود": "https://drive.google.com/thumbnail?id=1LMx5ncimwhSOE0FCkK_M-Qg9rlycCU4X&sz=w400"
+  },
+  "K167": {
+    "اسود": "https://drive.google.com/thumbnail?id=1pJ9NouzG7LWpywe_AdwmZ0-n2JzZJgWE&sz=w400"
+  },
+  "K168": {
+    "اسود": "https://drive.google.com/thumbnail?id=1z7dnB_q71Ud9jzb8Ti7av36rnN9UOQJd&sz=w400"
+  },
+  "K174": {
+    "اسود": "https://drive.google.com/thumbnail?id=1Lf0I5A-2EliXRNq8QDCQ7vwp_adJ1hXV&sz=w400"
+  },
+  "K175": {
+    "اسود": "https://drive.google.com/thumbnail?id=1keJO-5juRujBkOvF0mFvsS1rAgI1zDKt&sz=w400"
+  },
+  "K217": {
+    "اسود": "https://drive.google.com/thumbnail?id=1ynSPW8zqbePAmlvaebeNrdbheoz6PkmO&sz=w400"
+  },
+  "K218": {
+    "اسود": "https://drive.google.com/thumbnail?id=1UpzTD20HWAZImI_2A6stTgc0ZCN6j9La&sz=w400"
   }
+
 
 };
 var COLOR_DOTS = { "اسود": "#222222", "أسود": "#222222", "بيج": "#D9C7A7", "هافان": "#8B5A2B", "ابيض": "#FFFFFF", "أبيض": "#FFFFFF", "ذهبي": "#C9A86A", "فضي": "#C0C0C0", "وردي": "#E8A0BF" };
