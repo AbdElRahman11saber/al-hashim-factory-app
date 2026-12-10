@@ -303,6 +303,17 @@ textarea.inv-in{resize:vertical;min-height:44px}
 /* ===== خطوة تأكيد الطلب — صفحة تانية بانزلاق ===== */
 #checkoutView{display:none}
 #checkoutView.show{animation:slidePage .38s var(--spring)}
+/* تأكيد الطلب على خطوتين: الأوردر لوحده، وبيانات العميل لوحدها — سطر
+   ملخص مطوي فوق خطوة العميل، وشريط أزرار الحفظ ثابت تحت فبيفضل ظاهر
+   من غير سكرول. بنود الأوردر سطور مضغوطة من غير صور (الصورة على كارت
+   الموديل، والصور بتفضل في الفاتورة). */
+#coStepCustomer .co-recap{display:block;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 12px;cursor:pointer}
+.co-sticky-bar{position:sticky;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 10px;margin-top:6px}
+#cartLines .cart-line.co-line{padding:8px 0;gap:6px 10px}
+#cartLines .cart-line.co-line .cart-total{font-size:18px}
+#cartLines .cart-line.co-line .cart-edit select{padding:6px 8px;font-size:13px;min-height:36px}
+#cartLines .cart-line.co-line .mini-btn{min-width:36px;height:36px}
+#cartLines .cart-line.co-line .cart-x{width:30px;height:30px}
 @keyframes slidePage{from{transform:translateX(-60px);opacity:.4}to{transform:translateX(0);opacity:1}}
 .backlink{border:0;background:none;color:#1F1B16;font-size:15px;font-weight:700;cursor:pointer;padding:6px 0;margin-bottom:4px}
 /* ===== ديالوج تأكيد داخلي — بدل رسالة المتصفح ===== */
@@ -371,6 +382,8 @@ main{max-width:720px}
 /* مجموعات السعر المفرودة في الجريد + لوحة مفاتيح رقمية على الشاشة */
 .cat-group{margin-bottom:18px}
 .cat-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 4px 8px}
+button.cat-group-head{width:100%;background:none;border:0;cursor:pointer;font-family:inherit;text-align:right}
+.cat-group-chev{font-size:15px;color:#D8C7A7;flex:none}
 .cat-group-price{font-size:17px;font-weight:800;color:#D8C7A7;white-space:nowrap}
 .cat-group-count{font-size:12px;color:#C6C4BC;white-space:nowrap}
 .num-pad{display:none;margin-top:10px;border:1px solid #3A3A40;border-radius:17px;background:rgba(255,255,255,.035);padding:10px}
@@ -457,6 +470,7 @@ main{max-width:720px}
     </div><!-- /gridStep -->
     <div id="checkoutView">
       <button class="backlink" onclick="showGridStep()">→ رجوع للموديلات</button>
+      <div id="coStepOrder">
       <h2 style="font-size:18px;margin:2px 0 12px">تأكيد الطلب</h2>
 <!-- ملخص الأوردر -->
     <section class="card" id="cartCard">
@@ -467,6 +481,13 @@ main{max-width:720px}
         <div class="kv"><span>المجموع الفرعي</span><b id="cartSubtotal"></b></div>
       </div>
     </section>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn btn-pri grow" id="confirmOrderBtn" onclick="showCustomerStep()">تأكيد الأوردر</button>
+    </div>
+    </div><!-- /coStepOrder -->
+    <div id="coStepCustomer" style="display:none">
+    <button class="backlink" onclick="showOrderStep()">→ رجوع للأوردر</button>
+    <button class="co-recap" id="coRecap" onclick="showOrderStep()"></button>
 
 <!-- 3. بيانات العميل — في الآخر: الموديلات والسلة الأول، وبيانات العميل قبل الحفظ -->
     <section class="card" id="customerCard">
@@ -493,14 +514,17 @@ main{max-width:720px}
       <textarea id="fNotes" placeholder="أي تفاصيل زيادة عن الطلب"></textarea>
     </section>
 
-<!-- 5. أزرار الحفظ -->
-    <div class="row" style="margin-bottom:14px">
+<!-- 5. أزرار الحفظ — شريط ثابت تحت في خطوة بيانات العميل عشان يفضلوا ظاهرين من غير سكرول -->
+    <div class="co-sticky-bar">
+    <div class="row" style="margin-bottom:10px">
       <button class="btn btn-pri grow" id="savePrintBtn" onclick="saveOrder(true)"> حفظ الأوردر واطبع الفاتورة</button>
     </div>
-    <div class="row" style="margin-bottom:14px">
+    <div class="row">
       <button class="btn btn-ghost grow" id="saveOnlyBtn" onclick="saveOrder(false)"> حفظ فقط</button>
       <button class="btn btn-danger grow" onclick="clearOrder()"> مسح الأوردر</button>
     </div>
+    </div><!-- /co-sticky-bar -->
+    </div><!-- /coStepCustomer -->
     </div><!-- /checkoutView -->
   </div>
 
@@ -1214,12 +1238,59 @@ var COLOR_PHOTOS = {
 
 
 };
-var COLOR_DOTS = { "اسود": "#222222", "أسود": "#222222", "بيج": "#D9C7A7", "هافان": "#8B5A2B", "ابيض": "#FFFFFF", "أبيض": "#FFFFFF", "ذهبي": "#C9A86A", "فضي": "#C0C0C0", "وردي": "#E8A0BF" };
-function colorDot(c) { return COLOR_DOTS[c] || "#C9B18C"; }
+/* لون الدايرة الصغيرة جنب اسم كل لون — لازم الدرجة تطابق اللون فعلاً.
+   بتغطي كل ألوان الكتالوج (55 لون)؛ الألوان المخلوطة/المنقوشة بتاخد
+   تدرّج بدل لون واحد. أي لون جديد مش في القايمة بياخد رمادي محايد
+   (#9A9A9A) عشان يبان «مش معروف»، مش بيج وهمي. */
+var COLOR_DOTS = {
+  "اسود": "#222222", "أسود": "#222222",
+  "ابيض": "#FFFFFF", "أبيض": "#FFFFFF",
+  "بيج": "#D9C7A7", "بيج فاتح": "#E5D6B8",
+  "هافان": "#8B5A2B", "بني": "#6B4226",
+  "ذهبي": "#C9A86A", "فضي": "#C0C0C0", "فضي جليتر": "linear-gradient(135deg,#C0C0C0 0%,#E8E8E8 50%,#8A8A8A 100%)",
+  "وردي": "#E8A0BF", "وردي فاتح": "#F2B8C6", "بينك": "#F27BA7", "فوشيا": "#D63384",
+  "نمر": "linear-gradient(135deg,#D99A2B 0%,#D99A2B 40%,#222222 40%,#222222 60%,#8B5A2B 60%,#8B5A2B 100%)",
+  "ازرق": "#2B5FA8", "ازرق فاتح": "#7FB3E8", "لبني": "#A8D8EA", "كحلي": "#1B2A4A",
+  "ازرق ملون": "linear-gradient(135deg,#2B5FA8 0%,#7FB3E8 55%,#E8E8E8 100%)",
+  "رمادي": "#8A8A8A", "رمادي برونزي": "linear-gradient(135deg,#8A8A8A 0%,#B08D57 100%)",
+  "احمر": "#C0392B", "اخضر": "#2E7D32", "اخضر فاتح": "#7BC47F",
+  "برتقالي": "#E67E22", "مستردة": "#D9A404", "كشمير": "#D8B4A6", "نبيتي": "#7B1E2B",
+  "فيونكة": "linear-gradient(135deg,#F27BA7,#C9A86A,#7FB3E8,#E8A0BF)",
+  "توكة": "linear-gradient(135deg,#C9A86A,#F27BA7,#2B5FA8,#E8E8E8)",
+  "ستراس": "linear-gradient(135deg,#E8E8E8,#C9A86A,#F2B8C6,#7FB3E8)",
+  "ملون": "linear-gradient(135deg,#C0392B,#E67E22,#D9A404,#2E7D32,#2B5FA8,#7B1E2B)",
+  "موكاسين": "linear-gradient(135deg,#8B5A2B 0%,#6B4226 50%,#D9C7A7 100%)",
+  "اسود وابيض": "linear-gradient(135deg,#222222 0%,#222222 50%,#FFFFFF 50%,#FFFFFF 100%)",
+  "بيج وابيض": "linear-gradient(135deg,#D9C7A7 0%,#D9C7A7 50%,#FFFFFF 50%,#FFFFFF 100%)",
+  "ابيض × اسود": "linear-gradient(135deg,#FFFFFF 0%,#FFFFFF 50%,#222222 50%,#222222 100%)",
+  "ابيض × ازرق": "linear-gradient(135deg,#FFFFFF 0%,#FFFFFF 50%,#2B5FA8 50%,#2B5FA8 100%)",
+  "اسود×بيج": "linear-gradient(135deg,#222222 0%,#222222 50%,#D9C7A7 50%,#D9C7A7 100%)",
+  "ابيض×بينك هافت": "linear-gradient(135deg,#FFFFFF 0%,#FFFFFF 50%,#F27BA7 50%,#F27BA7 100%)",
+  "ابيض×كافيه": "linear-gradient(135deg,#FFFFFF 0%,#FFFFFF 50%,#6F4E37 50%,#6F4E37 100%)",
+  "كافية × بينك": "linear-gradient(135deg,#6F4E37 0%,#6F4E37 50%,#F27BA7 50%,#F27BA7 100%)",
+  "اخضر×كافيه": "linear-gradient(135deg,#2E7D32 0%,#2E7D32 50%,#6F4E37 50%,#6F4E37 100%)",
+  "بني×كافيه": "linear-gradient(135deg,#6B4226 0%,#6B4226 50%,#6F4E37 50%,#6F4E37 100%)",
+  "اسود بني": "linear-gradient(135deg,#222222 0%,#222222 50%,#6B4226 50%,#6B4226 100%)",
+  "اسود رمادي": "linear-gradient(135deg,#222222 0%,#222222 50%,#8A8A8A 50%,#8A8A8A 100%)",
+  "اسود جليتر": "linear-gradient(135deg,#222222 0%,#888888 50%,#222222 100%)",
+  "اسود لامع": "linear-gradient(135deg,#111111 0%,#666666 50%,#111111 100%)",
+  "اسود منقرش": "linear-gradient(135deg,#222222 0%,#8A8A8A 50%,#222222 100%)",
+  "بني منقرش": "linear-gradient(135deg,#6B4226 0%,#D9C7A7 50%,#6B4226 100%)",
+  "ابيض منقرش": "linear-gradient(135deg,#FFFFFF 0%,#D9C7A7 50%,#FFFFFF 100%)",
+  "بيج منقوش": "linear-gradient(135deg,#D9C7A7 0%,#8B5A2B 50%,#D9C7A7 100%)",
+  "بني منقوش": "linear-gradient(135deg,#6B4226 0%,#D9C7A7 50%,#6B4226 100%)",
+  "ابيض منقوش": "linear-gradient(135deg,#FFFFFF 0%,#C0C0C0 50%,#FFFFFF 100%)",
+  "مخطط": "linear-gradient(135deg,#222222 0%,#E8E8E8 50%,#222222 100%)",
+  "مخطط ابيض": "linear-gradient(135deg,#FFFFFF 0%,#9A9A9A 50%,#FFFFFF 100%)",
+  "مخطط فضي": "linear-gradient(135deg,#C0C0C0 0%,#FFFFFF 50%,#8A8A8A 100%)"
+};
+function colorDot(c) { return COLOR_DOTS[c] || "#9A9A9A"; }
 /* حالة كروت الريل: الكارت المفتوح (ألوانه ظاهرة) واللون المختار لكل موديل */
 var OPEN_IDX = -1; // فهرس الموديل في CATALOG اللي ألوانه مفتوحة (-1 = مفيش)
 var CARD_COLOR = {}; // {modelCode: colorName}
 var CARD_QTY = {}; // {modelCode: dozens} — كمية الكارت الحالية، الافتراضي 1 دستة، خطوة نص دستة، أقل حاجة نص دستة
+var CARD_SELS = {}; // {modelCode: [colorName, ...]} — الألوان المختارة على الكارت بالترتيب، الافتراضي أول لون متاح
+var COLLAPSED = {}; // {groupKey: false} — المجموعات المفتوحة صراحةً بدوسة المستخدم؛ أي مجموعة مش متسجلة هنا مقفولة افتراضياً، المفتاح سعر المجموعة أو 'unpriced'
 function cardQty(m) { var q = num(CARD_QTY[m.model]); return q > 0 ? q : 1; }
 var ORDERS_DATA = null; // نتيجة read المؤمّنة {orders, lines, settings, ...}
 var ORDERS_FILTER = 'today';
@@ -1446,11 +1517,20 @@ function noimgHtml(cls) {
   return '<div class="' + cls + '" style="display:none">بلا صورة</div>';
 }
 
-/* الألوان المتاحة للموديل: كل ألوانه — أي موديل متسعّر بيتطلب حتى لو
-   مخزونه صفر، والكمية الزيادة بتروح بالسالب (تتجاب من التاجر أو تتصنع). */
+/* الألوان المتاحة للموديل: لو ليه صور ألوان موصولة (COLOR_PHOTOS) بنعرض
+   بس الألوان اللي ليها صورة معزولة من صورة الموديل — اللون اللي مش باين
+   في الصورة بيتشال من الاختيار. لو مفيش توصيل خالص (لسه متصورتش) أو
+   مفيش لون موصول من ألوان الشيت، بنعرض كل ألوان الشيت عشان يفضل قابل
+   للطلب. أي موديل متسعّر بيتطلب حتى لو مخزونه صفر، والكمية الزيادة
+   بتروح بالسالب (تتجاب من التاجر أو تتصنع). */
 function availColors(m) {
   if (!m || !m.colors) return [];
-  return m.colors.slice();
+  var wired = COLOR_PHOTOS[m.model];
+  if (!wired) return m.colors.slice();
+  var keys = Object.keys(wired);
+  if (!keys.length) return m.colors.slice();
+  var kept = m.colors.filter(function (c) { return wired[c.color]; });
+  return kept.length ? kept : m.colors.slice();
 }
 /* بالطلب: الموديل اللي بييجي حسب الطلب من التاجر */
 function isOnDemandModel(code) {
@@ -1483,9 +1563,19 @@ function colorPhoto(m, color) {
   return m.photo || '';
 }
 function cardColor(m) {
-  if (CARD_COLOR[m.model]) return CARD_COLOR[m.model];
   var av = availColors(m);
+  if (CARD_COLOR[m.model] && av.some(function (c) { return c.color === CARD_COLOR[m.model]; })) return CARD_COLOR[m.model];
   return av.length ? av[0].color : '';
+}
+/* الألوان المختارة على الكارت: أول لون متاح افتراضياً، وبتتعدل بدوسات التبديل */
+function cardSels(m) {
+  var av = availColors(m);
+  var s = CARD_SELS[m.model];
+  if (s && s.length) {
+    var kept = s.filter(function (c) { return av.some(function (x) { return x.color === c; }); });
+    if (kept.length) return kept;
+  }
+  return av.length ? [av[0].color] : [];
 }
 function cardPhoto(m) { return colorPhoto(m, cardColor(m)); }
 
@@ -1501,12 +1591,14 @@ function modelCardHtml(m) {
   if (num(m.price) > 0 && m.stock !== null && m.stock !== undefined) {
     stockTxt = '<div class="mstock-total">إجمالي الموديل: <b>' + stockSpan(m.stock) + '</b>' + (num(m.stock) === 0 ? ' (خلص)' : '') + '</div>';
   }
-  var pills = (m.colors || []).map(function (c) {
-    return '<button type="button" class="cdot' + (c.color === color ? ' sel' : '') + '" data-m="' + idx + '" data-c="' + esc(c.color) + '" onclick="pickCardColor(event,' + idx + ',\'' + jsq(c.color) + '\')"><span class="dot" style="background:' + colorDot(c.color) + '"></span>' + esc(c.color) + '</button>';
+  var sels = cardSels(m);
+  var pills = availColors(m).map(function (c) {
+    return '<button type="button" class="cdot' + (sels.indexOf(c.color) !== -1 ? ' sel' : '') + '" data-m="' + idx + '" data-c="' + esc(c.color) + '" onclick="pickCardColor(event,' + idx + ',\'' + jsq(c.color) + '\')"><span class="dot" style="background:' + colorDot(c.color) + '"></span>' + esc(c.color) + '</button>';
   }).join('');
   var nameLine = esc(m.model) + (m.name && m.name !== m.model ? ' — ' + esc(m.name) : '');
+  var selTxt = sels.join(' + ');
   return '<div class="mcard' + (OPEN_IDX === idx ? ' open' : '') + (out ? ' out' : '') + '" data-m="' + idx + '" onclick="toggleCard(' + idx + ',event)">' + img +
-    '<div class="model-heading"><div class="model-title-stock"><div class="mname">' + nameLine + (color ? ' <span class="mcolor">— ' + esc(color) + '</span>' : '') + '</div>' + stockTxt + '</div>' +
+    '<div class="model-heading"><div class="model-title-stock"><div class="mname">' + nameLine + (sels.length ? ' <span class="mcolor">— ' + esc(selTxt) + '</span>' : '') + '</div>' + stockTxt + '</div>' +
     (out ? '<div style="margin-top:4px"><span class="badge b-red">نفذ</span></div>'
       : (m.onDemand ? '<div style="margin-top:4px"><span class="badge b-blue">بالطلب</span></div>' : '')) +
     (num(m.price) > 0
@@ -1637,9 +1729,18 @@ function padKey(k) {
   else if (q.value.length < 10) q.value += k;
   renderCatalog();
 }
-/* الجريد: مجموعات السعر مفرودة على طول — كل مجموعة بسعرها والموديلات
-   تحتها — والموديلات اللي من غير سعر في مجموعة أخيرة لوحدها. مع بحث،
-   بتظهر المجموعات اللي فيها نتائج مطابقة بس. */
+/* الجريد: مجموعات السعر مقفولة افتراضياً — كل مجموعة بسطرها (سعر + عدد
+   + سهم) — والدوسة على سطر المجموعة بتفردها. مع بحث، المجموعات اللي
+   فيها نتائج مطابقة بتتفرد لوحدها عشان الكارت المطابق يبان. الكروت
+   بتترسم للمجموعات المفتوحة بس، فالصفحة أخف في الحركة. */
+function isGroupCollapsed(key, q) {
+  if (q) return false; // مع بحث: المجموعات المطابقة مفتوحة
+  return COLLAPSED[key] !== false; // مقفولة افتراضياً لحد ما المستخدم يفردها بدوسة
+}
+function toggleCatalogGroup(key) {
+  COLLAPSED[key] = isGroupCollapsed(key, '') ? false : true;
+  renderCatalog();
+}
 function renderCatalog() {
   var q = ($('q').value || '').trim();
   var g = $('catalogGrid');
@@ -1648,13 +1749,16 @@ function renderCatalog() {
     var models = group.models.filter(function (m) { return catalogMatch(m, q); });
     if (!models.length) return;
     models.sort(function (a, b) { return (modelOut(a) ? 1 : 0) - (modelOut(b) ? 1 : 0); });
-    html += '<div class="cat-group"><div class="cat-group-head"><span class="cat-group-price">' + fmtMoney(group.price) + ' ج.م / زوج</span><span class="cat-group-count">' + models.length + ' موديل</span></div>' +
-      '<div class="reel-grid">' + models.map(modelCardHtml).join('') + '</div></div>';
+    var key = String(group.price);
+    var collapsed = isGroupCollapsed(key, q);
+    html += '<div class="cat-group"><button type="button" class="cat-group-head" onclick="toggleCatalogGroup(\'' + key + '\')"><span class="cat-group-price">' + fmtMoney(group.price) + ' / زوج</span><span class="cat-group-count">' + models.length + ' موديل</span><span class="cat-group-chev" aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span></button>' +
+      (collapsed ? '' : '<div class="reel-grid">' + models.map(modelCardHtml).join('') + '</div>') + '</div>';
   });
   var unpriced = CATALOG.filter(function (m) { return !(num(m.price) > 0) && catalogMatch(m, q); });
   if (unpriced.length) {
-    html += '<div class="cat-group"><div class="cat-group-head"><span class="cat-group-price">بدون سعر</span><span class="cat-group-count">' + unpriced.length + ' موديل</span></div>' +
-      '<div class="reel-grid">' + unpriced.map(modelCardHtml).join('') + '</div></div>';
+    var collapsedU = isGroupCollapsed('unpriced', q);
+    html += '<div class="cat-group"><button type="button" class="cat-group-head" onclick="toggleCatalogGroup(\'unpriced\')"><span class="cat-group-price">بدون سعر</span><span class="cat-group-count">' + unpriced.length + ' موديل</span><span class="cat-group-chev" aria-hidden="true">' + (collapsedU ? '▸' : '▾') + '</span></button>' +
+      (collapsedU ? '' : '<div class="reel-grid">' + unpriced.map(modelCardHtml).join('') + '</div>') + '</div>';
   }
   g.innerHTML = html;
   $('emptyCat').style.display = html ? 'none' : 'block';
@@ -1671,24 +1775,35 @@ function toggleCard(idx, ev) {
   });
 }
 
-/* دوسة على لون: الصورة بتتبدل للون ده بأنيميشن (fade + scale + مسحة ضوء) لو ليه صورة،
-   واللون بيبقى هو المختار للكارت ده — من غير ما الشبكة تتعاد رسمها. */
+/* دوسة على لون: بيتبدل اختيار اللون ده — دوسة تانية بتلغي اختياره —
+   والصورة بتتبع آخر لون اتداس عليه بأنيميشن (fade + scale + مسحة ضوء)
+   لو ليه صورة. لازم يفضل لون واحد مختار على الأقل — من غير ما الشبكة تتعاد رسمها. */
 function pickCardColor(ev, idx, color) {
   if (ev) ev.stopPropagation();
   var m = CATALOG[idx];
   if (!m || modelOut(m)) return;
-  CARD_COLOR[m.model] = color;
+  var sels = cardSels(m).slice();
+  var at = sels.indexOf(color);
+  if (at !== -1) {
+    if (sels.length === 1) { toast('لازم لون واحد على الأقل.', true); return; }
+    sels.splice(at, 1);
+  } else {
+    sels.push(color);
+  }
+  CARD_SELS[m.model] = sels;
+  var photoColor = at !== -1 ? sels[sels.length - 1] : color;
+  CARD_COLOR[m.model] = photoColor;
   var card = document.querySelector('.mcard[data-m="' + idx + '"]');
   if (card) {
     card.querySelectorAll('.cdot').forEach(function (b) {
-      b.classList.toggle('sel', b.getAttribute('data-c') === color);
+      b.classList.toggle('sel', sels.indexOf(b.getAttribute('data-c')) !== -1);
     });
     var nameEl = card.querySelector('.mname .mcolor');
-    if (nameEl) nameEl.textContent = '— ' + color;
+    if (nameEl) nameEl.textContent = '— ' + sels.join(' + ');
     var colorStatus = document.getElementById('mcolor-stock-' + idx);
-    if (colorStatus) colorStatus.textContent = colorAvailabilityText(color);
+    if (colorStatus) colorStatus.textContent = colorAvailabilityText(photoColor);
     var img = document.getElementById('mphoto-' + idx);
-    var next = colorPhoto(m, color);
+    var next = colorPhoto(m, photoColor);
     if (img && next && img.getAttribute('src') !== next) {
       img.classList.remove('swap');
       void img.offsetWidth;
@@ -1709,6 +1824,23 @@ function pickCardColor(ev, idx, color) {
   }
 }
 
+/* حدّث شكل الكارت (الألوان المختارة + الاسم + الصورة) من الحالة الحالية — من غير ما الشبكة تتعاد رسمها */
+function refreshCardSels(idx) {
+  var m = CATALOG[idx];
+  if (!m) return;
+  var card = document.querySelector('.mcard[data-m="' + idx + '"]');
+  if (!card) return;
+  var sels = cardSels(m);
+  card.querySelectorAll('.cdot').forEach(function (b) {
+    b.classList.toggle('sel', sels.indexOf(b.getAttribute('data-c')) !== -1);
+  });
+  var nameEl = card.querySelector('.mname .mcolor');
+  if (nameEl) nameEl.textContent = sels.length ? '— ' + sels.join(' + ') : '';
+  var img = document.getElementById('mphoto-' + idx);
+  var next = colorPhoto(m, cardColor(m));
+  if (img && next && img.getAttribute('src') !== next) img.src = next;
+}
+
 /* ستيبر الكمية على الكارت: خطوة نص دستة، من نص دستة لحد 100 دستة — من غير ما الشبكة تتعاد رسمها */
 function stepCardQty(ev, idx, d) {
   if (ev) ev.stopPropagation();
@@ -1722,33 +1854,40 @@ function stepCardQty(ev, idx, d) {
   if (lbl) lbl.textContent = fmtDoz(q) + ' دستة';
 }
 
-/* "+ أضف" بيضيف كمية الكارت الحالية (بالدستة) من اللون المختار للكارت — لو مفيش
-   لون مختار بيضيف أول لون — وبعد الإضافة كمية الكارت بترجع لدستة واحدة،
-   والسلة مش بتتفتح لوحدها: العدد على زر السلة هو اللي بيتحدث، والعميل
-   بيفتح السلة بنفسه لما يدوس على الزر. الكمية بعد كده بتتعدل من
-   السلة (ستيبر ± نص دستة لكل بند). */
+/* "+ أضف" بيضيف كمية الكارت الحالية (بالدستة) لكل لون مختار على الكارت —
+   العدد كامل لكل لون مش متقسم: دستتين مع لونين = دستتين من كل لون.
+   لو مفيش لون مختار بيضيف أول لون — وبعد الإضافة الاختيار بيرجع لأول
+   لون وكمية الكارت بترجع لدستة واحدة، والسلة مش بتتفتح لوحدها: العدد
+   على زر السلة هو اللي بيتحدث، والعميل بيفتح السلة بنفسه لما يدوس
+   على الزر. الكمية بعد كده بتتعدل من السلة (ستيبر ± نص دستة لكل بند). */
 function reelAdd(ev, idx) {
   if (ev) ev.stopPropagation();
   var m = CATALOG[idx];
   if (!m) return;
   if (!(num(m.price) > 0)) { toast('الموديل ده مش متاح دلوقتي.', true); return; }
-  var color = cardColor(m);
-  if (!color) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
+  var colors = cardSels(m);
+  if (!colors.length) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
   var qty = cardQty(m);
-  var found = null;
-  CART.forEach(function (l) { if (l.model === m.model && l.color === color) found = l; });
-  if (found) found.dozens = Math.round((num(found.dozens) + qty) * 100) / 100;
-  else CART.push({ model: m.model, name: m.name, photo: m.photo, price: m.price, dozenPrice: m.dozenPrice, color: color, dozens: qty });
+  var added = 0;
+  colors.forEach(function (color) {
+    var found = null;
+    CART.forEach(function (l) { if (l.model === m.model && l.color === color) found = l; });
+    if (found) found.dozens = Math.round((num(found.dozens) + qty) * 100) / 100;
+    else { CART.push({ model: m.model, name: m.name, photo: m.photo, price: m.price, dozenPrice: m.dozenPrice, color: color, dozens: qty }); added++; }
+  });
+  delete CARD_SELS[m.model];
+  delete CARD_COLOR[m.model];
   CARD_QTY[m.model] = 1;
   var lbl = document.getElementById('mqty-' + idx);
   if (lbl) lbl.textContent = fmtDoz(1) + ' دستة';
-  var oldCount = CART.length - (found ? 0 : 1); // عدد بنود السلة قبل الإضافة دي
+  refreshCardSels(idx);
+  var oldCount = CART.length - added; // عدد بنود السلة قبل الإضافة دي
   renderCart();
   updatePayTotals();
   saveDraft();
   var badge = $('cartBadge');
   if (badge) badge.textContent = fmtNum(oldCount); // العدد يتحدث لما الصورة توصل للسلة، مش على الدوسة
-  toast('انضاف ' + m.model + ' — ' + color + '، ' + fmtDoz(qty) + ' دستة ');
+  toast('انضاف ' + m.model + ' — ' + colors.join(' + ') + '، ' + fmtDoz(qty) + ' دستة لكل لون');
   var srcImg = document.getElementById('mphoto-' + idx);
   /* لو صورة الموديل مش ظاهرة (فشل تحميلها) خد مستطيل الكارت نفسه مصدر للطيران */
   var srcEl = srcImg;
@@ -1832,6 +1971,28 @@ function openSheet() {
 function closeSheet() { $('sheetOverlay').classList.remove('open'); }
 /* ===== خطوتين: الجريد ← تأكيد الطلب (صفحة تانية بانزلاق) ===== */
 var STEP = 'grid'; // 'grid' أو 'checkout'
+var CO_STEP = 'order'; // 'order' أو 'customer' — خطوتين جوه تأكيد الطلب
+function showOrderStep() {
+  CO_STEP = 'order';
+  $('coStepOrder').style.display = 'block';
+  $('coStepCustomer').style.display = 'none';
+  window.scrollTo(0, 0);
+}
+function updateCoRecap() {
+  var t = cartTotals();
+  var models = {};
+  CART.forEach(function (l) { models[l.model] = true; });
+  $('coRecap').textContent = fmtNum(Object.keys(models).length) + ' موديل • ' + fmtNum(t.pairs) + ' زوج • ' + fmtMoney(t.subtotal) + ' — تعديل';
+}
+function showCustomerStep() {
+  if (!CART.length) { toast('السلة فاضية — اختار موديل الأول.', true); return; }
+  CO_STEP = 'customer';
+  $('coStepOrder').style.display = 'none';
+  $('coStepCustomer').style.display = 'block';
+  updateCoRecap();
+  window.scrollTo(0, 0);
+  setTimeout(function () { var n = $('fName'); if (n) n.focus({ preventScroll: true }); }, 450);
+}
 function showCheckoutStep() {
   STEP = 'checkout';
   $('gridStep').style.display = 'none';
@@ -1842,11 +2003,13 @@ function showCheckoutStep() {
   cv.classList.add('show');
   $('cartBar').style.display = 'none';
   closeSheet();
-  window.scrollTo(0, 0);
-  setTimeout(function () { var n = $('fName'); if (n) n.focus({ preventScroll: true }); }, 450);
+  showOrderStep();
 }
 function showGridStep() {
   STEP = 'grid';
+  CO_STEP = 'order';
+  $('coStepOrder').style.display = 'block';
+  $('coStepCustomer').style.display = 'none';
   $('checkoutView').style.display = 'none';
   $('gridStep').style.display = 'block';
   $('cartBar').style.display = 'block';
@@ -1934,18 +2097,21 @@ function renderCart() {
     var m = CATALOG.filter(function (x) { return x.model === l.model; })[0];
     var colorOpts = '';
     if (m) {
-      colorOpts = availColors(m).map(function (c) {
+      /* قايمة السلة بتعرض ألوان الموديل المتاحة، ولازم لون البند نفسه
+         يفضل فيها حتى لو مش من الألوان المتاحة دلوقتي (بند قديم أو مسودة)
+         — عشان البند ميتعلقش من غير لون. */
+      var opts = availColors(m);
+      if (l.color && !opts.some(function (c) { return c.color === l.color; })) opts = opts.concat([{ color: l.color }]);
+      colorOpts = opts.map(function (c) {
         return '<option value="' + esc(c.color) + '"' + (c.color === l.color ? ' selected' : '') + '>' + esc(c.color) + '</option>';
       }).join('');
     } else {
       colorOpts = '<option value="' + esc(l.color) + '" selected>' + esc(l.color) + '</option>';
     }
-    var thumb = colorPhoto({ model: l.model, photo: l.photo }, l.color);
-    var img = thumb
-      ? photoHtml(thumb, 'cart-thumb', 'cart-noimg') + noimgHtml('cart-noimg')
-      : '<div class="cart-noimg" style="display:flex">بلا صورة</div>';
-    return '<div class="cart-line">' + img +
-      '<div class="cart-info"><b>' + esc(l.name) + '</b>' + (m && m.onDemand ? onDemandBadge() : '') +
+    /* سطر مضغوط من غير صورة: الصورة على كارت الموديل، والصور بتفضل في
+       الفاتورة — كل بند سطر واحد: موديل ولون + سعر + ستيبر الكمية + حذف. */
+    return '<div class="cart-line co-line">' +
+      '<div class="cart-info"><b>' + esc(l.name) + ' — ' + esc(l.color) + '</b>' + (m && m.onDemand ? onDemandBadge() : '') +
       '<div class="muted">' + fmtMoney(l.price) + ' / زوج = ' + fmtMoney(l.dozenPrice) + ' / دستة</div></div>' +
       '<div class="cart-total">' + fmtMoney(lineTotal(l.dozens, l.price)) + '</div>' +
       '<div class="cart-edit">' +
@@ -2009,7 +2175,7 @@ function clearOrder() {
     if ($('fShipping')) $('fShipping').value = '';
     $('fDeposit').value = '';
     if ($('fMethod')) $('fMethod').selectedIndex = 0;
-    OPEN_IDX = -1; CARD_COLOR = {}; CARD_QTY = {};
+    OPEN_IDX = -1; CARD_COLOR = {}; CARD_QTY = {}; CARD_SELS = {};
     renderCatalog();
     renderCart();
     updatePayTotals();
@@ -2262,7 +2428,7 @@ function newOrder() {
   if ($('fShipping')) $('fShipping').value = '';
   $('fDeposit').value = '';
   if ($('fMethod')) $('fMethod').selectedIndex = 0;
-  OPEN_IDX = -1; CARD_COLOR = {}; CARD_QTY = {};
+  OPEN_IDX = -1; CARD_COLOR = {}; CARD_QTY = {}; CARD_SELS = {};
   clearDraft();
   renderCatalog();
   renderCart();
