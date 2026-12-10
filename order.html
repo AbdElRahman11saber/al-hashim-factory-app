@@ -460,16 +460,6 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
 #catalogCard .cat-sec-sub{font-size:13px;color:rgba(255,255,255,.88);text-align:center;margin:2px 0 12px}
 /* البحث بقى في الشريط العلوي — خانة البحث القديمة جوه الكارت مخفية بس موجودة في الـ DOM عشان لوحة المفاتيح والمنطق زي ما هما */
 #catalogCard .toolbar{display:none}
-/* شيبس مجموعات السعر — أيقونة حذاء فوق السعر، زي المعاينة */
-.price-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
-.price-chips::-webkit-scrollbar{display:none}
-.price-chip{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.6);border-radius:18px;background:#FFFDF4;color:#3B2F23;padding:8px 2px;box-shadow:var(--sh-sm);font-family:inherit}
-.price-chip.on{background:var(--grad);box-shadow:inset 2px 2px 4px rgba(255,255,255,.6),inset -2px -2px 4px rgba(160,90,10,.3),6px 8px 16px rgba(23,68,140,.25);outline:2px solid #FF9E2C;outline-offset:1px}
-.price-chip-ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;line-height:1}
-.price-chip-txt{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.35}
-.price-chip-txt b{font-size:12px;white-space:nowrap}
-.price-chip-txt small{font-size:10px;color:var(--muted);white-space:nowrap}
-.price-chip.on .price-chip-txt small{color:rgba(59,47,35,.75)}
 /* شارة الأكثر طلباً على أول كارت في الجريد */
 .mcard{position:relative}
 .best-badge{position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:var(--grad);color:#3B2F23;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(23,68,140,.25)}
@@ -510,7 +500,6 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
     <section class="card" id="catalogCard">
       <h2 class="cat-sec-title">الموديلات حسب السعر</h2>
       <p class="cat-sec-sub">السعر سعر الزوج — وتقدر تختار كذا لون للموديل الواحد</p>
-      <div id="priceChips" class="price-chips" role="group" aria-label="الموديلات حسب السعر"></div>
       <div class="toolbar"><div class="model-search"><input type="text" id="q" placeholder="ابحث برقم الموديل (K178) أو بالسعر (65)..." autocomplete="off" readonly inputmode="none"><svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
       <div class="num-pad" id="numPad" aria-label="لوحة مفاتيح البحث">
         <div class="num-pad-row">
@@ -1788,7 +1777,6 @@ function selectPickerModel(index) {
   var m = CATALOG[index];
   if (!m) return;
   $('q').value = m.model || m.name || '';
-  CHIP_SEL = null; // اختيار موديل من البيكر بحث — بيلغي الشيبس
   closeModelPicker();
   renderCatalog();
   var card = document.querySelector('.mcard[data-m="' + index + '"]');
@@ -1826,7 +1814,6 @@ function toggleNumPad() {
 function padKey(k) {
   var q = $('q');
   if (!q) return;
-  if (k !== 'done') CHIP_SEL = null; // الكتابة بتلغي اختيار الشيبس
   if (k === 'clear') q.value = '';
   else if (k === 'back') q.value = q.value.slice(0, -1);
   else if (k === 'done') { var pad = $('numPad'); if (pad) pad.classList.remove('open'); return; }
@@ -1843,53 +1830,15 @@ function isGroupCollapsed(key, q) {
 }
 function toggleCatalogGroup(key) {
   COLLAPSED[key] = isGroupCollapsed(key, '') ? false : true;
-  CHIP_SEL = null; // الفرد اليدوي بيلغي اختيار الشيبس
   renderCatalog();
 }
-/* ===== شريط علوي v3 + شيبس الأسعار =====
+/* ===== الشريط العلوي: بحث =====
  * دوسة على بحث الشريط العلوي بتودّي للكتالوج وتفتح لوحة المفاتيح —
- * نفس سلوك خانة البحث القديمة (كيبورد النظام مبيفتحش أبداً).
- * الشيبس بتعرض مجموعات السعر الحقيقية اللي في الكتالوج (مش أسعار ثابتة)
- * وبتفرد المجموعة اللي اتداس عليها بنفس حالة COLLAPSED بتاعة سطور المجموعات. */
-var CHIP_SEL = null; // المجموعة المختارة بالشيبس؛ null يعني مفيش شيبس مختارة (بحث أو فرد يدوي)
-var CHIP_ICONS = ['🩴', '🥿', '👟', '🥾'];
-var CHIP_BGS = ['#DCE9F8', '#FDEFC9', '#E4E0F8', '#FBEAEA'];
+ * نفس سلوك خانة البحث القديمة (كيبورد النظام مبيفتحش أبداً). */
 function topSearchTap() {
   scrollToCatalog();
   var pad = $('numPad');
   if (pad) pad.classList.add('open');
-}
-function setChipGroups(key) {
-  var map = {};
-  modelPickerGroups().forEach(function (gr) { map[String(gr.price)] = (key !== 'all' && String(gr.price) !== key); });
-  map['unpriced'] = (key !== 'all' && key !== 'unpriced');
-  COLLAPSED = map;
-}
-function selectPriceChip(key) {
-  CHIP_SEL = key;
-  var q = $('q');
-  if (q) q.value = ''; // الشيبس تصفّح بالسعر — بتمسح أي بحث
-  setChipGroups(key);
-  renderCatalog();
-  scrollToCatalog();
-}
-function priceChipHtml(key, icon, bg, label, sub) {
-  return '<button type="button" class="price-chip' + (CHIP_SEL === key ? ' on' : '') + '" data-chip="' + key + '" onclick="selectPriceChip(\'' + key + '\')">' +
-    '<span class="price-chip-ico" style="background:' + bg + '">' + icon + '</span>' +
-    '<span class="price-chip-txt"><b>' + label + '</b><small>' + sub + '</small></span></button>';
-}
-function renderPriceChips() {
-  var host = $('priceChips');
-  if (!host) return;
-  var groups = modelPickerGroups();
-  var unpricedCount = CATALOG.filter(function (m) { return !(num(m.price) > 0); }).length;
-  var h = priceChipHtml('all', '🧺', '#F3E3B0', 'الكل', 'كل الموديلات');
-  groups.forEach(function (gr, i) {
-    h += priceChipHtml(String(gr.price), CHIP_ICONS[i % CHIP_ICONS.length], CHIP_BGS[i % CHIP_BGS.length],
-      gr.price.toLocaleString('ar-EG') + ' جنيه', 'سعر الزوج');
-  });
-  if (unpricedCount) h += priceChipHtml('unpriced', '🏷️', '#EFE9D8', 'بدون سعر', 'مش متاح');
-  host.innerHTML = h;
 }
 function renderCatalog() {
   var q = ($('q').value || '').trim();
@@ -1912,7 +1861,6 @@ function renderCatalog() {
       (collapsedU ? '' : '<div class="reel-grid">' + unpriced.map(modelCardHtml).join('') + '</div>') + '</div>';
   }
   g.innerHTML = html;
-  renderPriceChips();
   /* شارة «الأكثر طلباً» على أول كارت في الجريد — زي معاينة الكلاي v3 */
   var firstCard = g.querySelector('.mcard');
   if (firstCard) {
