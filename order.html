@@ -341,12 +341,14 @@ header{background:rgba(255,243,214,.94);color:var(--ink);border-color:rgba(255,2
 main{max-width:720px}
 .card,.pick-tab,.cat-card,.group-card,.dash-hero,.qa-btn,.item-card,.order-row,.kanban-card,.alert-card{background:var(--card);color:var(--ink);border-color:rgba(255,255,255,.6);box-shadow:var(--sh-raised)}
 .card{border-radius:24px}
-/* هيرو مضغوط فوق الكتالوج — قصير عشان ميزحش شغل الصفحة لتحت */
-.clay-hero{display:flex;flex-direction:column;gap:8px;border-radius:24px;padding:12px 14px;margin:0 0 12px;background:linear-gradient(150deg,#FFFDF4,#FFEFC0);border:1px solid rgba(255,255,255,.65);box-shadow:var(--sh-raised)}
-.clay-hero-txt b{display:block;font-size:16px;color:#3B2F23}
-.clay-hero-txt span{font-size:13px;color:var(--muted)}
-.clay-hero-btns{display:flex;gap:8px}
-.clay-hero-cta{flex:1;min-height:44px;padding:10px 12px;font-size:14px}
+/* هيرو كبير زي معاينة الكلاي v3 — بانر كريمي بعنوان ووصف وزرّين */
+.clay-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;border-radius:24px;padding:20px 16px 18px;margin:0 0 16px;background:linear-gradient(150deg,#FFFDF4,#FFEFC0);border:1px solid rgba(255,255,255,.65);box-shadow:var(--sh-raised)}
+.clay-hero-badge{display:inline-block;background:var(--grad);color:#3B2F23;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;box-shadow:var(--sh-sm)}
+.clay-hero-title{font-size:28px;line-height:1.3;font-weight:800;color:#3B2F23}
+.clay-hero-title span{display:block;color:#2B6CB0}
+.clay-hero-desc{font-size:14px;line-height:1.75;color:var(--muted);max-width:560px}
+.clay-hero-btns{display:flex;gap:10px;justify-content:center;width:100%;flex-wrap:wrap}
+.clay-hero-cta{flex:1;max-width:220px;min-height:48px;padding:10px 12px;font-size:14px;white-space:nowrap}
 .ui-icon{width:19px;height:19px;vertical-align:-4px;margin-inline-end:7px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.empty-icon{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #catalogCard{padding:8px 14px 14px;background:transparent;border:0;box-shadow:none}#catalogCard>h2{font-size:16px;color:var(--ink)}#catalogCard>.hint{color:var(--muted)}
 .model-heading{display:flex;flex-direction:column;align-items:stretch;gap:2px}.model-title-stock{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.model-title-stock .mname{min-width:0;flex:1}.mprice{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;flex-wrap:wrap}.mprice .price-pair{display:inline-flex;align-items:baseline;gap:5px}.mprice .price-pair .mp-big{font-size:19px;font-weight:700;color:#8A5A12}.mprice .price-pair small{font-size:14px;color:var(--muted);font-weight:600}.mstock-total{font-size:12px;white-space:nowrap;color:var(--muted);font-weight:600}.mstock-total b{color:var(--muted);font-weight:700}.mstock-total .stk-pos{color:#2E9E6B!important;font-weight:700}.mstock-total .stk-neg{color:#D64545!important;font-weight:700}
@@ -439,14 +441,55 @@ button.cat-group-head{width:100%;background:none;border:0;cursor:pointer;font-fa
 .num-key.wide{grid-column:span 2;font-size:15px}
 @media(min-width:480px){.picker-overlay{align-items:center}.model-picker{max-height:80vh}}
 
+/* ===== v3 layout — نفس رصة معاينة الكلاي v3: شريط علوي + شيبس أسعار + شارة الأكثر طلباً ===== */
+header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.topbar{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto;background:linear-gradient(150deg,#FFFDF4,#FFEFC0);border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:8px 10px;box-shadow:var(--sh-raised)}
+.topbar-logo{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.6);border-radius:14px;background:var(--grad);color:#3B2F23;font-size:22px;font-weight:800;box-shadow:inset 2px 2px 4px rgba(255,255,255,.65),inset -2px -2px 4px rgba(160,90,10,.28),4px 6px 12px rgba(23,68,140,.2)}
+.topbar-logo:active{box-shadow:var(--sh-inset)}
+.topbar-brand{flex:none;font-size:19px;font-weight:800;color:#3B2F23;white-space:nowrap}
+.topbar-search{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:#FFFDF4;border:1px solid #E7D3A4;border-radius:999px;padding:0 12px;min-height:44px;box-shadow:var(--sh-inset)}
+.topbar-search-icon{flex:none;width:18px;height:18px;color:#8A5A12}
+.topbar-search input{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;border-radius:999px;min-height:42px;padding:0 2px;font-size:14px}
+.topbar-search input:focus{outline:0}
+.topbar-cart{position:relative;flex:none;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.6);border-radius:16px;background:linear-gradient(135deg,#5B9BE8,#3E7ED2);color:#FFFFFF;box-shadow:inset 2px 2px 4px rgba(255,255,255,.5),inset -2px -2px 4px rgba(20,60,120,.3),6px 8px 16px rgba(23,68,140,.25)}
+.topbar-cart:active{box-shadow:var(--sh-inset)}
+.topbar-cart svg{width:22px;height:22px}
+.topbar-cart-badge{position:absolute;top:-6px;inset-inline-start:-6px;min-width:22px;height:22px;padding:0 5px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--grad);color:#3B2F23;font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,.7);box-shadow:0 3px 8px rgba(23,68,140,.25)}
+/* عنوان قسم الموديلات — أبيض على الخلفية الزرقا زي المعاينة */
+#catalogCard .cat-sec-title{font-size:22px;font-weight:800;color:#FFFFFF;text-align:center}
+#catalogCard .cat-sec-sub{font-size:13px;color:rgba(255,255,255,.88);text-align:center;margin:2px 0 12px}
+/* البحث بقى في الشريط العلوي — خانة البحث القديمة جوه الكارت مخفية بس موجودة في الـ DOM عشان لوحة المفاتيح والمنطق زي ما هما */
+#catalogCard .toolbar{display:none}
+/* شيبس مجموعات السعر — أيقونة حذاء فوق السعر، زي المعاينة */
+.price-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.price-chips::-webkit-scrollbar{display:none}
+.price-chip{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.6);border-radius:18px;background:#FFFDF4;color:#3B2F23;padding:8px 2px;box-shadow:var(--sh-sm);font-family:inherit}
+.price-chip.on{background:var(--grad);box-shadow:inset 2px 2px 4px rgba(255,255,255,.6),inset -2px -2px 4px rgba(160,90,10,.3),6px 8px 16px rgba(23,68,140,.25);outline:2px solid #FF9E2C;outline-offset:1px}
+.price-chip-ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;line-height:1}
+.price-chip-txt{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.35}
+.price-chip-txt b{font-size:12px;white-space:nowrap}
+.price-chip-txt small{font-size:10px;color:var(--muted);white-space:nowrap}
+.price-chip.on .price-chip-txt small{color:rgba(59,47,35,.75)}
+/* شارة الأكثر طلباً على أول كارت في الجريد */
+.mcard{position:relative}
+.best-badge{position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:var(--grad);color:#3B2F23;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(23,68,140,.25)}
+
 </style>
 </head>
 <body>
 <header>
-  <div class="hd-row"><div class="hd-title">
-    <h1>صفحة الطلبات</h1>
-    <div class="hd-sub">تسجيل أوردر جديد — ورشة آل هاشم</div>
-  </div><button type="button" class="hd-orders-btn" onclick="scrollToOrders()">الأوردرات القديمة</button></div>
+  <div class="topbar">
+    <button type="button" class="topbar-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="آل هاشم">هـ</button>
+    <span class="topbar-brand">آل هاشم</span>
+    <div class="topbar-search">
+      <svg class="topbar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="topQ" placeholder="دوّر برقم الموديل أو…" autocomplete="off" readonly inputmode="none" onclick="topSearchTap()">
+    </div>
+    <button type="button" class="topbar-cart" onclick="openSheet()" aria-label="السلة">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="topbar-cart-badge" id="topCartBadge">0</span>
+    </button>
+  </div>
 </header>
 <main>
   <div id="errBanner" class="banner err" style="display:none"></div>
@@ -454,16 +497,20 @@ button.cat-group-head{width:100%;background:none;border:0;cursor:pointer;font-fa
 
   <div id="appView" style="display:none">
     <section class="clay-hero" id="clayHero">
-      <div class="clay-hero-txt"><b>أوردر جديد؟ اختار الموديل واللون والكمية</b><span>الدستة = 10 أزواج · والسعر المعروض سعر بيع الزوج</span></div>
+      <span class="clay-hero-badge">ورشة آل هاشم</span>
+      <h2 class="clay-hero-title">صفحة الطلبات<span>بشكل الطين الناعم</span></h2>
+      <p class="clay-hero-desc">اختار الموديل، ودوس على كذا لون مع بعض، وحدد الكمية مرة واحدة — هتتطبق على كل لون. يعني نص دستة من ٣ ألوان = كل لون نص دستة. الدستة ١٠ أزواج.</p>
       <div class="clay-hero-btns">
         <button type="button" class="btn btn-pri clay-hero-cta" onclick="scrollToCatalog()">ابدأ الطلب</button>
-        <button type="button" class="btn btn-ghost clay-hero-cta" onclick="scrollToOrders()">الأوردرات القديمة</button>
+        <button type="button" class="btn btn-ghost clay-hero-cta" onclick="scrollToOrders()"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6M8 9h8M8 13h8M8 17h5"/></svg>الأوردرات القديمة</button>
       </div>
     </section>
     <div id="gridStep">
     <!-- 1. اختيار الموديل -->
     <section class="card" id="catalogCard">
-      <h2>اختيار الموديل واللون والكمية</h2>
+      <h2 class="cat-sec-title">الموديلات حسب السعر</h2>
+      <p class="cat-sec-sub">السعر سعر الزوج — وتقدر تختار كذا لون للموديل الواحد</p>
+      <div id="priceChips" class="price-chips" role="group" aria-label="الموديلات حسب السعر"></div>
       <div class="toolbar"><div class="model-search"><input type="text" id="q" placeholder="ابحث برقم الموديل (K178) أو بالسعر (65)..." autocomplete="off" readonly inputmode="none"><svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
       <div class="num-pad" id="numPad" aria-label="لوحة مفاتيح البحث">
         <div class="num-pad-row">
@@ -1741,6 +1788,7 @@ function selectPickerModel(index) {
   var m = CATALOG[index];
   if (!m) return;
   $('q').value = m.model || m.name || '';
+  CHIP_SEL = null; // اختيار موديل من البيكر بحث — بيلغي الشيبس
   closeModelPicker();
   renderCatalog();
   var card = document.querySelector('.mcard[data-m="' + index + '"]');
@@ -1778,6 +1826,7 @@ function toggleNumPad() {
 function padKey(k) {
   var q = $('q');
   if (!q) return;
+  if (k !== 'done') CHIP_SEL = null; // الكتابة بتلغي اختيار الشيبس
   if (k === 'clear') q.value = '';
   else if (k === 'back') q.value = q.value.slice(0, -1);
   else if (k === 'done') { var pad = $('numPad'); if (pad) pad.classList.remove('open'); return; }
@@ -1794,10 +1843,57 @@ function isGroupCollapsed(key, q) {
 }
 function toggleCatalogGroup(key) {
   COLLAPSED[key] = isGroupCollapsed(key, '') ? false : true;
+  CHIP_SEL = null; // الفرد اليدوي بيلغي اختيار الشيبس
   renderCatalog();
+}
+/* ===== شريط علوي v3 + شيبس الأسعار =====
+ * دوسة على بحث الشريط العلوي بتودّي للكتالوج وتفتح لوحة المفاتيح —
+ * نفس سلوك خانة البحث القديمة (كيبورد النظام مبيفتحش أبداً).
+ * الشيبس بتعرض مجموعات السعر الحقيقية اللي في الكتالوج (مش أسعار ثابتة)
+ * وبتفرد المجموعة اللي اتداس عليها بنفس حالة COLLAPSED بتاعة سطور المجموعات. */
+var CHIP_SEL = null; // المجموعة المختارة بالشيبس؛ null يعني مفيش شيبس مختارة (بحث أو فرد يدوي)
+var CHIP_ICONS = ['🩴', '🥿', '👟', '🥾'];
+var CHIP_BGS = ['#DCE9F8', '#FDEFC9', '#E4E0F8', '#FBEAEA'];
+function topSearchTap() {
+  scrollToCatalog();
+  var pad = $('numPad');
+  if (pad) pad.classList.add('open');
+}
+function setChipGroups(key) {
+  var map = {};
+  modelPickerGroups().forEach(function (gr) { map[String(gr.price)] = (key !== 'all' && String(gr.price) !== key); });
+  map['unpriced'] = (key !== 'all' && key !== 'unpriced');
+  COLLAPSED = map;
+}
+function selectPriceChip(key) {
+  CHIP_SEL = key;
+  var q = $('q');
+  if (q) q.value = ''; // الشيبس تصفّح بالسعر — بتمسح أي بحث
+  setChipGroups(key);
+  renderCatalog();
+  scrollToCatalog();
+}
+function priceChipHtml(key, icon, bg, label, sub) {
+  return '<button type="button" class="price-chip' + (CHIP_SEL === key ? ' on' : '') + '" data-chip="' + key + '" onclick="selectPriceChip(\'' + key + '\')">' +
+    '<span class="price-chip-ico" style="background:' + bg + '">' + icon + '</span>' +
+    '<span class="price-chip-txt"><b>' + label + '</b><small>' + sub + '</small></span></button>';
+}
+function renderPriceChips() {
+  var host = $('priceChips');
+  if (!host) return;
+  var groups = modelPickerGroups();
+  var unpricedCount = CATALOG.filter(function (m) { return !(num(m.price) > 0); }).length;
+  var h = priceChipHtml('all', '🧺', '#F3E3B0', 'الكل', 'كل الموديلات');
+  groups.forEach(function (gr, i) {
+    h += priceChipHtml(String(gr.price), CHIP_ICONS[i % CHIP_ICONS.length], CHIP_BGS[i % CHIP_BGS.length],
+      gr.price.toLocaleString('ar-EG') + ' جنيه', 'سعر الزوج');
+  });
+  if (unpricedCount) h += priceChipHtml('unpriced', '🏷️', '#EFE9D8', 'بدون سعر', 'مش متاح');
+  host.innerHTML = h;
 }
 function renderCatalog() {
   var q = ($('q').value || '').trim();
+  var tq = $('topQ'); if (tq) tq.value = q; // خانة بحث الشريط العلوي مراية لنفس البحث
   var g = $('catalogGrid');
   var html = '';
   modelPickerGroups().forEach(function (group) {
@@ -1816,6 +1912,15 @@ function renderCatalog() {
       (collapsedU ? '' : '<div class="reel-grid">' + unpriced.map(modelCardHtml).join('') + '</div>') + '</div>';
   }
   g.innerHTML = html;
+  renderPriceChips();
+  /* شارة «الأكثر طلباً» على أول كارت في الجريد — زي معاينة الكلاي v3 */
+  var firstCard = g.querySelector('.mcard');
+  if (firstCard) {
+    var bdg = document.createElement('span');
+    bdg.className = 'best-badge';
+    bdg.textContent = 'الأكثر طلباً';
+    firstCard.insertBefore(bdg, firstCard.firstChild);
+  }
   $('emptyCat').style.display = html ? 'none' : 'block';
 }
 
@@ -2136,6 +2241,8 @@ function updatePayTotals() {
   if (cb) cb.textContent = 'الإجمالي: ' + fmtMoney(c.total) + ' • ' + fmtNum(c.pairs) + ' زوج';
   var bd = $('cartBadge');
   if (bd) bd.textContent = fmtNum(CART.length);
+  var tb = $('topCartBadge'); // شارة السلة في الشريط العلوي مراية لشارة السلة اللي تحت
+  if (tb) tb.textContent = fmtNum(CART.length);
 }
 function updateSticky() { updatePayTotals(); }
 
