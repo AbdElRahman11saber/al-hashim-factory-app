@@ -2446,6 +2446,13 @@ function newOrder() {
    لا تُستخدم كلمة "موديل" مع رقم نهائياً. السطور مرتبة حسب السعر من الأصغر للأكبر. */
 /* نقص الورشة: بند موديله مش بالطلب وكميته أكبر من المتاح للون ده —
    يعني الموديل هيروح بالسالب والورشة لازم تصنعه. */
+function colorStockPairs(m, color) {
+  if (!m || !m.colors) return null;
+  for (var i = 0; i < m.colors.length; i++) {
+    if (m.colors[i].color === color) return m.colors[i].stock;
+  }
+  return null;
+}
 function workshopShort(l) {
   if (!l || isOnDemandModel(l.model)) return false;
   var m = null;
