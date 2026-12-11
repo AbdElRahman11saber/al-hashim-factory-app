@@ -334,7 +334,7 @@ textarea.inv-in{resize:vertical;min-height:44px}
    مفيش مكتبات جديدة — CSS بس، والموقع يفضل خفيف. */
 :root{--dark:#2C4A6B;--dark2:#2C4A6B;--bg:#4A90E2;--card:#FFF3D6;--ink:#3B2F23;--muted:rgba(90,66,32,.62);--line:#E7D3A4;--green:#2E9E6B;--red:#D64545;--amber:#D98A1F;--blue:#2B6CB0;--radius:24px;--accent:#FFB340;--accent2:#F08A1D;--grad:linear-gradient(135deg,#FFC65C,#FF9E2C);--sh-raised:10px 14px 28px rgba(23,68,140,.30),inset 2px 2px 6px rgba(255,255,255,.75),inset -2px -2px 6px rgba(190,140,50,.16);--sh-inset:inset 3px 3px 8px rgba(120,80,20,.16),inset -3px -3px 8px rgba(255,255,255,.8);--sh-sm:6px 8px 18px rgba(23,68,140,.22),inset 1px 1px 3px rgba(255,255,255,.7)}
 html,body{background:#4A90E2;color:var(--ink)}
-body{background:radial-gradient(120% 42% at 85% -4%,rgba(255,255,255,.28),transparent 60%),radial-gradient(90% 38% at 8% 22%,rgba(255,255,255,.14),transparent 62%),linear-gradient(168deg,#5B9BE8 0%,#4A90E2 45%,#3E7ED2 100%);background-attachment:fixed;color:var(--ink);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body{background:radial-gradient(120% 42% at 85% -4%,rgba(255,255,255,.28),transparent 60%),radial-gradient(90% 38% at 8% 22%,rgba(255,255,255,.14),transparent 62%),linear-gradient(168deg,#5B9BE8 0%,#4A90E2 45%,#3E7ED2 100%);color:var(--ink);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 header{background:rgba(255,243,214,.94);color:var(--ink);border-color:rgba(255,255,255,.6);backdrop-filter:blur(16px);box-shadow:0 6px 18px rgba(23,68,140,.18)}
 .hd-orders-btn{flex:none;border:1px solid rgba(255,255,255,.7);background:linear-gradient(135deg,#FFFDF4,#FFEFC0);color:#3B2F23;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:800;box-shadow:inset 2px 2px 4px rgba(255,255,255,.85),inset -2px -2px 4px rgba(190,140,50,.18),4px 6px 12px rgba(23,68,140,.2);white-space:nowrap}
 .hd-orders-btn:active{box-shadow:var(--sh-inset)}
@@ -361,7 +361,7 @@ input:focus,select:focus,textarea:focus{outline:0;outline:2px solid #FF9E2C;outl
 .btn-ghost,.icon-btn,.mini-btn,.qty-btn,.mqty button{background:#FFFDF4;color:#3B2F23;border-color:#E7D3A4;box-shadow:var(--sh-sm)}
 .btn-danger{background:#FBEAEA;color:#D64545;box-shadow:var(--sh-sm)}
 .cat-card.on{outline:2px solid #FF9E2C;outline-offset:1px}
-.reel-grid{grid-template-columns:1fr;gap:16px}.mcard{background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:10px;box-shadow:var(--sh-raised);color:var(--ink);overflow:hidden}.mcard.open{border-color:#FF9E2C;box-shadow:0 22px 44px rgba(23,68,140,.32),0 0 0 1px rgba(255,158,44,.35),inset 2px 2px 6px rgba(255,255,255,.75)}
+.reel-grid{grid-template-columns:1fr;gap:16px}.mcard{background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:10px;box-shadow:var(--sh-raised);color:var(--ink);overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 460px}.mcard.open{border-color:#FF9E2C;box-shadow:0 22px 44px rgba(23,68,140,.32),0 0 0 1px rgba(255,158,44,.35),inset 2px 2px 6px rgba(255,255,255,.75)}
 .mphoto-wrap{width:min(100%,320px);height:190px;margin:10px auto 0;border-radius:20px;background:#FFFFFF;overflow:hidden;box-shadow:var(--sh-inset)}.mcard img.mphoto{width:100%;height:190px;object-fit:contain;background:#FFFFFF}.mname,.mname .mcolor,.mprice,.mstock,.mqty b{color:var(--ink)}.mname{font-size:16px}.mname .mcolor{font-size:14px}.mname .mcolor,.mprice .mp-small{color:var(--muted)}.mprice{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;flex-wrap:wrap}.price-pair{display:inline-flex;align-items:baseline;gap:5px}.price-pair .mp-big{font-size:19px;font-weight:700;color:#8A5A12}.price-pair small{font-size:14px;color:var(--muted);font-weight:600}.mcard .mstock{font-size:14px;color:var(--muted)}.mcard .mstock .stk-pos{color:#2E9E6B;font-weight:600}.mcard .mstock .stk-neg{color:#D64545;font-weight:600}.mcolors{gap:8px}.cdot{background:#FFFDF4;color:#3B2F23;border-color:#E7D3A4;font-size:14px;padding:7px 11px;box-shadow:var(--sh-sm)}.cdot.sel{background:var(--grad);border-color:#E8912D;color:#3B2F23;box-shadow:inset 2px 2px 4px rgba(255,255,255,.6),inset -2px -2px 4px rgba(160,90,10,.3)}.mcolor-stock{flex:0 1 auto;width:auto;padding:0;margin:0;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600;text-align:right;white-space:nowrap}.mqty button{border-radius:50%}.mqty b{font-size:14px}.madd{background:var(--grad);color:#3B2F23;border-radius:999px;box-shadow:inset 2px 2px 4px rgba(255,255,255,.65),inset -2px -2px 4px rgba(160,90,10,.28),6px 8px 16px rgba(23,68,140,.25);font-size:16px}.madd:active{box-shadow:var(--sh-inset)}.madd.done{background:#3E7ED2;color:#FFFFFF}
 .model-search{position:relative;flex:1;min-width:0}.model-search input{padding-inline-start:44px}.model-search .picker-chevron{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:#8A5A12;pointer-events:none}.mcolors .mcolor-stock{order:10;margin-inline-start:4px;align-self:center}.mphoto-wrap::after{border-radius:20px}.cat-noimg,.picker-noimg,.pick-noimg,.cart-noimg{background:#FFFDF4!important;color:var(--muted);border-color:#E7D3A4}
 .badge,.badge-order,.b-green,.b-amber,.b-blue,.b-indigo,.b-slate,.st-pill{color:#3B2F23}.b-green{background:#DDF2E4;color:#1F6B43}.b-amber{background:#FDEFC9;color:#8A5A12}.b-blue{background:#DCE9F8;color:#24507E}.b-indigo{background:#E4E0F8;color:#4A3F8A}.b-slate{background:#EFE9D8;color:#5A4A2F}.b-red,.btn-danger,.btn-danger-solid{background:#FBEAEA;color:#D64545}
@@ -426,13 +426,7 @@ input:focus,select:focus,textarea:focus{outline:0;outline:2px solid #FF9E2C;outl
 .picker-model-photo-fallback{width:100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#FFF3D6;color:rgba(90,66,32,.5);font-size:10px}
 .picker-model-code{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picker-empty{text-align:center;color:rgba(90,66,32,.62);padding:24px 10px}
-/* مجموعات السعر المفرودة في الجريد + لوحة مفاتيح رقمية على الشاشة */
-.cat-group{margin-bottom:18px}
-.cat-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 4px 8px}
-button.cat-group-head{width:100%;background:none;border:0;cursor:pointer;font-family:inherit;text-align:right}
-.cat-group-chev{font-size:15px;color:#8A5A12;flex:none}
-.cat-group-price{font-size:17px;font-weight:800;color:#8A5A12;white-space:nowrap}
-.cat-group-count{font-size:12px;color:rgba(90,66,32,.62);white-space:nowrap}
+/* لوحة مفاتيح رقمية على الشاشة */
 .num-pad{display:none;margin-top:10px;border:1px solid #E7D3A4;border-radius:20px;background:rgba(255,255,255,.45);padding:10px}
 .num-pad.open{display:block}
 .num-pad-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -460,6 +454,16 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
 #catalogCard .cat-sec-sub{font-size:13px;color:rgba(255,255,255,.88);text-align:center;margin:2px 0 12px}
 /* البحث بقى في الشريط العلوي — خانة البحث القديمة جوه الكارت مخفية بس موجودة في الـ DOM عشان لوحة المفاتيح والمنطق زي ما هما */
 #catalogCard .toolbar{display:none}
+/* شيبس مجموعات السعر — أيقونة حذاء فوق السعر، زي المعاينة */
+.price-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.price-chips::-webkit-scrollbar{display:none}
+.price-chip{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.6);border-radius:18px;background:#FFFDF4;color:#3B2F23;padding:8px 2px;box-shadow:var(--sh-sm);font-family:inherit}
+.price-chip.on{background:var(--grad);box-shadow:inset 2px 2px 4px rgba(255,255,255,.6),inset -2px -2px 4px rgba(160,90,10,.3),6px 8px 16px rgba(23,68,140,.25);outline:2px solid #FF9E2C;outline-offset:1px}
+.price-chip-ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;line-height:1}
+.price-chip-txt{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.35}
+.price-chip-txt b{font-size:12px;white-space:nowrap}
+.price-chip-txt small{font-size:10px;color:var(--muted);white-space:nowrap}
+.price-chip.on .price-chip-txt small{color:rgba(59,47,35,.75)}
 /* شارة الأكثر طلباً على أول كارت في الجريد */
 .mcard{position:relative}
 .best-badge{position:absolute;top:10px;inset-inline-start:10px;z-index:2;background:var(--grad);color:#3B2F23;font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:0 4px 10px rgba(23,68,140,.25)}
@@ -500,6 +504,7 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
     <section class="card" id="catalogCard">
       <h2 class="cat-sec-title">الموديلات حسب السعر</h2>
       <p class="cat-sec-sub">السعر سعر الزوج — وتقدر تختار كذا لون للموديل الواحد</p>
+      <div id="priceChips" class="price-chips" role="group" aria-label="الموديلات حسب السعر"></div>
       <div class="toolbar"><div class="model-search"><input type="text" id="q" placeholder="ابحث برقم الموديل (K178) أو بالسعر (65)..." autocomplete="off" readonly inputmode="none"><svg class="picker-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
       <div class="num-pad" id="numPad" aria-label="لوحة مفاتيح البحث">
         <div class="num-pad-row">
@@ -647,7 +652,7 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
       <button class="btn btn-ghost" id="dlImgBtn" onclick="downloadInvoiceImage()">⬇ تحميل الفاتورة كصورة</button>
       <button class="btn btn-ghost" id="backInvBtn" onclick="backFromInvoice()">← رجوع</button>
     </div>
-    <div class="inv-edit-note"> التعديل هنا للفاتورة المطبوعة فقط — الأوردر المحفوظ في المخزن مش بيتغير، ولو قفلت الفاتورة وفتحتها تاني هترجع زي ما اتحفظت.</div>
+    <div class="inv-edit-note"> التعديل هنا بيتسجّل على الأوردر نفسه — العنوان وبيانات العميل بيتحدثوا في المخزن، والكميات والأسعار للطباعة بس.</div>
     <div class="inv-actions row" id="invEditActions" style="display:none;margin-bottom:12px">
       <button class="btn btn-pri grow" onclick="saveInvEdit()"> حفظ التعديلات</button>
       <button class="btn btn-ghost grow" onclick="cancelInvEdit()">إلغاء</button>
@@ -1381,7 +1386,6 @@ var OPEN_IDX = -1; // فهرس الموديل في CATALOG اللي ألوانه
 var CARD_COLOR = {}; // {modelCode: colorName}
 var CARD_QTY = {}; // {modelCode: dozens} — كمية الكارت الحالية، الافتراضي 1 دستة، خطوة نص دستة، أقل حاجة نص دستة
 var CARD_SELS = {}; // {modelCode: [colorName, ...]} — الألوان المختارة على الكارت بالترتيب، الافتراضي أول لون متاح
-var COLLAPSED = {}; // {groupKey: false} — المجموعات المفتوحة صراحةً بدوسة المستخدم؛ أي مجموعة مش متسجلة هنا مقفولة افتراضياً، المفتاح سعر المجموعة أو 'unpriced'
 function cardQty(m) { var q = num(CARD_QTY[m.model]); return q > 0 ? q : 1; }
 var ORDERS_DATA = null; // نتيجة read المؤمّنة {orders, lines, settings, ...}
 var ORDERS_FILTER = 'today';
@@ -1777,14 +1781,16 @@ function selectPickerModel(index) {
   var m = CATALOG[index];
   if (!m) return;
   $('q').value = m.model || m.name || '';
+  CHIP_SEL = null; // اختيار موديل من البيكر بحث — بيلغي الشيبس
   closeModelPicker();
-  renderCatalog();
-  var card = document.querySelector('.mcard[data-m="' + index + '"]');
-  if (card) {
-    OPEN_IDX = index;
-    document.querySelectorAll('.mcard').forEach(function (c) { c.classList.toggle('open', parseInt(c.getAttribute('data-m'), 10) === index); });
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
+  renderCatalog(function () {
+    var card = document.querySelector('.mcard[data-m="' + index + '"]');
+    if (card) {
+      OPEN_IDX = index;
+      document.querySelectorAll('.mcard').forEach(function (c) { c.classList.toggle('open', parseInt(c.getAttribute('data-m'), 10) === index); });
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
 }
 /* ===== بحث الموديلات: برقم الموديل أو بالسعر أو بالاسم =====
  * normQ بتوحّد الأرقام العربية واللاتينية وبتتجاهل حالة الحروف.
@@ -1811,6 +1817,13 @@ function toggleNumPad() {
   var pad = $('numPad');
   if (pad) pad.classList.toggle('open');
 }
+/* ===== تأخير إعادة رسم الجريد بعد الكتابة — عشان كل دوسة على لوحة
+   المفاتيح متعيدش رسم كل الكروت والصور من الأول (ده كان سبب التهنيج) */
+var __catTimer = null;
+function renderCatalogSoon(ms) {
+  clearTimeout(__catTimer);
+  __catTimer = setTimeout(renderCatalog, ms || 120);
+}
 function padKey(k) {
   var q = $('q');
   if (!q) return;
@@ -1818,19 +1831,40 @@ function padKey(k) {
   else if (k === 'back') q.value = q.value.slice(0, -1);
   else if (k === 'done') { var pad = $('numPad'); if (pad) pad.classList.remove('open'); return; }
   else if (q.value.length < 10) q.value += k;
-  renderCatalog();
+  if (k !== 'done') CHIP_SEL = null; // الكتابة بتلغي اختيار الشيبس
+  renderCatalogSoon();
 }
-/* الجريد: مجموعات السعر مقفولة افتراضياً — كل مجموعة بسطرها (سعر + عدد
-   + سهم) — والدوسة على سطر المجموعة بتفردها. مع بحث، المجموعات اللي
-   فيها نتائج مطابقة بتتفرد لوحدها عشان الكارت المطابق يبان. الكروت
-   بتترسم للمجموعات المفتوحة بس، فالصفحة أخف في الحركة. */
-function isGroupCollapsed(key, q) {
-  if (q) return false; // مع بحث: المجموعات المطابقة مفتوحة
-  return COLLAPSED[key] !== false; // مقفولة افتراضياً لحد ما المستخدم يفردها بدوسة
-}
-function toggleCatalogGroup(key) {
-  COLLAPSED[key] = isGroupCollapsed(key, '') ? false : true;
+/* ===== شيبس الأسعار — فلترة الجريد بالسعر =====
+ * الشيبس بتعرض مجموعات السعر الحقيقية اللي في الكتالوج (مش أسعار ثابتة)،
+ * والدوسة على شيبس بتفلتر الجريد على السعر ده بس؛ «الكل» بيعرض كل الموديلات.
+ * مفيش سطور مجموعات في الجريد — شيبس فوق، وكروت الموديلات تحتها على طول. */
+var CHIP_SEL = null; // السعر المختار بالشيبس؛ null يعني مفيش شيبس مختارة (بحث أو فرد يدوي)
+var CHIP_ICONS = ['🩴', '🥿', '👟', '🥾'];
+var CHIP_BGS = ['#DCE9F8', '#FDEFC9', '#E4E0F8', '#FBEAEA'];
+function selectPriceChip(key) {
+  CHIP_SEL = key;
+  var q = $('q');
+  if (q) q.value = ''; // الشيبس تصفّح بالسعر — بتمسح أي بحث
   renderCatalog();
+  scrollToCatalog();
+}
+function priceChipHtml(key, icon, bg, label, sub) {
+  return '<button type="button" class="price-chip' + (CHIP_SEL === key ? ' on' : '') + '" data-chip="' + key + '" onclick="selectPriceChip(\'' + key + '\')">' +
+    '<span class="price-chip-ico" style="background:' + bg + '">' + icon + '</span>' +
+    '<span class="price-chip-txt"><b>' + label + '</b><small>' + sub + '</small></span></button>';
+}
+function renderPriceChips() {
+  var host = $('priceChips');
+  if (!host) return;
+  var groups = modelPickerGroups();
+  var unpricedCount = CATALOG.filter(function (m) { return !(num(m.price) > 0); }).length;
+  var h = priceChipHtml('all', '🧺', '#F3E3B0', 'الكل', 'كل الموديلات');
+  groups.forEach(function (gr, i) {
+    h += priceChipHtml(String(gr.price), CHIP_ICONS[i % CHIP_ICONS.length], CHIP_BGS[i % CHIP_BGS.length],
+      gr.price.toLocaleString('ar-EG') + ' جنيه', 'سعر الزوج');
+  });
+  if (unpricedCount) h += priceChipHtml('unpriced', '🏷️', '#EFE9D8', 'بدون سعر', 'مش متاح');
+  host.innerHTML = h;
 }
 /* ===== الشريط العلوي: بحث =====
  * دوسة على بحث الشريط العلوي بتودّي للكتالوج وتفتح لوحة المفاتيح —
@@ -1840,36 +1874,70 @@ function topSearchTap() {
   var pad = $('numPad');
   if (pad) pad.classList.add('open');
 }
-function renderCatalog() {
+/* الجريد: شيبس الأسعار فوق، وكروت الموديلات تحتها في شبكة واحدة من غير
+   سطور مجموعات — الفلترة بالشيبس أو بالبحث، والكروت اللي برّه الشاشة
+   المتصفح بيتخطى رسمها (content-visibility) فالسكرول يفضل ناعم. */
+/* رسم الجريد على دفعات (10 كروت في المرة) — عشان رسم 74 كارت مرة واحدة
+   كان بيجمّد الصفحة 100–300ms في المهمة الواحدة (ده كان التهنيج).
+   أول دفعة بتترسم في نفس دوسة المستخدم، والباقي بيتكمل ورا بعض من غير
+   ما يوقف التمرير أو الدوسات. */
+var __catSeq = 0;
+var __catTimer = null;
+function renderCatalog(onDone) {
   var q = ($('q').value || '').trim();
   var tq = $('topQ'); if (tq) tq.value = q; // خانة بحث الشريط العلوي مراية لنفس البحث
   var g = $('catalogGrid');
-  var html = '';
-  modelPickerGroups().forEach(function (group) {
-    var models = group.models.filter(function (m) { return catalogMatch(m, q); });
-    if (!models.length) return;
-    models.sort(function (a, b) { return (modelOut(a) ? 1 : 0) - (modelOut(b) ? 1 : 0); });
-    var key = String(group.price);
-    var collapsed = isGroupCollapsed(key, q);
-    html += '<div class="cat-group"><button type="button" class="cat-group-head" onclick="toggleCatalogGroup(\'' + key + '\')"><span class="cat-group-price">' + fmtMoney(group.price) + ' / زوج</span><span class="cat-group-count">' + models.length + ' موديل</span><span class="cat-group-chev" aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span></button>' +
-      (collapsed ? '' : '<div class="reel-grid">' + models.map(modelCardHtml).join('') + '</div>') + '</div>';
+  var models = CATALOG.filter(function (m) {
+    if (CHIP_SEL && CHIP_SEL !== 'all') {
+      if (CHIP_SEL === 'unpriced') { if (num(m.price) > 0) return false; }
+      else if (String(num(m.price)) !== CHIP_SEL) return false;
+    }
+    return catalogMatch(m, q);
   });
-  var unpriced = CATALOG.filter(function (m) { return !(num(m.price) > 0) && catalogMatch(m, q); });
-  if (unpriced.length) {
-    var collapsedU = isGroupCollapsed('unpriced', q);
-    html += '<div class="cat-group"><button type="button" class="cat-group-head" onclick="toggleCatalogGroup(\'unpriced\')"><span class="cat-group-price">بدون سعر</span><span class="cat-group-count">' + unpriced.length + ' موديل</span><span class="cat-group-chev" aria-hidden="true">' + (collapsedU ? '▸' : '▾') + '</span></button>' +
-      (collapsedU ? '' : '<div class="reel-grid">' + unpriced.map(modelCardHtml).join('') + '</div>') + '</div>';
+  models.sort(function (a, b) {
+    var pa = num(a.price) > 0 ? num(a.price) : 1e9;
+    var pb = num(b.price) > 0 ? num(b.price) : 1e9;
+    if (pa !== pb) return pa - pb;
+    return (modelOut(a) ? 1 : 0) - (modelOut(b) ? 1 : 0);
+  });
+  renderPriceChips();
+  var seq = ++__catSeq;
+  if (__catTimer) { clearTimeout(__catTimer); __catTimer = null; }
+  var grid = document.createElement('div');
+  grid.className = 'reel-grid';
+  g.innerHTML = '';
+  g.appendChild(grid);
+  $('emptyCat').style.display = models.length ? 'none' : 'block';
+  var i = 0;
+  var CHUNK = 5; // دفعات صغيرة — كل دفعة ~25ms حتى على موبايل بطيء، فمفيش تجميد
+  function finish() {
+    __catTimer = null;
+    /* شارة «الأكثر طلباً» على أول كارت في الجريد — زي معاينة الكلاي v3 */
+    var firstCard = g.querySelector('.mcard');
+    if (firstCard) {
+      var bdg = document.createElement('span');
+      bdg.className = 'best-badge';
+      bdg.textContent = 'الأكثر طلباً';
+      firstCard.insertBefore(bdg, firstCard.firstChild);
+    }
+    if (onDone) onDone();
   }
-  g.innerHTML = html;
-  /* شارة «الأكثر طلباً» على أول كارت في الجريد — زي معاينة الكلاي v3 */
-  var firstCard = g.querySelector('.mcard');
-  if (firstCard) {
-    var bdg = document.createElement('span');
-    bdg.className = 'best-badge';
-    bdg.textContent = 'الأكثر طلباً';
-    firstCard.insertBefore(bdg, firstCard.firstChild);
+  function step() {
+    if (seq !== __catSeq) return; // رسم أجدد بدأ — وقّف الدفعات القديمة
+    var end = Math.min(i + CHUNK, models.length);
+    if (end > i) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = models.slice(i, end).map(modelCardHtml).join('');
+      while (tmp.firstChild) grid.appendChild(tmp.firstChild);
+      i = end;
+    }
+    if (i < models.length) {
+      __catTimer = setTimeout(step, 0);
+    } else {
+      finish();
+    }
   }
-  $('emptyCat').style.display = html ? 'none' : 'block';
+  step();
 }
 
 /* دوسة على كارت الموديل بتفتح ألوانه (وبتقفل أي كارت تاني مفتوح) — دوسة تانية بتقفله */
@@ -2667,6 +2735,15 @@ function invoiceModelLines(lines) {
    المطبوعة تفضل نضيفة من غير حبر زيادة.
    وضع التعديل (editing=true): حقول إدخال بدل النص — التعديل للفاتورة المطبوعة
    فقط، ومش بيكتب أي حاجة في الشيت ولا بيغيّر المخزون ولا الأوردر المحفوظ. */
+/* تفصيل العنوان للعرض في حقل التعديل — من غير تكرار المحافظة:
+   لو التفصيل فاضي والعنوان الكامل متخزن «محافظة — تفصيل»، بنشيل بادئة
+   المحافظة منه عشان الحقل يوري التفصيل بس. */
+function invAddrDetail(o) {
+  if (o.addr) return o.addr;
+  var a = o.address || '';
+  if (o.gov && a.indexOf(o.gov + ' — ') === 0) return a.slice((o.gov + ' — ').length);
+  return a;
+}
 function invoiceHtml(o, editing) {
   var ed = !!editing;
   var rows = (o.invRows && o.invRows.length) ? o.invRows : invoiceModelLines(o.lines);
@@ -2703,7 +2780,7 @@ function invoiceHtml(o, editing) {
   var addrRow;
   if (ed) {
     var govOpts = '<option value="">—</option>' + GOVS.map(function (g) { return '<option value="' + esc(g) + '"' + (g === o.gov ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('');
-    addrRow = '<div class="inv-box-r"><span>العنوان</span><select class="inv-in" style="flex:none;width:130px" onchange="invField(\'gov\',this.value)">' + govOpts + '</select><input class="inv-in" type="text" value="' + esc(o.addr || o.address || '') + '" oninput="invField(\'addr\',this.value)"></div>';
+    addrRow = '<div class="inv-box-r"><span>العنوان</span><select class="inv-in" style="flex:none;width:130px" onchange="invField(\'gov\',this.value)">' + govOpts + '</select><input class="inv-in" type="text" value="' + esc(invAddrDetail(o)) + '" oninput="invField(\'addr\',this.value)"></div>';
   } else {
     addrRow = '<div class="inv-box-r"><span>العنوان</span><b>' + esc(addrVal) + '</b></div>';
   }
@@ -2790,10 +2867,38 @@ function renderInvoice(o) {
   if (dl) dl.style.display = '';
   window.scrollTo(0, 0);
 }
-/* ===== وضع تعديل الفاتورة — للفاتورة المطبوعة فقط =====
-   التعديل بيغيّر نسخة العرض (INV_VIEW) وبس — مش بيكتب أي حاجة في الشيت
-   ولا بيغيّر المخزون ولا الأوردر المحفوظ. لو اتقفلت الفاتورة واتفتحت تاني،
-   بترجع زي ما اتحفظت أصلاً (INV_ORIG). */
+/* ===== وضع تعديل الفاتورة — التعديل بيتكتب على الأوردر نفسه =====
+   تعديل بيانات العميل والعنوان والخصم والعربون وطريقة الدفع بيتسجّل في
+   الشيت عن طريق updateOrder، وبتتحدث نسخ العرض المحلية (INV_ORIG و
+   SAVED_ORDER وقائمة الأوردرات) عشان إعادة الفتح والطباعة يورّوا الجديد.
+   تعديل بنود الأوردر (الكميات/الأسعار) لسه للطباعة بس — الشيت بيحسب
+   إجمالياته من البنود الأصلية، ومش بيتغير المخزون. */
+function invHeaderPayload(v) {
+  return {
+    customer: v.customer, phone1: v.phone, phone2: v.phone2 || '',
+    address: v.address, notes: v.notes || '', status: v.status || 'جديد',
+    method: v.method, shipping: (v.shipping === null || v.shipping === undefined) ? '' : v.shipping,
+    discount: v.discount || 0, deposit: v.deposit || 0, date: v.date
+  };
+}
+function syncSavedOrderFromInv(v) {
+  if (SAVED_ORDER && num(SAVED_ORDER.no) === num(v.no)) {
+    SAVED_ORDER.customer = v.customer; SAVED_ORDER.phone = v.phone; SAVED_ORDER.phone2 = v.phone2;
+    SAVED_ORDER.gov = v.gov; SAVED_ORDER.addr = v.addr; SAVED_ORDER.address = v.address;
+    SAVED_ORDER.notes = v.notes; SAVED_ORDER.method = v.method;
+    SAVED_ORDER.discount = v.discount; SAVED_ORDER.deposit = v.deposit;
+    SAVED_ORDER.subtotal = v.subtotal; SAVED_ORDER.total = v.total; SAVED_ORDER.remaining = v.remaining;
+  }
+  if (ORDERS_DATA && ORDERS_DATA.orders) {
+    var o = null;
+    ORDERS_DATA.orders.forEach(function (x) { if (num(x.no) === num(v.no)) o = x; });
+    if (o) {
+      o.customer = v.customer; o.phone1 = v.phone; o.phone2 = v.phone2; o.address = v.address;
+      o.notes = v.notes; o.method = v.method; o.status = v.status;
+      o.discount = v.discount; o.deposit = v.deposit; o.total = v.total; o.remaining = v.remaining;
+    }
+  }
+}
 function syncInvActions() {
   var eb = $('editInvBtn'), ea = $('invEditActions'), dl = $('dlImgBtn'), bk = $('backInvBtn');
   if (eb) eb.style.display = INV_EDITING ? 'none' : '';
@@ -2809,10 +2914,34 @@ function startInvEdit() {
 }
 function saveInvEdit() {
   if (!INV_VIEW) return;
+  var v = INV_VIEW;
+  if (!(v.customer || '').trim()) { toast('اكتب اسم العميل الأول.', true); return; }
+  /* وحّد العنوان من المحافظة + التفصيل زي ما بيعمل saveOrder — عشان
+     لو التفصيل كان فاضي أو فيه العنوان الكامل، ميتخزنش مكرر. */
+  v.addr = (v.addr || '').trim();
+  if (v.gov && v.addr.indexOf(v.gov + ' — ') === 0) v.addr = v.addr.slice((v.gov + ' — ').length).trim();
+  v.address = v.gov ? (v.gov + ' — ' + v.addr) : v.addr;
+  v.customer = (v.customer || '').trim();
   INV_EDITING = false;
   syncInvActions();
-  $('invoicePaper').innerHTML = invoiceHtml(INV_VIEW, false);
-  toast('اتحفظت التعديلات على الفاتورة  — الأوردر المحفوظ في المخزن زي ما هو.');
+  $('invoicePaper').innerHTML = invoiceHtml(v, false);
+  /* حدّث نسخ العرض المحلية الأول — عشان إعادة الفتح والطباعة في نفس
+     الجلسة يورّوا العنوان الجديد حتى لو النت قطع. */
+  INV_ORIG = JSON.parse(JSON.stringify(v));
+  INV_ORIG.grouped = groupInvoiceLines(INV_ORIG.lines);
+  INV_ORIG.invRows = invoiceModelLines(INV_ORIG.lines);
+  syncSavedOrderFromInv(v);
+  if (!configured()) {
+    toast('اتحفظ التعديل على الفاتورة هنا — سجّل دخول عشان يتحفظ في المخزن كمان.');
+    return;
+  }
+  toast('بيتحفظ التعديل على الأوردر #' + v.no + '...');
+  callAuth('updateOrder', { row: num(v.no) + 1, header: invHeaderPayload(v) }, 30000).then(function () {
+    toast('اتحفظ التعديل على الأوردر #' + v.no + ' — العنوان وبيانات العميل اتحدثوا في المخزن.');
+    if (configured()) loadOrdersData(false);
+  }).catch(function (err) {
+    toast('التعديل اتحفظ على الفاتورة هنا بس — متحفظش في المخزن: ' + (err.message || 'مشكلة في النت') + '. جرّب حفظ التعديلات تاني.', true);
+  });
 }
 function cancelInvEdit() {
   if (!INV_ORIG) return;
@@ -3115,7 +3244,8 @@ document.addEventListener('DOMContentLoaded', function () {
   initFormOptions();
   $('q').addEventListener('click', toggleNumPad);
   $('q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === 'ArrowDown') { ev.preventDefault(); toggleNumPad(); } });
-  $('pickerSearch').addEventListener('input', renderModelPicker);
+  var __pickerTimer = null;
+  $('pickerSearch').addEventListener('input', function () { clearTimeout(__pickerTimer); __pickerTimer = setTimeout(renderModelPicker, 150); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('modelPickerOverlay').classList.contains('open')) closeModelPicker(); });
   $('ordQ').addEventListener('input', function () { renderOrdersList(); });
   $('fPhone').addEventListener('input', function () {
