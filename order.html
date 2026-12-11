@@ -455,14 +455,15 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
 /* البحث بقى في الشريط العلوي — خانة البحث القديمة جوه الكارت مخفية بس موجودة في الـ DOM عشان لوحة المفاتيح والمنطق زي ما هما */
 #catalogCard .toolbar{display:none}
 /* شيبس مجموعات السعر — أيقونة حذاء فوق السعر، زي المعاينة */
-.price-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.price-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
 .price-chips::-webkit-scrollbar{display:none}
-.price-chip{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.6);border-radius:18px;background:#FFFDF4;color:#3B2F23;padding:8px 2px;box-shadow:var(--sh-sm);font-family:inherit}
+.price-chip{flex:1 0 76px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.6);border-radius:20px;background:#FFFDF4;color:#3B2F23;padding:10px 4px;box-shadow:var(--sh-sm);font-family:inherit}
 .price-chip.on{background:var(--grad);box-shadow:inset 2px 2px 4px rgba(255,255,255,.6),inset -2px -2px 4px rgba(160,90,10,.3),6px 8px 16px rgba(23,68,140,.25);outline:2px solid #FF9E2C;outline-offset:1px}
-.price-chip-ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;line-height:1}
+.price-chip-ico{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:26px;line-height:1;overflow:hidden}
+.price-chip-img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
 .price-chip-txt{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.35}
-.price-chip-txt b{font-size:12px;white-space:nowrap}
-.price-chip-txt small{font-size:10px;color:var(--muted);white-space:nowrap}
+.price-chip-txt b{font-size:14px;white-space:nowrap}
+.price-chip-txt small{font-size:11px;color:var(--muted);white-space:nowrap}
 .price-chip.on .price-chip-txt small{color:rgba(59,47,35,.75)}
 /* شارة الأكثر طلباً على أول كارت في الجريد */
 .mcard{position:relative}
@@ -1839,7 +1840,6 @@ function padKey(k) {
  * والدوسة على شيبس بتفلتر الجريد على السعر ده بس؛ «الكل» بيعرض كل الموديلات.
  * مفيش سطور مجموعات في الجريد — شيبس فوق، وكروت الموديلات تحتها على طول. */
 var CHIP_SEL = null; // السعر المختار بالشيبس؛ null يعني مفيش شيبس مختارة (بحث أو فرد يدوي)
-var CHIP_ICONS = ['🩴', '🥿', '👟', '🥾'];
 var CHIP_BGS = ['#DCE9F8', '#FDEFC9', '#E4E0F8', '#FBEAEA'];
 function selectPriceChip(key) {
   CHIP_SEL = key;
@@ -1848,22 +1848,42 @@ function selectPriceChip(key) {
   renderCatalog();
   scrollToCatalog();
 }
-function priceChipHtml(key, icon, bg, label, sub) {
+/* صورة الشيبس: صورة كتالوج حقيقية للموديل (مصغّرة w100 عشان الصف يفضل خفيف)،
+   وأول موديل في المجموعة عنده صورة هو الممثل بتاع الشيبس. */
+function chipThumb(url) {
+  if (!url) return '';
+  var u = String(url);
+  if (/[?&]sz=w\d+/.test(u)) return u.replace(/([?&])sz=w\d+/, '$1sz=w100');
+  return u;
+}
+function firstPhotoModel(models) {
+  for (var i = 0; i < models.length; i++) { if (models[i].photo) return models[i]; }
+  return null;
+}
+function priceChipHtml(key, photo, bg, label, sub) {
+  var ico = photo
+    ? '<img class="price-chip-img" src="' + esc(chipThumb(photo)) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+    : '';
   return '<button type="button" class="price-chip' + (CHIP_SEL === key ? ' on' : '') + '" data-chip="' + key + '" onclick="selectPriceChip(\'' + key + '\')">' +
-    '<span class="price-chip-ico" style="background:' + bg + '">' + icon + '</span>' +
+    '<span class="price-chip-ico" style="background:' + bg + '">' + ico + '</span>' +
     '<span class="price-chip-txt"><b>' + label + '</b><small>' + sub + '</small></span></button>';
 }
 function renderPriceChips() {
   var host = $('priceChips');
   if (!host) return;
   var groups = modelPickerGroups();
-  var unpricedCount = CATALOG.filter(function (m) { return !(num(m.price) > 0); }).length;
-  var h = priceChipHtml('all', '🧺', '#F3E3B0', 'الكل', 'كل الموديلات');
+  var unpriced = CATALOG.filter(function (m) { return !(num(m.price) > 0); });
+  var firstPriced = groups.length ? firstPhotoModel(groups[0].models) : null;
+  var h = priceChipHtml('all', firstPriced ? firstPriced.photo : '', '#F3E3B0', 'الكل', 'كل الموديلات');
   groups.forEach(function (gr, i) {
-    h += priceChipHtml(String(gr.price), CHIP_ICONS[i % CHIP_ICONS.length], CHIP_BGS[i % CHIP_BGS.length],
-      gr.price.toLocaleString('ar-EG') + ' جنيه', 'سعر الزوج');
+    var rep = firstPhotoModel(gr.models);
+    h += priceChipHtml(String(gr.price), rep ? rep.photo : '', CHIP_BGS[i % CHIP_BGS.length],
+      gr.price.toLocaleString('en-US') + ' جنيه', 'سعر الزوج');
   });
-  if (unpricedCount) h += priceChipHtml('unpriced', '🏷️', '#EFE9D8', 'بدون سعر', 'مش متاح');
+  if (unpriced.length) {
+    var repU = firstPhotoModel(unpriced);
+    h += priceChipHtml('unpriced', repU ? repU.photo : '', '#EFE9D8', 'بدون سعر', 'مش متاح');
+  }
   host.innerHTML = h;
 }
 /* ===== الشريط العلوي: بحث =====
