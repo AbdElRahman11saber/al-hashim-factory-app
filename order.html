@@ -2833,13 +2833,18 @@ function invoiceHtml(o, editing) {
     if (!ed) return '<div class="inv-box-r"><span>' + label + '</span><b' + (dirLtr ? ' dir="ltr"' : '') + '>' + esc(val) + '</b></div>';
     return '<div class="inv-box-r"><span>' + label + '</span><input class="inv-in" type="text" value="' + esc(val) + '" oninput="invField(\'' + field + '\',this.value)"' + (dirLtr ? ' dir="ltr"' : '') + '></div>';
   }
-  /* العنوان والمحافظة في خانة واحدة: «المحافظة — العنوان التفصيلي»؛
-     في وضع التعديل: قائمة المحافظة + حقل العنوان جنب بعض في نفس السطر */
+  /* العنوان والمحافظة في خانة واحدة: «المحافظة — العنوان التفصيلي».
+     في وضع التعديل العنوان بيطلع بره العمودين الضيقين (كل عمود 165px
+     والليبل الطويل بيخنق الحقل) لسطر بعرض الفاتورة كله، عشان حقل
+     العنوان التفاصيلي يبقى واسع ويتكتب فيه. */
   var addrVal = [o.gov, o.addr || o.address].filter(function (x) { return x; }).join(' — ');
-  var addrRow;
+  var addrRow = '', addrEditBlock = '';
   if (ed) {
     var govOpts = '<option value="">—</option>' + GOVS.map(function (g) { return '<option value="' + esc(g) + '"' + (g === o.gov ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('');
-    addrRow = '<div class="inv-box-r"><span>العنوان</span><select class="inv-in" style="flex:none;width:130px" onchange="invField(\'gov\',this.value)">' + govOpts + '</select><input class="inv-in" type="text" value="' + esc(invAddrDetail(o)) + '" oninput="invField(\'addr\',this.value)"></div>';
+    addrEditBlock = '<div class="inv-box" style="margin:0 0 12px;position:relative;z-index:1">' +
+      '<div class="inv-box-r"><span>المحافظة</span><select class="inv-in" onchange="invField(\'gov\',this.value)">' + govOpts + '</select></div>' +
+      '<div class="inv-box-r"><span>العنوان التفاصيلي</span><input class="inv-in" type="text" placeholder="الشارع والمعرض والعلامة المميزة" value="' + esc(invAddrDetail(o)) + '" oninput="invField(\'addr\',this.value)"></div>' +
+      '</div>';
   } else {
     addrRow = '<div class="inv-box-r"><span>العنوان</span><b>' + esc(addrVal) + '</b></div>';
   }
@@ -2884,6 +2889,7 @@ function invoiceHtml(o, editing) {
     '<div class="inv-box-r"><span>الحالة</span><b>' + esc(o.status || 'جديد') + '</b></div>' +
     '</div>' +
     '</div>' +
+    addrEditBlock +
     '<div class="inv-lines">' + rowsHtml + '</div>' +
     (ed ? '<button type="button" class="inv-add-line" onclick="invAddLine()">+ أضف موديل</button>' : '') +
     '<div class="inv-bottom">' +
