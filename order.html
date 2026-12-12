@@ -200,6 +200,12 @@ input.err,select.err{outline:2px solid #DC2626;outline-offset:1px}
 select.inv-in{width:100%}
 textarea.inv-in{resize:vertical;min-height:44px}
 .inv-edit-note{font-size:13px;color:rgba(31,27,22,.6);margin:0 0 12px}
+.inv-lock-note{font-size:13px;font-weight:700;color:#8A5A12;background:#FFF3D6;border:1px solid #E7D3A4;border-radius:8px;padding:8px 10px;margin:0 0 12px}
+.inv-line-edit-extra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
+.inv-line-colors{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.inv-line .cdot{padding:4px 9px;font-size:12px}
+.inv-mini-btn{border:1px solid #E8E2D8;background:#FFFDF4;color:#1F1B16;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.inv-add-line{width:100%;margin:8px 0 4px;border:1px dashed #C99A3E;background:#FFFDF4;color:#8A5A12;border-radius:10px;padding:10px;font-size:14px;font-weight:700;cursor:pointer}
 /* شاشات الموبايل الضيقة (~360px): جدول الفاتورة كان بيعدّي عرض الورقة —
    الـ 5 أعمدة + بادنج 10px لكل خلية + الأرقام اللي مبتتكسرش (سعر الزوج
    والإجمالي nowrap) — فعمود الإجمالي كان بيتقطع من الطرف الشمال في RTL.
@@ -217,7 +223,7 @@ textarea.inv-in{resize:vertical;min-height:44px}
   @page{size:A4;margin:12mm}
   body{background:#fff !important;padding:0 !important}
   body::before{display:none !important}
-  header,#cartBar,#sheetOverlay,#confirmOverlay,#toast,#errBanner,#loading,#appView,#doneView,.inv-actions,.inv-edit-note{display:none !important}
+  header,#cartBar,#sheetOverlay,#confirmOverlay,#toast,#errBanner,#loading,#appView,#doneView,.inv-actions,.inv-edit-note,.inv-lock-note,.inv-line-edit-extra,.inv-line-colors,.inv-add-line{display:none !important}
   main{max-width:none !important;padding:0 !important;margin:0 !important}
   #invoiceView{display:block !important}
   .inv-paper{box-shadow:none !important;border-radius:0 !important;padding:0 !important;font-size:15px;min-height:272mm;overflow:visible !important}
@@ -653,7 +659,8 @@ header{background:transparent;border-bottom:0;box-shadow:none;padding:10px 12px 
       <button class="btn btn-ghost" id="dlImgBtn" onclick="downloadInvoiceImage()">⬇ تحميل الفاتورة كصورة</button>
       <button class="btn btn-ghost" id="backInvBtn" onclick="backFromInvoice()">← رجوع</button>
     </div>
-    <div class="inv-edit-note"> التعديل هنا بيتسجّل على الأوردر نفسه — العنوان وبيانات العميل بيتحدثوا في المخزن، والكميات والأسعار للطباعة بس.</div>
+    <div class="inv-edit-note"> التعديل هنا بيتسجّل على الأوردر نفسه في المخزن — العنوان وبيانات العميل والبنود (الموديلات والألوان والكميات والأسعار)، والمخزون بيتظبط لوحده. التعديل متاح والأوردر لسه «جديد» بس.</div>
+    <div class="inv-lock-note" id="invLockNote" style="display:none"></div>
     <div class="inv-actions row" id="invEditActions" style="display:none;margin-bottom:12px">
       <button class="btn btn-pri grow" onclick="saveInvEdit()"> حفظ التعديلات</button>
       <button class="btn btn-ghost grow" onclick="cancelInvEdit()">إلغاء</button>
@@ -1722,11 +1729,19 @@ function openModelPicker() {
 }
 function closeModelPicker() {
   var overlay = $('modelPickerOverlay');
+  PICKER_ON_SELECT = null; // إلغاء اختيار الموديل (× أو Escape أو الدوس برّه)
   if (!overlay) return;
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   $('q').setAttribute('aria-expanded', 'false');
   $('q').blur();
+}
+/* منتقي الموديلات بوضع الاستدعاء — لتعديل بنود الفاتورة: اختيار موديل
+   بيستدعي onSelect(index) بدل ما يروح للكارت في الكتالوج. */
+var PICKER_ON_SELECT = null;
+function openModelPickerForEdit(onSelect) {
+  PICKER_ON_SELECT = onSelect || null;
+  openModelPicker();
 }
 function modelPickerGroups() {
   var groups = {};
@@ -1779,6 +1794,13 @@ function toggleModelPickerGroup(price) {
   renderModelPicker();
 }
 function selectPickerModel(index) {
+  if (PICKER_ON_SELECT) { // وضع تعديل بنود الفاتورة: رجّع الموديل المختار للاستدعاء
+    var cb = PICKER_ON_SELECT;
+    PICKER_ON_SELECT = null;
+    closeModelPicker();
+    cb(index);
+    return;
+  }
   var m = CATALOG[index];
   if (!m) return;
   $('q').value = m.model || m.name || '';
@@ -2753,8 +2775,10 @@ function invoiceModelLines(lines) {
    العنوان والمحافظة في خانة واحدة («المحافظة — العنوان»).
    الصور للشاشة بس — مخفية في الطباعة (@media print) عشان الفاتورة
    المطبوعة تفضل نضيفة من غير حبر زيادة.
-   وضع التعديل (editing=true): حقول إدخال بدل النص — التعديل للفاتورة المطبوعة
-   فقط، ومش بيكتب أي حاجة في الشيت ولا بيغيّر المخزون ولا الأوردر المحفوظ. */
+   وضع التعديل (editing=true): حقول إدخال بدل النص — التعديل بيتسجّل على
+   الأوردر نفسه في الشيت لما تدوس «حفظ التعديلات»: بيانات العميل والعنوان
+   والبنود (الموديلات والألوان والكميات والأسعار)، ومعادلات «مخزون الألوان»
+   بتظبط المخزون لوحدها من البنود الجديدة. التعديل متاح والأوردر لسه «جديد» بس. */
 /* تفصيل العنوان للعرض في حقل التعديل — من غير تكرار المحافظة:
    لو التفصيل فاضي والعنوان الكامل متخزن «محافظة — تفصيل»، بنشيل بادئة
    المحافظة منه عشان الحقل يوري التفصيل بس. */
@@ -2777,8 +2801,23 @@ function invoiceHtml(o, editing) {
   var rowsHtml = rows.map(function (l, i) {
     var nameHtml = esc(l.model + (l.colors.length ? ' (' + l.colors.join('، ') + ')' : ''));
     var subHtml;
+    var editHtml = '';
     if (ed) {
-      subHtml = '<input type="number" class="inv-in num" step="0.5" min="0" value="' + esc(fmtDoz(l.dozens)) + '" oninput="invLineEdit(' + i + ',\'dozens\',this.value)"> دستة <span id="ieLinePairs' + i + '">(' + fmtNum(l.pairs) + ' زوج)</span> × <input type="number" class="inv-in num" step="any" min="0" value="' + esc(String(num(l.price))) + '" oninput="invLineEdit(' + i + ',\'price\',this.value)"> ج.م';
+      var dozLabel = l.colors.length > 1 ? ' دستة إجمالي ' : ' دستة ';
+      subHtml = '<input type="number" class="inv-in num" step="0.5" min="0" value="' + esc(fmtDoz(l.dozens)) + '" oninput="invLineEdit(' + i + ',\'dozens\',this.value)">' + dozLabel + '<span id="ieLinePairs' + i + '">(' + fmtNum(l.pairs) + ' زوج)</span> × <input type="number" class="inv-in num" step="any" min="0" value="' + esc(String(num(l.price))) + '" oninput="invLineEdit(' + i + ',\'price\',this.value)"> ج.م';
+      /* تعديل البنود: غيّر الموديل، بدّل الألوان (لازم يفضل لون واحد
+         على الأقل)، امسح السطر — التعديل بيتجهز هنا وبيتسجل على الأوردر
+         لما تدوس «حفظ التعديلات». */
+      var mObj = invRowModel(l.model);
+      var av = mObj ? availColors(mObj) : [];
+      var pillSrc = av.length ? av : l.colors.map(function (c) { return { color: c }; });
+      var pills = pillSrc.map(function (c) {
+        var sel = l.colors.indexOf(c.color) !== -1;
+        return '<button type="button" class="cdot' + (sel ? ' sel' : '') + '" onclick="invToggleColor(' + i + ',\'' + jsq(c.color) + '\')"><span class="dot" style="background:' + colorDot(c.color) + '"></span>' + esc(c.color) + '</button>';
+      }).join('');
+      editHtml = '<div class="inv-line-edit-extra"><button type="button" class="inv-mini-btn" onclick="invChangeModel(' + i + ')">غيّر الموديل</button>' +
+        '<button type="button" class="inv-mini-btn" onclick="invDeleteLine(' + i + ')">مسح السطر</button></div>' +
+        (pills ? '<div class="inv-line-colors">' + pills + '</div>' : '');
     } else {
       subHtml = fmtDoz(l.dozens) + ' دستة (' + fmtNum(l.pairs) + ' زوج) × ' + fmtMoney(l.price);
     }
@@ -2786,7 +2825,7 @@ function invoiceHtml(o, editing) {
        من التاجر» ولا «يتصنع في الورشة». دي تفاصيل ورشة بس، وبتظهر في
        البيك أب والسلة وشاشة التأكيد، مش في الفاتورة اللي بياخدها الزبون. */
     return '<div class="inv-line">' + invThumbHtml(l.photo) +
-      '<div class="inv-line-info"><div class="inv-line-name">' + nameHtml + '</div>' +
+      '<div class="inv-line-info"><div class="inv-line-name">' + nameHtml + '</div>' + editHtml +
       '<div class="inv-line-sub">' + subHtml + '</div></div>' +
       '<div class="inv-line-total" id="ieLineTotal' + i + '">' + fmtMoney(l.total) + '</div></div>';
   }).join('');
@@ -2846,6 +2885,7 @@ function invoiceHtml(o, editing) {
     '</div>' +
     '</div>' +
     '<div class="inv-lines">' + rowsHtml + '</div>' +
+    (ed ? '<button type="button" class="inv-add-line" onclick="invAddLine()">+ أضف موديل</button>' : '') +
     '<div class="inv-bottom">' +
     '<div class="inv-totals">' +
     '<div class="inv-trow"><span>المجموع الفرعي</span><b id="ieSubtotal">' + fmtMoney(o.subtotal) + '</b></div>' +
@@ -2908,6 +2948,8 @@ function syncSavedOrderFromInv(v) {
     SAVED_ORDER.notes = v.notes; SAVED_ORDER.method = v.method;
     SAVED_ORDER.discount = v.discount; SAVED_ORDER.deposit = v.deposit;
     SAVED_ORDER.subtotal = v.subtotal; SAVED_ORDER.total = v.total; SAVED_ORDER.remaining = v.remaining;
+    SAVED_ORDER.pairs = v.pairs;
+    if (v.lines) SAVED_ORDER.lines = JSON.parse(JSON.stringify(v.lines));
   }
   if (ORDERS_DATA && ORDERS_DATA.orders) {
     var o = null;
@@ -2916,18 +2958,39 @@ function syncSavedOrderFromInv(v) {
       o.customer = v.customer; o.phone1 = v.phone; o.phone2 = v.phone2; o.address = v.address;
       o.notes = v.notes; o.method = v.method; o.status = v.status;
       o.discount = v.discount; o.deposit = v.deposit; o.total = v.total; o.remaining = v.remaining;
+      o.subtotal = v.subtotal; o.pairs = v.pairs;
+    }
+    /* بنود الأوردر في القايمة العامة — استبدل بنود الأوردر ده بالجديدة
+       عشان أي شاشة بتقراها (البيك أب مثلاً) تشوف التعديل في نفس الجلسة. */
+    if (ORDERS_DATA.lines && v.lines) {
+      var kept = (ORDERS_DATA.lines || []).filter(function (x) { return num(x.orderNo) !== num(v.no); });
+      v.lines.forEach(function (l) {
+        kept.push({ orderNo: num(v.no), item: l.model, dozens: num(l.dozens), pairs: num(l.pairs), price: num(l.price), discount: 0, total: num(l.total), deducts: '', notes: '', color: l.color });
+      });
+      ORDERS_DATA.lines = kept;
     }
   }
 }
 function syncInvActions() {
   var eb = $('editInvBtn'), ea = $('invEditActions'), dl = $('dlImgBtn'), bk = $('backInvBtn');
-  if (eb) eb.style.display = INV_EDITING ? 'none' : '';
+  var canEdit = !INV_EDITING && invEditable(INV_VIEW);
+  if (eb) eb.style.display = canEdit ? '' : 'none';
   if (ea) ea.style.display = INV_EDITING ? 'flex' : 'none';
   if (dl) dl.style.display = INV_EDITING ? 'none' : '';
   if (bk) bk.style.display = INV_EDITING ? 'none' : '';
+  /* قفل التعديل: زرار التعديل بيختفي لما حالة الأوردر تتغير من «جديد»،
+     وبيظهر تنبيه قصير مكانه يشرح ليه. */
+  var ln = $('invLockNote');
+  if (ln) {
+    if (!INV_EDITING && INV_VIEW && !invEditable(INV_VIEW)) {
+      ln.textContent = 'التعديل مقفول — حالة الأوردر اتغيرت من «جديد» (' + (INV_VIEW.status || '') + ').';
+      ln.style.display = 'block';
+    } else ln.style.display = 'none';
+  }
 }
 function startInvEdit() {
   if (!INV_VIEW) return;
+  if (!invEditable(INV_VIEW)) { toast('التعديل مقفول — حالة الأوردر اتغيرت من «جديد».', true); return; }
   INV_EDITING = true;
   syncInvActions();
   $('invoicePaper').innerHTML = invoiceHtml(INV_VIEW, true);
@@ -2942,6 +3005,13 @@ function saveInvEdit() {
   if (v.gov && v.addr.indexOf(v.gov + ' — ') === 0) v.addr = v.addr.slice((v.gov + ' — ').length).trim();
   v.address = v.gov ? (v.gov + ' — ' + v.addr) : v.addr;
   v.customer = (v.customer || '').trim();
+  /* جهّز بنود الأوردر المعدلة الأول — لو فيه سطر مش صالح، الحفظ بيقف
+     وبتفضل في وضع التعديل عشان تصلحه. */
+  var built = invLinesPayload();
+  if (!built) return;
+  v.lines = built.orderLines;
+  v.invRows = invoiceModelLines(v.lines);
+  recalcInvTotals(v);
   INV_EDITING = false;
   syncInvActions();
   $('invoicePaper').innerHTML = invoiceHtml(v, false);
@@ -2956,8 +3026,8 @@ function saveInvEdit() {
     return;
   }
   toast('بيتحفظ التعديل على الأوردر #' + v.no + '...');
-  callAuth('updateOrder', { row: num(v.no) + 1, header: invHeaderPayload(v) }, 30000).then(function () {
-    toast('اتحفظ التعديل على الأوردر #' + v.no + ' — العنوان وبيانات العميل اتحدثوا في المخزن.');
+  callAuth('updateOrder', { row: num(v.no) + 1, header: invHeaderPayload(v), lines: built.lines }, 60000).then(function () {
+    toast('اتحفظ التعديل على الأوردر #' + v.no + ' — البنود والعنوان وبيانات العميل اتحدثوا في المخزن، والمخزون اتظبط لوحده.');
     if (configured()) loadOrdersData(false);
   }).catch(function (err) {
     toast('التعديل اتحفظ على الفاتورة هنا بس — متحفظش في المخزن: ' + (err.message || 'مشكلة في النت') + '. جرّب حفظ التعديلات تاني.', true);
@@ -3016,6 +3086,126 @@ function invLineEdit(i, field, value) {
   if (pt) pt.textContent = fmtMoney(l.total);
   if (pp) pp.textContent = '(' + fmtNum(l.pairs) + ' زوج)';
   refreshInvTotals();
+}
+/* ===== تعديل بنود الأوردر من الفاتورة (والأوردر لسه «جديد» بس) =====
+   التعديل بيتجهز في INV_VIEW.invRows (صف لكل موديل: ألوانه + الكمية
+   الإجمالية للموديل اللي بتتقسم بالتساوي على الألوان المختارة — نفس
+   قاعدة صفحة الطلبات الداخلية) وبيتسجل على الأوردر نفسه لما تدوس
+   «حفظ التعديلات»: الباك إند بيعيد كتابة البنود في «بنود الأوردرات»،
+   ومعادلات «مخزون الألوان» بتظبط المخزون لوحدها من البنود الجديدة —
+   مفيش تعديل يدوي على المخزون هنا. الإلغاء بيرجع الفاتورة الأصلية
+   (INV_ORIG) من غير ما يمس الشيت. */
+function invEditable(o) { return !!o && (o.status || 'جديد') === 'جديد'; }
+function invRowModel(code) {
+  for (var i = 0; i < CATALOG.length; i++) { if (CATALOG[i].model === code) return CATALOG[i]; }
+  return null;
+}
+function invRefreshEdit() {
+  if (!INV_VIEW) return;
+  recalcInvTotals(INV_VIEW);
+  $('invoicePaper').innerHTML = invoiceHtml(INV_VIEW, true);
+}
+function invApplyModel(i, m) {
+  var row = INV_VIEW.invRows[i];
+  if (!row || !m) return;
+  var av = availColors(m);
+  if (!av.length) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
+  row.model = m.model;
+  row.price = num(m.price);
+  row.colors = [av[0].color];
+  row.photo = colorPhoto(m, av[0].color) || m.photo || '';
+  row.pairs = num(row.dozens) * PPD;
+  row.total = num(row.pairs) * num(row.price);
+}
+function invChangeModel(i) {
+  if (!INV_VIEW || !INV_VIEW.invRows || !INV_VIEW.invRows[i]) return;
+  openModelPickerForEdit(function (idx) {
+    var m = CATALOG[idx];
+    if (!m || !(num(m.price) > 0)) { toast('اختار موديل متسعّر.', true); return; }
+    invApplyModel(i, m);
+    invRefreshEdit();
+  });
+}
+function invToggleColor(i, color) {
+  var row = INV_VIEW && INV_VIEW.invRows ? INV_VIEW.invRows[i] : null;
+  if (!row) return;
+  var oldCount = row.colors.length;
+  var at = row.colors.indexOf(color);
+  if (at !== -1) {
+    if (oldCount <= 1) { toast('لازم يفضل لون واحد على الأقل مختار.', true); return; }
+    row.colors.splice(at, 1);
+  } else {
+    row.colors.push(color);
+  }
+  /* الكمية لكل لون بتفضل زي ما هي — الإجمالي بيتعدل مع عدد الألوان
+     (تشيل لون بينقص إجماليه، وتضيف لون بيزود إجماليه)، فالقسمة على
+     الألوان بتفضل مظبوطة من غير ما الكمية تبوظ. */
+  var perColor = oldCount ? num(row.dozens) / oldCount : 0;
+  row.dozens = Math.round(perColor * row.colors.length * 100) / 100;
+  row.pairs = num(row.dozens) * PPD;
+  row.total = num(row.pairs) * num(row.price);
+  var m = invRowModel(row.model);
+  if (m) row.photo = colorPhoto(m, row.colors[0]) || m.photo || '';
+  invRefreshEdit();
+}
+function invDeleteLine(i) {
+  if (!INV_VIEW || !INV_VIEW.invRows) return;
+  if (INV_VIEW.invRows.length <= 1) { toast('مينفعش تمسح آخر سطر — الأوردر لازم يفضل فيه بند واحد على الأقل.', true); return; }
+  INV_VIEW.invRows.splice(i, 1);
+  invRefreshEdit();
+  toast('اتمسح السطر — احفظ التعديلات عشان يتسجل.');
+}
+function invAddLine() {
+  if (!INV_VIEW || !INV_VIEW.invRows) return;
+  openModelPickerForEdit(function (idx) {
+    var m = CATALOG[idx];
+    if (!m || !(num(m.price) > 0)) { toast('اختار موديل متسعّر.', true); return; }
+    var av = availColors(m);
+    if (!av.length) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
+    INV_VIEW.invRows.push({ model: m.model, price: num(m.price), colors: [av[0].color], dozens: 1, pairs: PPD, total: PPD * num(m.price), photo: colorPhoto(m, av[0].color) || m.photo || '' });
+    invRefreshEdit();
+  });
+}
+/* بنود الأوردر بصيغة الباك إند (بند لكل لون) من صفوف الفاتورة المعدلة.
+   بيرجع null مع تنبيه لو فيه سطر مش صالح للحفظ — والحفظ بيقف من غير
+   ما يخرج من وضع التعديل. السعر المخصوص (customPrice) هو سعر الدستة:
+   لو سعر الصف زي سعر الكتالوج بنسيبه null عشان معادلة السعر في الشيت
+   تفضل تجيبه من الأصناف، ولو مختلف بنبعت سعر الدستة (سعر الزوج × 10). */
+function invLinesPayload() {
+  var rows = (INV_VIEW && INV_VIEW.invRows) || [];
+  if (!rows.length) { toast('الأوردر فاضي — ضيف موديل الأول.', true); return null; }
+  var perColor = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var label = r.model || ('سطر ' + (i + 1));
+    if (!r.colors || !r.colors.length) { toast('سطر «' + label + '» مفيهوش لون مختار.', true); return null; }
+    if (!(num(r.dozens) > 0)) { toast('كمية سطر «' + label + '» لازم تكون أكبر من صفر — امسحه أو اكتب كمية.', true); return null; }
+    /* الكمية في الصف هي الإجمالي للموديل — بتتقسم بالتساوي على الألوان
+       (نفس قاعدة صفحة الطلبات الداخلية)، ولازم القسمة تطلع خطوات
+       نص دستة عشان الأزواج تفضل أعداد صحيحة. */
+    var pc = Math.round((num(r.dozens) / r.colors.length) * 100) / 100;
+    if (Math.abs(pc * 2 - Math.round(pc * 2)) > 1e-9) { toast('كمية سطر «' + label + '» (' + fmtDoz(r.dozens) + ' دستة) مش بتتقسم بالتساوي على ' + r.colors.length + ' ألوان — غيّر الكمية.', true); return null; }
+    var cat = invRowModel(r.model);
+    var cp = null;
+    if (!cat || Math.abs(num(cat.price) - num(r.price)) >= 0.005) cp = Math.round(num(r.price) * PPD * 100) / 100;
+    for (var k = 0; k < r.colors.length; k++) {
+      perColor.push({ item: r.model, color: r.colors[k], dozens: pc, customPrice: cp, price: num(r.price) });
+    }
+  }
+  /* ادمج البنود المكررة (نفس الموديل واللون ونفس السعر) — بتحصل لو
+     غيّرت موديل سطر لموديل سطر تاني بنفس السعر. */
+  var merged = [], seen = {};
+  perColor.forEach(function (l) {
+    var key = l.item + '||' + l.color + '||' + String(l.customPrice);
+    if (seen[key] === undefined) { seen[key] = merged.length; merged.push({ item: l.item, color: l.color, dozens: l.dozens, customPrice: l.customPrice, price: l.price }); }
+    else merged[seen[key]].dozens = Math.round((merged[seen[key]].dozens + l.dozens) * 100) / 100;
+  });
+  var orderLines = merged.map(function (l) {
+    var pairs = num(l.dozens) * PPD;
+    return { model: l.item, name: l.item, color: l.color, dozens: num(l.dozens), pairs: pairs, price: num(l.price), total: pairs * num(l.price) };
+  });
+  var backendLines = merged.map(function (l) { return { item: l.item, color: l.color, dozens: num(l.dozens), customPrice: l.customPrice }; });
+  return { lines: backendLines, orderLines: orderLines };
 }
 function backFromInvoice() {
   $('invoiceView').style.display = 'none';
