@@ -1687,20 +1687,15 @@ function noimgHtml(cls) {
   return '<div class="' + cls + '" style="display:none">بلا صورة</div>';
 }
 
-/* الألوان المتاحة للموديل: لو ليه صور ألوان موصولة (COLOR_PHOTOS) بنعرض
-   بس الألوان اللي ليها صورة معزولة من صورة الموديل — اللون اللي مش باين
-   في الصورة بيتشال من الاختيار. لو مفيش توصيل خالص (لسه متصورتش) أو
-   مفيش لون موصول من ألوان الشيت، بنعرض كل ألوان الشيت عشان يفضل قابل
-   للطلب. أي موديل متسعّر بيتطلب حتى لو مخزونه صفر، والكمية الزيادة
-   بتروح بالسالب (تتجاب من التاجر أو تتصنع). */
+/* الألوان المتاحة للموديل: كل الألوان المتسجلة للموديل بتتعرض دايماً،
+   حتى لو مفيش صورة معزولة موصولة للون — اللون اللي ملوش صورة لوحده
+   بيعرض صورة الموديل الجماعية (colorPhoto) ويفضل قابل للطلب. ممنوع
+   إخفاء لون متسجل عشان صورته مش متقصصة. أي موديل متسعّر بيتطلب حتى
+   لو مخزونه صفر، والكمية الزيادة بتروح بالسالب (تتجاب من التاجر أو
+   تتصنع). */
 function availColors(m) {
   if (!m || !m.colors) return [];
-  var wired = COLOR_PHOTOS[m.model];
-  if (!wired) return m.colors.slice();
-  var keys = Object.keys(wired);
-  if (!keys.length) return m.colors.slice();
-  var kept = m.colors.filter(function (c) { return wired[c.color]; });
-  return kept.length ? kept : m.colors.slice();
+  return m.colors.slice();
 }
 /* بالطلب: الموديل اللي بييجي حسب الطلب من التاجر */
 function isOnDemandModel(code) {
