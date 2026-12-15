@@ -1393,7 +1393,7 @@ function colorDot(c) { return COLOR_DOTS[c] || "#9A9A9A"; }
 var OPEN_IDX = -1; // فهرس الموديل في CATALOG اللي ألوانه مفتوحة (-1 = مفيش)
 var CARD_COLOR = {}; // {modelCode: colorName}
 var CARD_QTY = {}; // {modelCode: dozens} — كمية الكارت الحالية، الافتراضي 1 دستة، خطوة نص دستة، أقل حاجة نص دستة
-var CARD_SELS = {}; // {modelCode: [colorName, ...]} — الألوان المختارة على الكارت بالترتيب، الافتراضي أول لون متاح
+var CARD_SELS = {}; // {modelCode: [colorName, ...]} — الألوان المختارة على الكارت بالترتيب، الافتراضي مفيش لون متحدد (عشان ميضيفش لونين بالغلط)
 function cardQty(m) { var q = num(CARD_QTY[m.model]); return q > 0 ? q : 1; }
 var ORDERS_DATA = null; // نتيجة read المؤمّنة {orders, lines, settings, ...}
 var ORDERS_FILTER = 'today';
@@ -1670,15 +1670,16 @@ function cardColor(m) {
   if (CARD_COLOR[m.model] && av.some(function (c) { return c.color === CARD_COLOR[m.model]; })) return CARD_COLOR[m.model];
   return av.length ? av[0].color : '';
 }
-/* الألوان المختارة على الكارت: أول لون متاح افتراضياً، وبتتعدل بدوسات التبديل */
+/* الألوان المختارة على الكارت: مفيش لون متحدد افتراضياً — العميل يدوس
+   على اللون بنفسه عشان ميضيفش لونين بالغلط، والدوسة التانية بتلغي
+   الاختيار لحد ما يرجع صفر ألوان. */
 function cardSels(m) {
   var av = availColors(m);
   var s = CARD_SELS[m.model];
-  if (s && s.length) {
-    var kept = s.filter(function (c) { return av.some(function (x) { return x.color === c; }); });
-    if (kept.length) return kept;
+  if (Array.isArray(s)) {
+    return s.filter(function (c) { return av.some(function (x) { return x.color === c; }); });
   }
-  return av.length ? [av[0].color] : [];
+  return [];
 }
 function cardPhoto(m) { return colorPhoto(m, cardColor(m)); }
 
@@ -1709,7 +1710,7 @@ function modelCardHtml(m) {
       : '<div class="mstock">بدون سعر — مش متاح للطلب</div>') +
     '</div>' +
     '<div class="mcolors">' + (pills || '<div class="hint">مفيش ألوان متسجلة للموديل ده.</div>') +
-    '<div class="mcolor-stock" id="mcolor-stock-' + idx + '" aria-live="polite">' + colorAvailabilityText(color) + '</div></div>' +
+    '<div class="mcolor-stock" id="mcolor-stock-' + idx + '" aria-live="polite">' + colorAvailabilityText(sels.length ? color : '') + '</div></div>' +
     (out ? '' : '<div class="mqty"><button type="button" onclick="stepCardQty(event,' + idx + ',-0.5)" aria-label="ناقص">−</button><b id="mqty-' + idx + '">' + fmtDoz(cardQty(m)) + ' دستة</b><button type="button" onclick="stepCardQty(event,' + idx + ',0.5)" aria-label="زائد">+</button></div>' +
     '<button type="button" class="madd" data-add="' + idx + '" onclick="reelAdd(event,' + idx + ')">+ أضف للسلة</button>') +
     '</div>';
@@ -1995,7 +1996,7 @@ function toggleCard(idx, ev) {
 
 /* دوسة على لون: بيتبدل اختيار اللون ده — دوسة تانية بتلغي اختياره —
    والصورة بتتبع آخر لون اتداس عليه بأنيميشن (fade + scale + مسحة ضوء)
-   لو ليه صورة. لازم يفضل لون واحد مختار على الأقل — من غير ما الشبكة تتعاد رسمها. */
+   لو ليه صورة. ينفع يرجع لصفر ألوان — من غير ما الشبكة تتعاد رسمها. */
 function pickCardColor(ev, idx, color) {
   if (ev) ev.stopPropagation();
   var m = CATALOG[idx];
@@ -2003,7 +2004,6 @@ function pickCardColor(ev, idx, color) {
   var sels = cardSels(m).slice();
   var at = sels.indexOf(color);
   if (at !== -1) {
-    if (sels.length === 1) { toast('لازم لون واحد على الأقل.', true); return; }
     sels.splice(at, 1);
   } else {
     sels.push(color);
@@ -2017,7 +2017,7 @@ function pickCardColor(ev, idx, color) {
       b.classList.toggle('sel', sels.indexOf(b.getAttribute('data-c')) !== -1);
     });
     var nameEl = card.querySelector('.mname .mcolor');
-    if (nameEl) nameEl.textContent = '— ' + sels.join(' + ');
+    if (nameEl) nameEl.textContent = sels.length ? '— ' + sels.join(' + ') : '';
     var colorStatus = document.getElementById('mcolor-stock-' + idx);
     if (colorStatus) colorStatus.textContent = colorAvailabilityText(photoColor);
     var img = document.getElementById('mphoto-' + idx);
@@ -2074,8 +2074,9 @@ function stepCardQty(ev, idx, d) {
 
 /* "+ أضف" بيضيف كمية الكارت الحالية (بالدستة) لكل لون مختار على الكارت —
    العدد كامل لكل لون مش متقسم: دستتين مع لونين = دستتين من كل لون.
-   لو مفيش لون مختار بيضيف أول لون — وبعد الإضافة الاختيار بيرجع لأول
-   لون وكمية الكارت بترجع لدستة واحدة، والسلة مش بتتفتح لوحدها: العدد
+   لو مفيش لون مختار الإضافة بتقف بتنبيه «اختار لون الأول» — وبعد
+   الإضافة الاختيار بيرجع لصفر ألوان وكمية الكارت بترجع لدستة واحدة،
+   والسلة مش بتتفتح لوحدها: العدد
    على زر السلة هو اللي بيتحدث، والعميل بيفتح السلة بنفسه لما يدوس
    على الزر. الكمية بعد كده بتتعدل من السلة (ستيبر ± نص دستة لكل بند). */
 function reelAdd(ev, idx) {
@@ -2084,7 +2085,7 @@ function reelAdd(ev, idx) {
   if (!m) return;
   if (!(num(m.price) > 0)) { toast('الموديل ده مش متاح دلوقتي.', true); return; }
   var colors = cardSels(m);
-  if (!colors.length) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
+  if (!colors.length) { toast(availColors(m).length ? 'اختار لون الأول قبل ما تضيف.' : 'الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
   var qty = cardQty(m);
   var added = 0;
   colors.forEach(function (color) {
@@ -3118,8 +3119,8 @@ function invApplyModel(i, m) {
   if (!av.length) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
   row.model = m.model;
   row.price = num(m.price);
-  row.colors = [av[0].color];
-  row.photo = colorPhoto(m, av[0].color) || m.photo || '';
+  row.colors = []; // مفيش لون متحدد افتراضياً — يختار بنفسه عشان ميضيفش لونين بالغلط
+  row.photo = m.photo || '';
   row.pairs = num(row.dozens) * PPD;
   row.total = num(row.pairs) * num(row.price);
 }
@@ -3138,7 +3139,6 @@ function invToggleColor(i, color) {
   var oldCount = row.colors.length;
   var at = row.colors.indexOf(color);
   if (at !== -1) {
-    if (oldCount <= 1) { toast('لازم يفضل لون واحد على الأقل مختار.', true); return; }
     row.colors.splice(at, 1);
   } else {
     row.colors.push(color);
@@ -3146,8 +3146,11 @@ function invToggleColor(i, color) {
   /* الكمية لكل لون بتفضل زي ما هي — الإجمالي بيتعدل مع عدد الألوان
      (تشيل لون بينقص إجماليه، وتضيف لون بيزود إجماليه)، فالقسمة على
      الألوان بتفضل مظبوطة من غير ما الكمية تبوظ. */
-  var perColor = oldCount ? num(row.dozens) / oldCount : 0;
-  row.dozens = Math.round(perColor * row.colors.length * 100) / 100;
+  /* سطر جديد من غير ألوان: كميته الحالية هي كمية أول لون هيتختار،
+     ولو رجع لصفر ألوان الكمية بتفضل زي ما هي لحد ما يختار تاني —
+     والحفظ بيقف بتنبيه لو السطر من غير لون. */
+  var perColor = oldCount ? num(row.dozens) / oldCount : num(row.dozens);
+  if (row.colors.length) row.dozens = Math.round(perColor * row.colors.length * 100) / 100;
   row.pairs = num(row.dozens) * PPD;
   row.total = num(row.pairs) * num(row.price);
   var m = invRowModel(row.model);
@@ -3168,7 +3171,7 @@ function invAddLine() {
     if (!m || !(num(m.price) > 0)) { toast('اختار موديل متسعّر.', true); return; }
     var av = availColors(m);
     if (!av.length) { toast('الموديل ده مفيش ليه ألوان متسجلة.', true); return; }
-    INV_VIEW.invRows.push({ model: m.model, price: num(m.price), colors: [av[0].color], dozens: 1, pairs: PPD, total: PPD * num(m.price), photo: colorPhoto(m, av[0].color) || m.photo || '' });
+    INV_VIEW.invRows.push({ model: m.model, price: num(m.price), colors: [], dozens: 1, pairs: PPD, total: PPD * num(m.price), photo: m.photo || '' });
     invRefreshEdit();
   });
 }
