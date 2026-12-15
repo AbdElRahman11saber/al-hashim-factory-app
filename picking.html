@@ -60,10 +60,18 @@ label{display:block;font-weight:700;margin:12px 0 6px}
 /* لون المخزون: أخضر لو موجود (> 0)، أحمر لو صفر أو سالب */
 .stk-pos{color:#16A34A;font-weight:700}
 .stk-neg{color:#DC2626;font-weight:700}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:90;background:#1F1B16;color:#fff;border-radius:12px;padding:12px 18px;font-weight:700;font-size:15px;max-width:92vw;text-align:center;display:none}
+.confirm-overlay{position:fixed;inset:0;z-index:95;background:rgba(31,27,22,.5);display:none;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%}
+.confirm-box p{margin:0 0 16px;font-weight:700}
+.confirm-btns{display:flex;gap:10px}.confirm-btns .btn{flex:1}
 </style>
 </head>
 <body>
 <header><h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg> تجهيز أوردر من المخزن</h1><div class="sub">ورشة آل هاشم — قايمة التجهيز</div></header>
+<div id="toast"></div>
+<div class="confirm-overlay" id="confirmOverlay"><div class="confirm-box"><p id="confirmMsg"></p><div class="confirm-btns"><button type="button" class="btn btn-pri" id="confirmYes">أيوه</button><button type="button" class="btn btn-ghost" id="confirmNo">لأ</button></div></div></div>
 <main id="app"><div class="card"><div class="skel" style="height:22px;width:55%"></div><div class="skel" style="height:48px;margin-top:12px"></div><div class="skel" style="height:48px;margin-top:10px"></div><div class="skel" style="height:48px;margin-top:10px"></div></div></main>
 <script>
 'use strict';
@@ -99,6 +107,12 @@ function authParam() {
   return '';
 }
 function configured() { return hasToken() || !!(cfg.url && cfg.secret); }
+/* تنبيهات داخل الصفحة بدل alert/confirm بتاعة المتصفح */
+var __toastTimer=null;
+function toast(msg){var t=$('toast');if(!t)return;t.textContent=msg;t.style.display='block';clearTimeout(__toastTimer);__toastTimer=setTimeout(function(){t.style.display='none';},3500);}
+function askConfirm(msg,onYes){var o=$('confirmOverlay');$('confirmMsg').textContent=msg;o.classList.add('open');
+  $('confirmYes').onclick=function(){o.classList.remove('open');onYes();};
+  $('confirmNo').onclick=function(){o.classList.remove('open');};}
 function esc(s) {
   return String(s === undefined || s === null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -168,16 +182,16 @@ function togglePickupOrder(no, on) {
   var i = sel.indexOf(num(no));
   if (on && i === -1) sel.push(num(no));
   if (!on && i !== -1) sel.splice(i, 1);
-  saveSelection(sel).then(function () { showPickup(); }).catch(function (e) { alert('تعذّر حفظ الاختيار: ' + (e.message || e)); showPickup(); });
+  saveSelection(sel).then(function () { showPickup(); }).catch(function (e) { toast('تعذّر حفظ الاختيار: ' + (e.message || e)); showPickup(); });
 }
 function selectAllPickup(all) {
   var fresh = DATA.orders.filter(function (o) { return isActiveOrder(o) && statusOf(o) === 'جديد'; });
-  saveSelection(all ? fresh.map(function (o) { return num(o.no); }) : []).then(function () { showPickup(); }).catch(function (e) { alert('تعذّر حفظ الاختيار: ' + (e.message || e)); showPickup(); });
+  saveSelection(all ? fresh.map(function (o) { return num(o.no); }) : []).then(function () { showPickup(); }).catch(function (e) { toast('تعذّر حفظ الاختيار: ' + (e.message || e)); showPickup(); });
 }
 function toggleModelPicked(cb) {
   var model = cb.getAttribute('data-model');
   var orderNos = (cb.getAttribute('data-orders') || '').split(',').map(function (x) { return num(x); }).filter(function (x) { return x > 0; });
-  callApi('setModelPicked', { orderNos: orderNos, model: model, picked: cb.checked }, 35000).then(function () { return callApi('read', null, 45000); }).then(function (res) { DATA = res; renderView(); }).catch(function (e) { alert('تعذّر حفظ العلامة: ' + (e.message || e)); renderView(); });
+  callApi('setModelPicked', { orderNos: orderNos, model: model, picked: cb.checked }, 35000).then(function () { return callApi('read', null, 45000); }).then(function (res) { DATA = res; renderView(); }).catch(function (e) { toast('تعذّر حفظ العلامة: ' + (e.message || e)); renderView(); });
 }
 /* صف أوردر في قايمة الاختيار — علامة صح = الأوردر ده هيتجهز */
 function orderPickRow(o, checked) {
@@ -395,7 +409,9 @@ function doLogin() {
   });
 }
 function doLogout() {
-  if (!confirm('تسجيل الخروج؟ هتحتاج تدخل باليوزر والباسورد تاني.')) return;
+  askConfirm('تسجيل الخروج؟ هتحتاج تدخل باليوزر والباسورد تاني.', doLogoutNow);
+}
+function doLogoutNow() {
   var t = hasToken() ? session.token : null;
   if (t) callNoAuth('logout', { token: t }, 20000).catch(function () {});
   clearSession();
