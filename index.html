@@ -535,11 +535,15 @@ function parseExtraColors(it) {
   });
   return out;
 }
-/* كل ألوان الموديل: المشتركة + الإضافية بتاعته (من غير تكرار) */
+/* كل ألوان الموديل: المشتركة + الإضافية بتاعته (من غير تكرار).
+   استثناء: الهاف بوت K239–K241 مفيش منه ابيض (اسود وبيج وهافان بس)
+   فبيتشال من القايمة هنا وفي صفحة الطلب. */
+var MODEL_COLOR_EXCLUSIONS = { K239: ['ابيض'], K240: ['ابيض'], K241: ['ابيض'] };
 function modelColors(it) {
   var out = [], seen = {};
+  var ex = (it && MODEL_COLOR_EXCLUSIONS[it.model]) || [];
   commonColors().concat(parseExtraColors(it)).forEach(function (c) {
-    if (!seen[c]) { seen[c] = true; out.push(c); }
+    if (c && !seen[c] && ex.indexOf(c) === -1) { seen[c] = true; out.push(c); }
   });
   return out;
 }

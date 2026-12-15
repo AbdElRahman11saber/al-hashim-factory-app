@@ -1407,6 +1407,20 @@ var COLOR_PHOTOS = {
     "رمادي": "https://drive.google.com/thumbnail?id=1eU-4qXFvomTfJPE3nKwHNLLQqOsXJFX3&sz=w400",
     "نمر": "https://drive.google.com/thumbnail?id=1rZnbxfgcZlhgZd67sAUSTLs-Bw1kCDVX&sz=w400",
     "هافان": "https://drive.google.com/thumbnail?id=1E_UOFFCwWC5Gp0Jw-dEh0KarNoUXV1RF&sz=w400"
+  },
+  "K239": {
+    "اسود": "https://drive.google.com/thumbnail?id=1dl8nLeS9dcvKqE87ikC6lITKLBwB3fbv&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1PWrPgf4kE77IKldeoupKVXGZ2NU52CeY&sz=w400"
+  },
+  "K240": {
+    "اسود": "https://drive.google.com/thumbnail?id=1WZwWMqBQ8nL6uur9NqrdIxHuKWpH11VG&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=1FW0fHjnXhNV_lqhMcjxIXceeqsbLxhyd&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1XkDGssDPJXlTk_6_Nc_aME0DKYWbepi-&sz=w400"
+  },
+  "K241": {
+    "اسود": "https://drive.google.com/thumbnail?id=1NQnfiX8Lu8ZGPq9FOM4ORvuDzUjHkaY5&sz=w400",
+    "بيج": "https://drive.google.com/thumbnail?id=15fYWEd2zmCobYHDwk0ByzF0TqPOtXDiR&sz=w400",
+    "هافان": "https://drive.google.com/thumbnail?id=1ZNhXGHl3appBGv_t5ISExFyYBaVcNDD8&sz=w400"
   }
 };
 /* لون الدايرة الصغيرة جنب اسم كل لون — لازم الدرجة تطابق اللون فعلاً.
@@ -1693,9 +1707,16 @@ function noimgHtml(cls) {
    إخفاء لون متسجل عشان صورته مش متقصصة. أي موديل متسعّر بيتطلب حتى
    لو مخزونه صفر، والكمية الزيادة بتروح بالسالب (تتجاب من التاجر أو
    تتصنع). */
+/* موديلات ألوانها مش شاملة كل الألوان المشتركة: الهاف بوت K239–K241
+   بييجي اسود وبيج وهافان بس، مفيش منه ابيض — فبنستبعد الابيض من
+   العرض والطلب هنا. ملحوظة: السيرفر لسه بيضيف الألوان المشتركة كلها
+   وبيقبل الابيض لو اتبعت من بره الصفحة؛ المنع الكامل محتاج تعديل
+   باك إند (دعم «-ابيض» في عمود الألوان الإضافية). */
+var MODEL_COLOR_EXCLUSIONS = { K239: ['ابيض'], K240: ['ابيض'], K241: ['ابيض'] };
 function availColors(m) {
   if (!m || !m.colors) return [];
-  return m.colors.slice();
+  var ex = MODEL_COLOR_EXCLUSIONS[m.model] || [];
+  return m.colors.filter(function (c) { return ex.indexOf(c.color) === -1; });
 }
 /* بالطلب: الموديل اللي بييجي حسب الطلب من التاجر */
 function isOnDemandModel(code) {
