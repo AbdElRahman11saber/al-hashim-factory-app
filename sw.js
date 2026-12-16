@@ -3,7 +3,7 @@
    والكاش احتياطي لو النت قطع أو بطيء. الملفات الثابتة والصور من
    الكاش الأول للسرعة. البيانات نفسها بتيجي دايماً من السيرفر
    (Apps Script) ومش بتتخزن هنا. */
-var CACHE_NAME = 'hashim-factory-v14';
+var CACHE_NAME = 'hashim-factory-v15';
 var SHELL = ['./', 'index.html', 'order.html', 'picking.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (event) {
