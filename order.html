@@ -183,6 +183,18 @@ input.err,select.err{outline:2px solid #DC2626;outline-offset:1px}
 .inv-line-name{font-weight:700;font-size:15px}
 .inv-line-sub{font-size:13px;color:rgba(31,27,22,.6)}
 .inv-line-total{font-weight:800;font-size:15px;color:#1F1B16;white-space:nowrap}
+/* فاتورة الأوردر الكبير: الأصناف 3 أعمدة جنب بعض في شكل مضغوط قريب
+   للمربع، عشان الفاتورة ما تطولش أوي في سكرين شوت الواتساب وتحميل
+   الصورة. بتتفعل لما الصفوف تعدي 7 (نفس حد compact) ومش في وضع التعديل.
+   كل صنف: صورة صغيرة فوق، وتحتها الموديل واللون والكمية × السعر
+   والإجمالي، عشان العمود الضيق على الموبايل يفضل مقروء. */
+.inv-lines.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+.inv-lines.three-col .inv-line{flex-wrap:wrap;align-items:flex-start;gap:2px 5px;padding:6px 0;min-width:0}
+.inv-lines.three-col .inv-thumb{width:30px;height:30px;border-radius:7px}
+.inv-lines.three-col .inv-thumb-none{font-size:18px}
+.inv-lines.three-col .inv-line-name{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.inv-lines.three-col .inv-line-sub{font-size:10.5px;line-height:1.45;overflow-wrap:anywhere}
+.inv-lines.three-col .inv-line-total{font-size:12px;flex-basis:100%}
 .inv-bottom{display:block;margin-top:12px}
 .inv-totals{border-top:1px solid #E8E2D8}
 .inv-pay{margin-top:6px}
@@ -3031,7 +3043,7 @@ function invoiceHtml(o, editing) {
     '</div>' +
     '</div>' +
     addrEditBlock +
-    '<div class="inv-lines">' + rowsHtml + '</div>' +
+    '<div class="inv-lines' + (!ed && rows.length > 7 ? ' three-col' : '') + '">' + rowsHtml + '</div>' +
     (ed ? '<button type="button" class="inv-add-line" onclick="invAddLine()">+ أضف موديل</button>' : '') +
     '<div class="inv-bottom">' +
     '<div class="inv-totals">' +
